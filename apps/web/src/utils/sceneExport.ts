@@ -5,7 +5,7 @@ import {sanitizeFileNamePart, triggerBytesDownload} from './downloadJson';
 import {DEFAULT_EXPORT_PARAGRAPH_STYLE, type ExportParagraphStyle} from './exportParagraphStyle';
 
 /** A scene break (the editor's horizontal rule) inside the scene text blocks. */
-const SCENE_BREAK = '\uE000scene-break\uE000';
+export const SCENE_BREAK = '\uE000scene-break\uE000';
 /** How a scene break reads in EPUB and DOCX exports. */
 const SCENE_BREAK_TEXT = '* * *';
 
@@ -35,13 +35,13 @@ function sceneTextBlocks(scene: WritingDocument): string[] {
   return blocks.some((block) => block !== SCENE_BREAK) ? blocks : [];
 }
 
-type ExportBlockKind = 'first' | 'body' | 'scene-break';
+export type ExportBlockKind = 'first' | 'body' | 'scene-break';
 
 /**
  * Each block with its layout role: the first paragraph of a scene and the one
  * after a scene break take no first-line indent (4.98).
  */
-function exportBlocks(scene: WritingDocument): Array<{kind: ExportBlockKind; text: string}> {
+export function exportBlocks(scene: WritingDocument): Array<{kind: ExportBlockKind; text: string}> {
   let afterBreak = true;
   return sceneTextBlocks(scene).map((block) => {
     if (block === SCENE_BREAK) {
@@ -96,7 +96,7 @@ export function buildScenesMarkdown(params: {
   return lines.join('\n').trimEnd() + '\n';
 }
 
-function escapeXml(value: string): string {
+export function escapeXml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -105,7 +105,7 @@ function escapeXml(value: string): string {
     .replace(/'/g, '&apos;');
 }
 
-function textToWordRunXml(value: string): string {
+export function textToWordRunXml(value: string): string {
   const segments = value.split('\n');
   return segments
     .map((segment, index) => {
@@ -181,19 +181,8 @@ export function buildDocxStylesXml(paragraphStyle: ExportParagraphStyle): string
   );
 }
 
-interface SceneExportParams {
-  projectName: string;
-  scenes: WritingDocument[];
-  /** EPUB and DOCX only; Indented when not given. */
-  paragraphStyle?: ExportParagraphStyle;
-}
-
-export function buildScenesDocx(params: SceneExportParams): Uint8Array {
-  const encoder = new TextEncoder();
-  const bodyXml = params.scenes
-    .map((scene, index) => sceneParagraphXml(scene, index))
-    .join('');
-  const documentXml =
+/** The XML declaration and `<w:document>` start tag with Word's namespaces. */
+export const DOCX_DOCUMENT_OPEN =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<w:document xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" ' +
     'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" ' +
@@ -218,7 +207,21 @@ export function buildScenesDocx(params: SceneExportParams): Uint8Array {
     'xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk" ' +
     'xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" ' +
     'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" ' +
-    'mc:Ignorable="w14 w15 w16se w16cid w16 w16cex w16sdtdh w16sdtfl w16du wp14">' +
+    'mc:Ignorable="w14 w15 w16se w16cid w16 w16cex w16sdtdh w16sdtfl w16du wp14">';
+
+interface SceneExportParams {
+  projectName: string;
+  scenes: WritingDocument[];
+  /** EPUB and DOCX only; Indented when not given. */
+  paragraphStyle?: ExportParagraphStyle;
+}
+
+export function buildScenesDocx(params: SceneExportParams): Uint8Array {
+  const bodyXml = params.scenes
+    .map((scene, index) => sceneParagraphXml(scene, index))
+    .join('');
+  const documentXml =
+    DOCX_DOCUMENT_OPEN +
     '<w:body>' +
     `<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr>${textToWordRunXml(
       params.projectName
@@ -227,6 +230,33 @@ export function buildScenesDocx(params: SceneExportParams): Uint8Array {
     '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>' +
     '</w:body></w:document>';
 
+  return buildDocxPackage({
+    title: `${params.projectName} Scene Export`,
+    documentXml,
+    stylesXml: buildDocxStylesXml(params.paragraphStyle ?? DEFAULT_EXPORT_PARAGRAPH_STYLE)
+  });
+}
+
+/** A part beside `word/document.xml`, with the relationship that points to it. */
+export interface DocxExtraPart {
+  /** Under `word/`, e.g. `header1.xml`. */
+  fileName: string;
+  xml: string;
+  contentType: string;
+  relationshipId: string;
+  relationshipType: string;
+}
+
+/** Zips a document, its styles, and any extra parts into a .docx package. */
+export function buildDocxPackage(params: {
+  title: string;
+  documentXml: string;
+  stylesXml: string;
+  extraParts?: DocxExtraPart[];
+}): Uint8Array {
+  const encoder = new TextEncoder();
+  const extraParts = params.extraParts ?? [];
+  const {documentXml, stylesXml} = params;
   const contentTypesXml =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
@@ -236,6 +266,7 @@ export function buildScenesDocx(params: SceneExportParams): Uint8Array {
     '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
     '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
     '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
+    extraParts.map((part) => `<Override PartName="/word/${part.fileName}" ContentType="${part.contentType}"/>`).join('') +
     '</Types>';
 
   const relsXml =
@@ -250,8 +281,8 @@ export function buildScenesDocx(params: SceneExportParams): Uint8Array {
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
     '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    extraParts.map((part) => `<Relationship Id="${part.relationshipId}" Type="${part.relationshipType}" Target="${part.fileName}"/>`).join('') +
     '</Relationships>';
-  const stylesXml = buildDocxStylesXml(params.paragraphStyle ?? DEFAULT_EXPORT_PARAGRAPH_STYLE);
 
   const coreXml =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -260,7 +291,7 @@ export function buildScenesDocx(params: SceneExportParams): Uint8Array {
     'xmlns:dcterms="http://purl.org/dc/terms/" ' +
     'xmlns:dcmitype="http://purl.org/dc/dcmitype/" ' +
     'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
-    `<dc:title>${escapeXml(params.projectName)} Scene Export</dc:title>` +
+    `<dc:title>${escapeXml(params.title)}</dc:title>` +
     '<dc:creator>SagaSpine</dc:creator>' +
     `<cp:lastModifiedBy>SagaSpine</cp:lastModifiedBy>` +
     `<dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString()}</dcterms:created>` +
@@ -281,7 +312,8 @@ export function buildScenesDocx(params: SceneExportParams): Uint8Array {
     {fileName: 'docProps/app.xml', fileData: encoder.encode(appXml)},
     {fileName: 'word/document.xml', fileData: encoder.encode(documentXml)},
     {fileName: 'word/_rels/document.xml.rels', fileData: encoder.encode(documentRelsXml)},
-    {fileName: 'word/styles.xml', fileData: encoder.encode(stylesXml)}
+    {fileName: 'word/styles.xml', fileData: encoder.encode(stylesXml)},
+    ...extraParts.map((part) => ({fileName: `word/${part.fileName}`, fileData: encoder.encode(part.xml)}))
   ]);
 }
 

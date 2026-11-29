@@ -248,6 +248,22 @@ lorebook) is a good first sample; do not add third-party cards to the repo.
    the PNG is the portrait, and importing it back here (or in SillyTavern,
    not checked yet) reads the same card.
 
+## 1d2. Manuscript Format DOCX (slice 4.101)
+
+1. In a project with two chapter cards that link scenes, Workspace → Scenes
+   → **Export DOCX**, tick **Manuscript format**, fill in the author name,
+   contact, and short title, and export. Paragraphs is hidden while it is on.
+2. Open the file in Word and in LibreOffice. Page 1: contact block top left,
+   "about N words" top right, title and byline centered, no header. From
+   page 2 the header reads `Surname / SHORT TITLE / 2`. Each chapter starts
+   on a new page, about a third of the way down, under its card's title;
+   scenes in a chapter are separated by a centered `#`; no scene titles.
+   Text is double spaced and every paragraph is indented. Pages (macOS)
+   drops the space above a chapter heading; check that Word and LibreOffice
+   keep it.
+3. In Word, change the Normal style's font: the whole manuscript follows.
+4. Export again: the form is filled in as you left it.
+
 ## 1e. Context Budget and Linked Records (slice 4.71)
 
 1. On a small local model (for example a 2,048- or 4,096-token context),
