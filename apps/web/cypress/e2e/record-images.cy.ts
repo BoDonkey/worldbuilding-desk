@@ -126,4 +126,48 @@ describe('Record images (4.100)', () => {
     cy.get('ul[aria-label="Images of Mira Voss"] > li').should('have.length', 1)
       .and('contain.text', 'mira-side.png').and('contain.text', 'Portrait');
   });
+
+  it('exports a PNG character card of the portrait (4.100b)', () => {
+    openMira();
+    cy.contains('[role="tab"]', 'Writing aids').click();
+    cy.contains('Choose a portrait under Images to export a PNG card.').should('be.visible');
+    cy.contains('button', 'Export character card (PNG)').should('not.exist');
+
+    cy.contains('[role="tab"]', /^Canon$/).click();
+    cy.get('input[aria-label="Add images to Mira Voss"]').selectFile(
+      {contents: Cypress.Buffer.from(SIDE_PNG, 'base64'), fileName: 'mira-side.png', mimeType: 'image/png'},
+      {force: true}
+    );
+    cy.get('img[alt="Portrait of Mira Voss"]').should('be.visible');
+
+    const blobs: Blob[] = [];
+    cy.window().then((win) => {
+      const original = win.URL.createObjectURL.bind(win.URL);
+      cy.stub(win.URL, 'createObjectURL').callsFake((blob: Blob) => {
+        blobs.push(blob);
+        return original(blob);
+      });
+    });
+    cy.contains('[role="tab"]', 'Writing aids').click();
+    cy.contains('button', 'Export character card (PNG)').click();
+    cy.contains('[role="status"]', 'Saved Mira_Voss.card.png.').should('be.visible');
+
+    cy.wrap(null).then(() => {
+      expect(blobs).to.have.length(1);
+      expect(blobs[0]!.type).to.equal('image/png');
+      return blobs[0]!.arrayBuffer();
+    }).then((buffer) => {
+      const bytes = new Uint8Array(buffer as unknown as ArrayBuffer);
+      expect(Array.from(bytes.subarray(1, 4), (byte) => String.fromCharCode(byte)).join('')).to.equal('PNG');
+      const view = new DataView(bytes.buffer);
+      expect([view.getUint32(16), view.getUint32(20)]).to.deep.equal([30, 60]);
+      const latin1 = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
+      const start = latin1.indexOf('tEXtchara\0') + 'tEXtchara\0'.length;
+      const length = view.getUint32(latin1.indexOf('tEXtchara\0') - 4) - 'chara\0'.length;
+      const card = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(latin1.slice(start, start + length)), (c) => c.charCodeAt(0))));
+      expect(card.spec).to.equal('chara_card_v2');
+      expect(card.data.name).to.equal('Mira Voss');
+      expect(card.data.description).to.contain('A smith in Glass Harbor.');
+    });
+  });
 });

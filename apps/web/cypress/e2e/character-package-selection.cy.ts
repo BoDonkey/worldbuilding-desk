@@ -1,6 +1,8 @@
 import {DB_NAME, DB_VERSION} from '../../src/services/storage/db';
 
 const PROJECT_ID = 'cypress-project-1';
+const PICTURE =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAIAAABwJOjsAAAAJElEQVR4nGM4oaExIIhh1OJRi0ctHrV41OJRi0ctHrV45FgMAK3qay69l+VGAAAAAElFTkSuQmCC';
 
 function withDb<T>(work: (db: IDBDatabase) => Promise<T>): Cypress.Chainable<T> {
   return cy.window().then((win) => new Cypress.Promise<T>((resolve, reject) => {
@@ -25,7 +27,7 @@ const readAll = <T>(db: IDBDatabase, storeName: string): Promise<T[]> => new Pro
 function seedCast(db: IDBDatabase): Promise<void> {
   const now = Date.now();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(['entityCategories', 'entities', 'consistency_aliases'], 'readwrite');
+    const tx = db.transaction(['entityCategories', 'entities', 'consistency_aliases', 'entity_images'], 'readwrite');
     tx.objectStore('entityCategories').put({
       id: 'characters', projectId: PROJECT_ID, kind: 'character', name: 'Characters', slug: 'characters',
       fieldSchema: [{key: 'description', label: 'Description', type: 'textarea'}], createdAt: now
@@ -33,7 +35,13 @@ function seedCast(db: IDBDatabase): Promise<void> {
     for (const [id, name] of [['entity-mira', 'Mira Voss'], ['entity-tobin', 'Tobin Hale'], ['entity-wren', 'Wren Adair']]) {
       tx.objectStore('entities').put({
         id, projectId: PROJECT_ID, categoryId: 'characters', name,
-        fields: {description: `<p>${name} description.</p>`}, links: [], createdAt: now, updatedAt: now
+        fields: {description: `<p>${name} description.</p>`}, links: [], createdAt: now, updatedAt: now,
+        portrait: {imageId: `image-${id}`, thumbnailDataUrl: PICTURE}
+      });
+      // Each character has one image, its portrait (4.100b).
+      tx.objectStore('entity_images').put({
+        id: `image-${id}`, projectId: PROJECT_ID, entityId: id, dataUrl: PICTURE, mimeType: 'image/png',
+        width: 40, height: 20, byteLength: 120, fileName: `${name}.png`, createdAt: now
       });
     }
     tx.objectStore('consistency_aliases').put({
@@ -104,7 +112,19 @@ describe('Character packages: export a chosen set (4.87)', () => {
       const standalone = projects.find((project) => project.name === 'Standalone Book');
       expect(standalone, 'second project').to.exist;
       const entities = await readAll<{projectId: string; name: string}>(db, 'entities');
-      return entities.filter((entity) => entity.projectId === standalone!.id).map((entity) => entity.name).sort();
-    }).should('deep.equal', ['Mira Voss', 'Wren Adair']);
+      const imported = entities.filter((entity) => entity.projectId === standalone!.id) as unknown as {
+        id: string; name: string; portrait?: {imageId: string};
+      }[];
+      const images = (await readAll<{id: string; projectId: string; entityId: string; fileName: string}>(db, 'entity_images'))
+        .filter((image) => image.projectId === standalone!.id);
+      // Only the chosen characters' images come along, under new ids, still their portraits.
+      return imported
+        .map((entity) => {
+          const image = images.find((candidate) => candidate.entityId === entity.id);
+          return `${entity.name}: ${image?.fileName ?? 'no image'}, ${image && entity.portrait?.imageId === image.id && !image.id.startsWith('image-') ? 'portrait' : 'not portrait'}`;
+        })
+        .concat(`${images.length} images`)
+        .sort();
+    }).should('deep.equal', ['2 images', 'Mira Voss: Mira Voss.png, portrait', 'Wren Adair: Wren Adair.png, portrait']);
   });
 });

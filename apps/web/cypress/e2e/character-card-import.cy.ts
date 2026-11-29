@@ -1,6 +1,13 @@
 import {DB_NAME, DB_VERSION} from '../../src/services/storage/db';
 
-type StoredEntity = {id: string; name: string; needsCompletion?: boolean; fields: Record<string, string>};
+type StoredEntity = {
+  id: string;
+  name: string;
+  needsCompletion?: boolean;
+  fields: Record<string, string>;
+  portrait?: {imageId: string; thumbnailDataUrl: string};
+};
+type StoredImage = {id: string; entityId: string; width: number; height: number; dataUrl: string};
 type StoredNote = {id: string; title: string; content: string; kind: string};
 type StoredLink = {loreDocumentId: string; targetId: string; relationship: string};
 
@@ -38,8 +45,13 @@ const card = (name: string) => ({
   }
 });
 
-/** A minimal PNG with the card in a `ccv3` tEXt chunk, as SillyTavern writes it. */
+// A 40 × 20 red PNG: the card's picture.
+const PICTURE_PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAIAAABwJOjsAAAAJElEQVR4nGM4oaExIIhh1OJRi0ctHrV41OJRi0ctHrV45FgMAK3qay69l+VGAAAAAElFTkSuQmCC';
+
+/** The picture with the card in a `ccv3` tEXt chunk after its header, as SillyTavern writes it. */
 function cardPng(value: unknown): Uint8Array {
+  const picture = Uint8Array.from(atob(PICTURE_PNG), (char) => char.charCodeAt(0));
   const latin1 = (text: string) => Uint8Array.from(text, (char) => char.charCodeAt(0));
   const utf8 = new TextEncoder().encode(JSON.stringify(value));
   const payload = btoa(Array.from(utf8, (byte) => String.fromCharCode(byte)).join(''));
@@ -51,10 +63,10 @@ function cardPng(value: unknown): Uint8Array {
     return out;
   };
   const parts = [
-    Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', new Uint8Array(13)),
+    // Signature and IHDR (8 + 25 bytes), the card, then the picture's data and end.
+    picture.subarray(0, 33),
     chunk('tEXt', latin1(`ccv3\0${payload}`)),
-    chunk('IEND', new Uint8Array(0))
+    picture.subarray(33)
   ];
   const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
   let offset = 0;
@@ -91,7 +103,7 @@ describe('Character card import (4.69)', () => {
       cy.get('input[value="Oren Vale"]').should('be.visible');
       cy.contains('Oren Vale keeps the lighthouse on Salt Point.').should('be.visible');
       cy.contains('Not imported: the card’s chat instructions').should('be.visible');
-      cy.contains('The portrait image itself is not imported.').should('be.visible');
+      cy.contains('li', 'Images:').should('contain.text', '40 × 20').and('contain.text', 'as the character’s portrait');
       cy.contains('label', 'Salt Point').find('input[type="checkbox"]').should('be.checked');
     });
     readStore<StoredEntity>('entities').then((entities) => {
@@ -106,6 +118,12 @@ describe('Character card import (4.69)', () => {
       expect(oren?.needsCompletion).to.equal(true);
       expect(oren?.fields.description).to.contain('Oren Vale keeps the lighthouse on Salt Point.');
       expect(oren?.fields.notes).to.contain('Personality:');
+      // The card's picture is kept without the card inside it, as the portrait (4.100b).
+      readStore<StoredImage>('entity_images').then((images) => {
+        const picture = images.find((image) => image.entityId === oren?.id);
+        expect(picture).to.include({width: 40, height: 20, dataUrl: `data:image/png;base64,${PICTURE_PNG}`});
+        expect(oren?.portrait?.imageId).to.equal(picture?.id);
+      });
       readStore<StoredNote>('lore_documents').then((notes) => {
         const cardNote = notes.find((note) => note.title === 'Character card: Oren Vale');
         const lore = notes.find((note) => note.title === 'Oren Vale lorebook: Salt Point');

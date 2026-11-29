@@ -217,12 +217,14 @@ lorebook) is a good first sample; do not add third-party cards to the repo.
 
 1. World Bible → Characters → **Import a character card**, choose the PNG.
    The preview shows the card's name, where the description and the other
-   fields go, that chat instructions and the portrait are not imported, a
+   fields go, that chat instructions are not imported, the card's picture
+   with its size (kept as the portrait, slice 4.100b), a
    note about `{{user}}` if the card uses it, and one checkbox per lorebook
    entry (switched-off entries start unticked). Nothing is saved yet.
 2. Confirm. The character appears marked Needs completion, with `{{char}}`
    replaced by its name; Source Notes hold `Character card: <name>` and one
-   note per kept lorebook entry. No facts are accepted.
+   note per kept lorebook entry. No facts are accepted. The record's
+   **Images** holds the card's picture as its **Portrait**.
 3. Import the same card again: the dialog asks whether to add the card to
    the existing character or create a separate one. Adding leaves the
    character unchanged and adds a second card note.
@@ -241,6 +243,10 @@ lorebook) is a good first sample; do not add third-party cards to the repo.
    Notes are not in the file.
 3. Import the file in SillyTavern (Characters → Import) and check that the
    name, description, and personality appear. Not checked yet.
+4. Give the character a portrait under **Images** (slice 4.100b). Writing
+   aids now offers **Export character card (PNG)** and **Export as JSON**;
+   the PNG is the portrait, and importing it back here (or in SillyTavern,
+   not checked yet) reads the same card.
 
 ## 1d2. Manuscript Format DOCX (slice 4.101)
 

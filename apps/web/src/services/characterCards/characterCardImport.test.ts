@@ -3,7 +3,23 @@ import {describe, expect, it, vi} from 'vitest';
 import {buildCharacterCardImportRecords, resolveCardMacros} from './characterCardImport';
 import {parseCharacterCard} from './characterCardParse';
 import {saveCharacterCardImport} from './characterCardStorage';
-import {getEntitiesByProject, getLoreDocumentLinksByProject, getLoreDocumentsByProject} from '../storage';
+import {
+  getEntitiesByProject,
+  getEntityImages,
+  getLoreDocumentLinksByProject,
+  getLoreDocumentsByProject,
+  saveEntity
+} from '../storage';
+import type {CharacterCardPicture} from './characterCardImport';
+
+const picture: CharacterCardPicture = {
+  dataUrl: 'data:image/png;base64,AAAA',
+  mimeType: 'image/png',
+  width: 40,
+  height: 20,
+  byteLength: 3,
+  thumbnailDataUrl: 'data:image/webp;base64,BBBB'
+};
 
 const card = parseCharacterCard({
   spec: 'chara_card_v3',
@@ -113,6 +129,18 @@ describe('buildCharacterCardImportRecords', () => {
     expect(records.links.every((link) => link.targetId === 'mira-1')).toBe(true);
   });
 
+  it('keeps a PNG card picture as the new character portrait (4.100b)', () => {
+    const records = build({picture});
+    expect(records.image).toMatchObject({projectId: 'p1', entityId: records.entity?.id, width: 40, height: 20, fileName: 'mira.png'});
+    expect(records.entity?.portrait).toEqual({imageId: records.image?.id, thumbnailDataUrl: picture.thumbnailDataUrl});
+    expect(build().image).toBeNull();
+    expect(build().entity?.portrait).toBeUndefined();
+
+    const existing = build({picture, target: {kind: 'existing', entityId: 'mira-1', name: 'Mira Voss'}});
+    expect(existing.image?.entityId).toBe('mira-1');
+    expect(existing.portrait?.imageId).toBe(existing.image?.id);
+  });
+
   it('refuses a blank name', () => {
     expect(() => build({target: {kind: 'new', categoryId: 'characters', name: '  '}})).toThrow('Give the character a name first.');
   });
@@ -146,5 +174,22 @@ describe('saveCharacterCardImport', () => {
     const failingSearch = {indexDocument: vi.fn(async () => Promise.reject(new Error('index down')))};
     await saveCharacterCardImport(good, {ragService: failingSearch as never});
     expect(await getLoreDocumentsByProject(projectId)).toHaveLength(3);
+  });
+
+  it('adds the picture to an existing character, and makes it the portrait only when there is none', async () => {
+    const projectId = `card-import-${counter++}`;
+    const base = {id: `${projectId}-orin`, projectId, categoryId: 'characters', name: 'Orin', fields: {}, links: [], createdAt: 1, updatedAt: 1};
+    await saveEntity(base);
+    const existingTarget = {kind: 'existing' as const, entityId: base.id, name: 'Orin'};
+    const first = build({projectId, picture, target: existingTarget, createId: () => `${projectId}-${crypto.randomUUID()}`});
+    await saveCharacterCardImport(first, {ragService: null});
+    const second = build({projectId, picture, target: existingTarget, createId: () => `${projectId}-${crypto.randomUUID()}`});
+    await saveCharacterCardImport(second, {ragService: null});
+
+    expect((await getEntityImages(projectId, base.id)).map((image) => image.id).sort()).toEqual(
+      [first.image?.id, second.image?.id].sort()
+    );
+    const [saved] = await getEntitiesByProject(projectId);
+    expect(saved?.portrait?.imageId).toBe(first.image?.id);
   });
 });
