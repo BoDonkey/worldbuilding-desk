@@ -159,7 +159,7 @@ export function WorldBibleCharacterRecord({
         if (selectedEntity) void handleExportCharacter(selectedEntity);
       }}
       cardExportAction={
-        selectedEntity ? <CharacterCardExportButton projectId={activeProject.id} entityId={selectedEntity.id} /> : null
+        selectedEntity ? <CharacterCardExportButton projectId={activeProject.id} entityId={selectedEntity.id} portraitImageId={selectedEntity.portrait?.imageId} /> : null
       }
       labAction={
         selectedEntity && aiCoaching ? (

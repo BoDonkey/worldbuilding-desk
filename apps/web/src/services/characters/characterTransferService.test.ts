@@ -152,6 +152,47 @@ describe('character package transfer', () => {
     expect(prepared.characterSheets).toEqual([]);
   });
 
+  it('carries the selected characters\' images and remaps their ids and portrait (4.100b)', () => {
+    const orin = {...entity(), id: 'entity-orin', name: 'Orin'};
+    const image = (id: string, entityId: string) => ({
+      id, projectId: 'source', entityId, dataUrl: 'data:image/png;base64,AAAA', mimeType: 'image/png',
+      width: 4, height: 2, byteLength: 3, createdAt: 1
+    });
+    const mira = {...entity(), portrait: {imageId: 'image-mira', thumbnailDataUrl: 'data:image/webp;base64,BB'}};
+    const payload = createCharacterTransferPayload({
+      projectName: 'Source',
+      includeSheets: false,
+      entityIds: ['entity-mira'],
+      exportedAt: 10,
+      categories: [category()],
+      entities: [mira, orin],
+      aliases: [],
+      canonicalFacts: [],
+      characters: [],
+      characterSheets: [],
+      entityImages: [image('image-mira', 'entity-mira'), image('image-orin', 'entity-orin')]
+    });
+    expect(payload.data.entityImages?.map((item) => item.id)).toEqual(['image-mira']);
+
+    const prepared = prepareCharacterTransferImport({
+      payload, projectId: 'target', includeSheets: false, existingCategories: [], existingEntities: [], generatedAt: 20
+    });
+    const [imported] = prepared.entities;
+    expect(prepared.entityImages).toHaveLength(1);
+    const [copy] = prepared.entityImages;
+    expect(copy.id).not.toBe('image-mira');
+    expect(copy).toMatchObject({projectId: 'target', entityId: imported.id, dataUrl: 'data:image/png;base64,AAAA'});
+    expect(imported.portrait).toEqual({imageId: copy.id, thumbnailDataUrl: 'data:image/webp;base64,BB'});
+
+    // A package written before images, or one whose portrait image is missing, imports without a portrait.
+    const withoutImages = {...payload, data: {...payload.data, entityImages: undefined}};
+    const older = prepareCharacterTransferImport({
+      payload: withoutImages, projectId: 'target', includeSheets: false, existingCategories: [], existingEntities: [], generatedAt: 20
+    });
+    expect(older.entityImages).toEqual([]);
+    expect(older.entities[0].portrait).toBeUndefined();
+  });
+
   it('imports v1 through exact-unique classification and conserves unresolved records', () => {
     const payload: CharacterTransferPayloadV1 = {
       schemaVersion: 1,

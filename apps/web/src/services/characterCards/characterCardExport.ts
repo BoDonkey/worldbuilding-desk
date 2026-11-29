@@ -51,15 +51,15 @@ export function richTextToCardText(value: string): string {
 
 const fieldText = (value: unknown): string => (typeof value === 'string' ? richTextToCardText(value) : '');
 
-/** `Mira Voss` → `Mira_Voss.card.json`; never empty, never a path. */
-export function characterCardFileName(name: string): string {
+/** `Mira Voss` → `Mira_Voss.card.json` (or `.card.png`); never empty, never a path. */
+export function characterCardFileName(name: string, extension: 'json' | 'png' = 'json'): string {
   const base = Array.from(name.normalize('NFKC'))
     .filter((char) => char.charCodeAt(0) >= 32 && !'\\/:*?"<>|'.includes(char))
     .join('')
     .trim()
     .replace(/\s+/g, '_')
     .slice(0, 80);
-  return `${base || 'character'}.card.json`;
+  return `${base || 'character'}.card.${extension}`;
 }
 
 export function buildCharacterCardV2(params: {

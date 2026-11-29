@@ -349,8 +349,11 @@ Under the hood, the app still includes rich systems for world data, rules, chara
   thumbnail shows at the top of the record and on its card in the list.
   Images live in the `entity_images` store (DB_VERSION 34), are carried by
   backups (snapshot schema 16) and vaults, follow a merge, and are deleted
-  with their record. AI features never see them. Character card PNG portraits
-  and character packages come in 4.100b.
+  with their record. AI features never see them. A PNG character card's
+  picture is kept on import (without the card inside it) as the portrait, or
+  added to an existing character's images (4.100b); a character with a
+  portrait exports a PNG card of it, and JSON is still offered. Character
+  packages carry their characters' images and portraits under new ids.
 - The World Bible AI helper now uses a shared read-only proposal preview and
   confirmation hook. Confirmation disables repeat clicks while the app-owned
   action is pending; failed actions retain the preview with inline feedback.
