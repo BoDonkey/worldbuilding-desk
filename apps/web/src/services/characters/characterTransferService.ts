@@ -3,6 +3,7 @@ import type {
   Character,
   CharacterSheet,
   EntityCategory,
+  EntityImage,
   WorldEntity
 } from '../../entityTypes';
 import {
@@ -13,6 +14,7 @@ import {
   type ConsistencyAlias,
   getCanonicalFactsByProject,
   getCharacterSheetsByProject,
+  getProjectEntityImages,
   readJsonFile,
   saveCharacterTransferImport
 } from '../storage';
@@ -50,6 +52,8 @@ export interface CharacterTransferPayloadV2 {
     canonicalFacts: CanonicalFact[];
     characters: Character[];
     characterSheets: CharacterSheet[];
+    /** The characters' images (slice 4.100b); packages written before then have none. */
+    entityImages?: EntityImage[];
   };
 }
 
@@ -64,6 +68,7 @@ export interface PreparedCharacterTransferImport {
   canonicalFacts: CanonicalFact[];
   characters: Character[];
   characterSheets: CharacterSheet[];
+  entityImages: EntityImage[];
   actorResolutions: ActorResolution[];
   identityReport: CharacterIdentityMigrationReport;
 }
@@ -100,7 +105,8 @@ export function isCharacterTransferPayload(
     Array.isArray(value.data.categories) &&
     Array.isArray(value.data.entities) &&
     Array.isArray(value.data.consistencyAliases) &&
-    Array.isArray(value.data.canonicalFacts)
+    Array.isArray(value.data.canonicalFacts) &&
+    (value.data.entityImages === undefined || Array.isArray(value.data.entityImages))
   );
 }
 
@@ -115,6 +121,7 @@ export function createCharacterTransferPayload(params: {
   canonicalFacts: CanonicalFact[];
   characters: Character[];
   characterSheets: CharacterSheet[];
+  entityImages?: EntityImage[];
 }): CharacterTransferPayloadV2 {
   const resolver = createCharacterLinkResolver({
     categories: params.categories,
@@ -157,6 +164,7 @@ export function createCharacterTransferPayload(params: {
       })
     : [];
   const entities = params.entities.filter((entity) => entityIds.has(entity.id));
+  const entityImages = (params.entityImages ?? []).filter((image) => entityIds.has(image.entityId));
   const categoryIds = new Set(entities.map((entity) => entity.categoryId));
   const categories = params.categories.filter((category) => categoryIds.has(category.id));
   const consistencyAliases = params.aliases.flatMap((alias): ConsistencyAlias[] => {
@@ -213,7 +221,8 @@ export function createCharacterTransferPayload(params: {
             sheetId: sheet.id,
             characterId: sheet.characterId
           }) ?? sheet.characterEntityId
-      }))
+      })),
+      entityImages
     }
   };
 }
@@ -225,14 +234,15 @@ export async function exportCharactersJson(params: {
   entityIds?: string[];
 }): Promise<void> {
   const includeSheets = params.includeSheets ?? true;
-  const [categories, entities, aliases, canonicalFacts, characters, characterSheets] =
+  const [categories, entities, aliases, canonicalFacts, characters, characterSheets, entityImages] =
     await Promise.all([
       getCategoriesByProject(params.projectId),
       getEntitiesByProject(params.projectId),
       getAliasesByProject(params.projectId),
       getCanonicalFactsByProject(params.projectId),
       getCharactersByProject(params.projectId),
-      getCharacterSheetsByProject(params.projectId)
+      getCharacterSheetsByProject(params.projectId),
+      getProjectEntityImages(params.projectId)
     ]);
   const payload = createCharacterTransferPayload({
     projectName: params.projectName,
@@ -243,7 +253,8 @@ export async function exportCharactersJson(params: {
     aliases,
     canonicalFacts,
     characters,
-    characterSheets
+    characterSheets,
+    entityImages
   });
   const stamp = new Date(payload.exportedAt).toISOString().slice(0, 10);
   const fileName = `${sanitizeFileNamePart(
@@ -288,14 +299,25 @@ export function prepareCharacterTransferImport(params: {
   const sourceEntities = params.payload.schemaVersion === 2
     ? params.payload.data.entities
     : [];
-  const entities = sourceEntities.map((entity) => {
-    const id = crypto.randomUUID();
-    entityIdMap.set(entity.id, id);
+  sourceEntities.forEach((entity) => entityIdMap.set(entity.id, crypto.randomUUID()));
+  const imageIdMap = new Map<string, string>();
+  const entityImages = (params.payload.schemaVersion === 2 ? params.payload.data.entityImages ?? [] : [])
+    .flatMap((image): EntityImage[] => {
+      const entityId = entityIdMap.get(image.entityId);
+      if (!entityId) return [];
+      const id = crypto.randomUUID();
+      imageIdMap.set(image.id, id);
+      return [{...image, id, projectId: params.projectId, entityId}];
+    });
+  const entities = sourceEntities.map((entity): WorldEntity => {
+    const {portrait, ...rest} = entity;
+    const portraitImageId = portrait ? imageIdMap.get(portrait.imageId) : undefined;
     return {
-      ...entity,
-      id,
+      ...rest,
+      id: entityIdMap.get(entity.id) as string,
       projectId: params.projectId,
-      categoryId: categoryIdMap.get(entity.categoryId) ?? entity.categoryId
+      categoryId: categoryIdMap.get(entity.categoryId) ?? entity.categoryId,
+      ...(portrait && portraitImageId ? {portrait: {...portrait, imageId: portraitImageId}} : {})
     };
   });
 
@@ -414,6 +436,7 @@ export function prepareCharacterTransferImport(params: {
     canonicalFacts,
     characters: classification.characters,
     characterSheets: classification.sheets,
+    entityImages,
     actorResolutions: classification.actorResolutions,
     identityReport: {
       ...classification.report,

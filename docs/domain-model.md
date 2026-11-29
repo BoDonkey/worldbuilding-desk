@@ -670,6 +670,14 @@ _Status: implemented (Slices 4.42–4.45, 2026-09-27)._
   lists show it without loading full images. The first image added becomes
   the portrait when there is none. The record form keeps the portrait when it
   saves; a merge keeps the kept record's portrait, or takes the duplicate's.
+- Character cards (slice 4.100b): a PNG card's picture is stored with its
+  `chara`/`ccv3` chunks removed, so a stored image never holds a stale card.
+  It becomes a new character's portrait, or an existing character's only if
+  it has none. Card export writes a fresh `chara` chunk into the portrait
+  (redrawn as PNG when it is JPEG, WebP, or GIF).
+- Character packages carry the chosen characters' images in
+  `data.entityImages` (optional, so older packages still import); import
+  gives them new ids and repoints `entityId` and `portrait.imageId`.
 
 ### Prose-proximate item and state handoff
 

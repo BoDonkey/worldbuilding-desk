@@ -7,6 +7,7 @@ import {
   CHARACTER_SHEET_STORE_NAME,
   CHARACTER_STORE_NAME,
   CONSISTENCY_ALIAS_STORE_NAME,
+  ENTITY_IMAGE_STORE_NAME,
   ENTITY_STORE_NAME,
   openDb
 } from '../db';
@@ -26,7 +27,8 @@ export async function saveCharacterTransferImport(
       CHARACTER_STORE_NAME,
       CHARACTER_SHEET_STORE_NAME,
       ACTOR_RESOLUTION_STORE_NAME,
-      CHARACTER_IDENTITY_REPORT_STORE_NAME
+      CHARACTER_IDENTITY_REPORT_STORE_NAME,
+      ENTITY_IMAGE_STORE_NAME
     ],
     'readwrite'
   );
@@ -40,6 +42,7 @@ export async function saveCharacterTransferImport(
     ...putMany(CHARACTER_STORE_NAME, prepared.characters),
     ...putMany(CHARACTER_SHEET_STORE_NAME, prepared.characterSheets),
     ...putMany(ACTOR_RESOLUTION_STORE_NAME, prepared.actorResolutions),
+    ...putMany(ENTITY_IMAGE_STORE_NAME, prepared.entityImages),
     requestToPromise(
       tx.objectStore(CHARACTER_IDENTITY_REPORT_STORE_NAME).put(prepared.identityReport)
     )

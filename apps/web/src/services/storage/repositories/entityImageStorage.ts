@@ -11,7 +11,8 @@ import {RECORDS_CHANGED} from '../../recordEvents';
  * its QuotaExceededError, which `describeError` explains.
  */
 
-function emitEntityImagesChanged(): void {
+/** Tells open views the images changed; a multi-store write calls it after commit. */
+export function emitEntityImagesChanged(): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent(RECORDS_CHANGED.entityImages));
 }

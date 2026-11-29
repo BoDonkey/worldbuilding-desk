@@ -12,7 +12,10 @@ import {
   resolveCardMacros,
   type CharacterCardImportTarget
 } from '../../services/characterCards/characterCardImport';
+import {readCardPicture} from '../../services/characterCards/characterCardPicture';
+import type {CharacterCardPicture} from '../../services/characterCards/characterCardImport';
 import {describeError} from '../../services/errors';
+import {formatImageBytes} from '../../utils/imageFiles';
 import styles from '../../styles/CharacterLab.module.css';
 
 interface CharacterCardImportDialogProps {
@@ -28,6 +31,7 @@ interface LoadedCard {
   fileName: string;
   mimeType: string;
   isPng: boolean;
+  picture: CharacterCardPicture | null;
 }
 
 interface ImportResult {
@@ -92,7 +96,9 @@ export function CharacterCardImportDialog({projectId, category, onOpenCharacter,
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const card = await readCharacterCardFile(bytes);
-      setLoaded({card, fileName: file.name, mimeType: file.type, isPng: bytes[0] === 0x89});
+      const isPng = bytes[0] === 0x89;
+      const picture = isPng ? await readCardPicture(bytes) : null;
+      setLoaded({card, fileName: file.name, mimeType: file.type, isPng, picture});
       setName(card.name);
       setKeptEntries((card.lorebook?.entries ?? []).map((entry) => entry.enabled));
     } catch (readError) {
@@ -123,7 +129,8 @@ export function CharacterCardImportDialog({projectId, category, onOpenCharacter,
         fileName: loaded.fileName,
         mimeType: loaded.mimeType || undefined,
         target,
-        keptLorebookEntries: keptEntries.flatMap((kept, index) => (kept ? [index] : []))
+        keptLorebookEntries: keptEntries.flatMap((kept, index) => (kept ? [index] : [])),
+        picture: loaded.picture
       });
       await lab.saveCardImport(records, category.slug);
       setResult({
@@ -292,7 +299,18 @@ export function CharacterCardImportDialog({projectId, category, onOpenCharacter,
                           written for a chat model, not for your book.
                         </li>
                       )}
-                      {loaded?.isPng && <li>The portrait image itself is not imported.</li>}
+                      {loaded?.picture && (
+                        <li>
+                          <strong>Images:</strong> the card&apos;s picture ({loaded.picture.width} × {loaded.picture.height},{' '}
+                          {formatImageBytes(loaded.picture.byteLength)}),{' '}
+                          {target?.kind === 'existing'
+                            ? 'and the portrait if the character has none'
+                            : 'as the character’s portrait'}
+                        </li>
+                      )}
+                      {loaded?.isPng && !loaded.picture && (
+                        <li>The card&apos;s picture could not be read, so only its text is imported.</li>
+                      )}
                     </ul>
                     <p className={styles.hint}>
                       {card.spec.toUpperCase()} card{card.creator ? ` by ${card.creator}` : ''}. {'{{char}}'} becomes the

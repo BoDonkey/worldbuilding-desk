@@ -1,4 +1,4 @@
-import type {LoreDocument, LoreDocumentLink, WorldEntity} from '../../entityTypes';
+import type {EntityImage, EntityPortrait, LoreDocument, LoreDocumentLink, WorldEntity} from '../../entityTypes';
 import {convertPlainTextToRichHtml} from '../worldBible/worldBibleEntityHelpers';
 import type {CharacterCard, CharacterCardLorebookEntry} from './characterCardParse';
 
@@ -8,7 +8,8 @@ import type {CharacterCard, CharacterCardLorebookEntry} from './characterCardPar
  * Source Note holding the whole card, and one Source Note per kept lorebook
  * entry. Nothing is canon: the character is marked Needs completion, and the
  * notes go through the normal intake and review like any imported document.
- * Pure; nothing is saved.
+ * A PNG card's picture becomes one of the character's images (slice 4.100b),
+ * and its portrait when the character has none. Pure; nothing is saved.
  */
 
 export type CharacterCardImportTarget =
@@ -20,6 +21,20 @@ export interface CharacterCardImportRecords {
   cardNote: LoreDocument;
   lorebookNotes: LoreDocument[];
   links: LoreDocumentLink[];
+  /** The PNG card's picture, without the card chunks. */
+  image: EntityImage | null;
+  /** The portrait for that picture, set on the character only if it has none. */
+  portrait: EntityPortrait | null;
+}
+
+/** A PNG card's picture, read and thumbnailed before the import is built. */
+export interface CharacterCardPicture {
+  dataUrl: string;
+  mimeType: string;
+  width: number;
+  height: number;
+  byteLength: number;
+  thumbnailDataUrl: string;
 }
 
 /**
@@ -93,6 +108,7 @@ export function buildCharacterCardImportRecords(params: {
   target: CharacterCardImportTarget;
   /** Indexes into `card.lorebook.entries` the author kept. */
   keptLorebookEntries: number[];
+  picture?: CharacterCardPicture | null;
   now?: number;
   createId?: () => string;
 }): CharacterCardImportRecords {
@@ -128,6 +144,25 @@ export function buildCharacterCardImportRecords(params: {
         }
       : null;
   const targetId = entity?.id ?? (params.target.kind === 'existing' ? params.target.entityId : '');
+
+  const {picture} = params;
+  const image: EntityImage | null = picture
+    ? {
+        id: createId(),
+        projectId: params.projectId,
+        entityId: targetId,
+        dataUrl: picture.dataUrl,
+        mimeType: picture.mimeType,
+        width: picture.width,
+        height: picture.height,
+        byteLength: picture.byteLength,
+        fileName: params.fileName,
+        createdAt: now
+      }
+    : null;
+  const portrait: EntityPortrait | null =
+    image && picture ? {imageId: image.id, thumbnailDataUrl: picture.thumbnailDataUrl} : null;
+  if (entity && portrait) entity.portrait = portrait;
 
   const cardContent = buildCardNoteContent(card, name, params.fileName);
   const cardNote: LoreDocument = {
@@ -180,6 +215,8 @@ export function buildCharacterCardImportRecords(params: {
     entity,
     cardNote,
     lorebookNotes,
+    image,
+    portrait,
     links: [link(cardNote, 'primary_subject'), ...lorebookNotes.map((note) => link(note, 'mentions'))]
   };
 }

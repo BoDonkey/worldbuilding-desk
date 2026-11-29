@@ -1,5 +1,8 @@
+import type {WorldEntity} from '../../entityTypes';
 import {
+  ENTITY_IMAGE_STORE_NAME,
   ENTITY_STORE_NAME,
+  emitEntityImagesChanged,
   LORE_DOCUMENT_LINK_STORE_NAME,
   LORE_DOCUMENT_STORE_NAME,
   putEntityInTransaction,
@@ -13,7 +16,9 @@ import type {CharacterCardImportRecords} from './characterCardImport';
 
 /**
  * Saves an imported card in one write: the draft character (if new), the card
- * note, the lorebook notes, and their links commit together or not at all.
+ * note, the lorebook notes, their links, and a PNG card's picture commit
+ * together or not at all. An existing character takes the picture as its
+ * portrait only when it has none.
  * Search indexing follows the commit and never blocks the import.
  */
 export async function saveCharacterCardImport(
@@ -22,9 +27,19 @@ export async function saveCharacterCardImport(
 ): Promise<void> {
   const notes = [records.cardNote, ...records.lorebookNotes];
   await runProjectWriteTransaction(
-    [ENTITY_STORE_NAME, LORE_DOCUMENT_STORE_NAME, LORE_DOCUMENT_LINK_STORE_NAME],
+    [ENTITY_STORE_NAME, LORE_DOCUMENT_STORE_NAME, LORE_DOCUMENT_LINK_STORE_NAME, ENTITY_IMAGE_STORE_NAME],
     async (tx) => {
       if (records.entity) await putEntityInTransaction(tx, records.entity);
+      if (records.image) {
+        await tx.put(ENTITY_IMAGE_STORE_NAME, records.image);
+        tx.afterCommit(emitEntityImagesChanged);
+        if (!records.entity && records.portrait) {
+          const existing = await tx.get<WorldEntity>(ENTITY_STORE_NAME, records.image.entityId);
+          if (existing && !existing.portrait) {
+            await putEntityInTransaction(tx, {...existing, portrait: records.portrait, updatedAt: records.image.createdAt});
+          }
+        }
+      }
       for (const note of notes) await putLoreDocumentInTransaction(tx, note);
       await putLoreDocumentLinksInTransaction(tx, records.links);
     }
