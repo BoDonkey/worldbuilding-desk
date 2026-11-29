@@ -33,6 +33,7 @@ const PROJECT_LOCAL_STORAGE_PREFIXES = [
   'backupReminderSnooze',
   'scheduledBackupFingerprint',
   'exportParagraphStyle',
+  'manuscriptFormat',
   // Pre-3.23c mechanics drafts not yet moved into project storage.
   'wbd:first-mechanics'
 ] as const;

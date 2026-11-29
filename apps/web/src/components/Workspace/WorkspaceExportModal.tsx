@@ -1,14 +1,17 @@
-import {useRef} from 'react';
+import {useRef, useState} from 'react';
 import {useEscapeToClose} from '../../hooks/useEscapeToClose';
 import {useFocusTrap} from '../../hooks/useFocusTrap';
 import type {WorkspaceExportFormat, WorkspaceExportItem} from '../../store/workspaceUiStore';
 import workspaceStyles from '../../styles/WorkspaceRoute.module.css';
 import styles from './WorkspaceExportModal.module.css';
 import {ExportParagraphStyleChoice} from './ExportParagraphStyleChoice';
+import {ManuscriptFormatFields} from './ManuscriptFormatFields';
+import {readManuscriptSettings} from '../../utils/manuscriptFormat';
 
 interface WorkspaceExportModalProps {
   isOpen: boolean;
   projectId: string;
+  projectName?: string;
   format: WorkspaceExportFormat;
   selection: WorkspaceExportItem[];
   onClose: () => void;
@@ -19,13 +22,17 @@ interface WorkspaceExportModalProps {
 }
 
 export const WorkspaceExportModal = ({
-  isOpen, projectId, format, selection, onClose, onMove, onToggle,
+  isOpen, projectId, projectName = '', format, selection, onClose, onMove, onToggle,
   onToggleAll, onExport
 }: WorkspaceExportModalProps) => {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   useEscapeToClose(onClose, isOpen);
   useFocusTrap(dialogRef, isOpen);
+  const [manuscript, setManuscript] = useState<{projectId: string; enabled: boolean} | null>(null);
   if (!isOpen) return null;
+  const manuscriptOn =
+    format === 'docx' &&
+    (manuscript?.projectId === projectId ? manuscript.enabled : readManuscriptSettings(projectId).enabled);
   return (
     <div ref={dialogRef} role='dialog' aria-modal='true' className={workspaceStyles.modalOverlay}>
       <div className={`${workspaceStyles.modalCard} ${styles.exportModalCard}`}>
@@ -35,7 +42,15 @@ export const WorkspaceExportModal = ({
         <p className={workspaceStyles.modalDescription}>
           Choose which scenes to export and adjust their order for the final file.
         </p>
-        {format !== 'markdown' && <ExportParagraphStyleChoice key={projectId} projectId={projectId} />}
+        {format === 'docx' && (
+          <ManuscriptFormatFields
+            key={`manuscript-${projectId}`}
+            projectId={projectId}
+            projectName={projectName}
+            onEnabledChange={(enabled) => setManuscript({projectId, enabled})}
+          />
+        )}
+        {format !== 'markdown' && !manuscriptOn && <ExportParagraphStyleChoice key={projectId} projectId={projectId} />}
         <div className={styles.exportControlRow}>
           <button type='button' onClick={() => onToggleAll(true)}>Select all</button>
           <button type='button' onClick={() => onToggleAll(false)}>Clear all</button>

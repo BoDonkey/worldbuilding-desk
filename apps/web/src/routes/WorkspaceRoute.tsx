@@ -957,7 +957,7 @@ function WorkspaceRoute() {
       />
 
       <WorkspaceExportModal
-        isOpen={isExportModalOpen} projectId={activeProject.id}
+        isOpen={isExportModalOpen} projectId={activeProject.id} projectName={activeProject.name}
         format={exportFormat} selection={exportSelection}
         onClose={closeExportModal} onMove={moveExportItem}
         onToggle={toggleExportItem} onToggleAll={toggleAllExportItems}

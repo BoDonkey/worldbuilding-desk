@@ -42,6 +42,8 @@ import {buildNewSceneDocument} from '../services/workspace/newSceneDocument';
 import {takeSnapshotBeforeSceneDeletion} from '../services/editor/sceneSnapshots';
 import {useStatusAnnouncement} from './useStatusAnnouncement';
 import {readExportParagraphStyle} from '../utils/exportParagraphStyle';
+import {readManuscriptSettings} from '../utils/manuscriptFormat';
+import {exportScenesAsManuscript} from '../services/workspace/manuscriptExport';
 export type SaveStatus = 'idle' | 'saving' | 'saved';
 type ImportMode = WorkspaceImportMode;
 
@@ -595,7 +597,7 @@ export const useWorkspaceDocuments = ({
     [documents, openStoreExportModal]
   );
 
-  const handleExportScenes = useCallback(() => {
+  const handleExportScenes = useCallback(async () => {
     if (!activeProject) return;
 
     const selectedIds = exportSelection
@@ -611,7 +613,17 @@ export const useWorkspaceDocuments = ({
     }
 
     const paragraphStyle = readExportParagraphStyle(activeProject.id);
-    if (exportFormat === 'markdown') {
+    const manuscript = exportFormat === 'docx' ? readManuscriptSettings(activeProject.id) : null;
+    if (manuscript?.enabled) {
+      try {
+        await exportScenesAsManuscript({
+          projectId: activeProject.id, title: activeProject.name, scenes: selectedScenes, settings: manuscript
+        });
+      } catch (error) {
+        setFeedback({tone: 'error', message: describeError(error, 'The manuscript could not be exported.')});
+        return;
+      }
+    } else if (exportFormat === 'markdown') {
       exportScenesAsMarkdown({projectName: activeProject.name, scenes: selectedScenes});
     } else if (exportFormat === 'docx') {
       exportScenesAsDocx({projectName: activeProject.name, scenes: selectedScenes, paragraphStyle});
@@ -624,7 +636,7 @@ export const useWorkspaceDocuments = ({
       exportFormat === 'markdown'
         ? `Exported ${selectedScenes.length} scene(s) to Markdown.`
         : exportFormat === 'docx'
-          ? `Exported ${selectedScenes.length} scene(s) to DOCX.`
+          ? `Exported ${selectedScenes.length} scene(s) to DOCX${manuscript?.enabled ? ' in manuscript format' : ''}.`
           : `Exported ${selectedScenes.length} scene(s) to EPUB.`;
     setFeedback({tone: 'success', message: exportMessage});
     addSystemHistory({

@@ -92,6 +92,17 @@ Under the hood, the app still includes rich systems for world data, rules, chara
   styles part (Normal, First Paragraph, Scene Break, Title, Heading 1) so the
   layout comes from Word styles; the editor's scene break exports as a
   centered `* * *`. Markdown export is unchanged.
+- Scene export to DOCX has a **Manuscript format** option (slice 4.101) for
+  agents and publishers: 12pt Times New Roman or Courier New, double spaced,
+  1" margins, every paragraph indented half an inch, `#` between scenes,
+  each chapter on a new page under its chapter card's title (chapters come
+  only from chapter cards' linked scenes), a `Surname / SHORT TITLE / page`
+  header from page 2, and a title page with the author's name, contact
+  block, title, byline, and word count rounded to the nearest 100 (under
+  10,000) or 1,000. Scene titles are left out; the text is unchanged. All
+  layout is in named Word styles. Name, contact, short title, and font are
+  remembered per project on this computer (`utils/manuscriptFormat.ts`) and
+  go only into the file. Draft milestone export keeps the ordinary DOCX.
   scene import with deferred consistency review; inline review and lore
   highlights; the Review drawer; and editable item/state proposals in
   mechanics-enabled projects.
