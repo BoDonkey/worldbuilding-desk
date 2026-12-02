@@ -379,6 +379,8 @@ messages).
 | 5.17 | Writing-flow stability + assistant continuity | 5 | L | Done `dc0460c` |
 | 5.18 | Per-project AI switches (coaching, prose) | 5 | M | Done `bee5089` |
 | 5.19 | Custom AI actions in the selection menu | 5 | M | Done `da9ed97` |
+| 5.20 | Public release host for builds and updates | 5 | S | — before 6.1 and before the repo goes private (raised 2026-11-29) |
+| 5.21 | Trim CI for a private repo | 5 | XS | — after 5.20, before the repo goes private (raised 2026-11-29) |
 | 3.32 | Break up the oversized route files along feature seams | 3 | L | Done `0145d97` — World Bible 2,145 → 596; Lore 1,766 → 194; Workspace 1,841 → 991 (drawer 1,284 → 567); Character Sheets 2,042 → 249; CSS as 3.32a. Workspace misses the 600 target; author accepted it (2026-11-12): line targets are aims, not hard limits |
 | 3.32a | Split the World Bible CSS module along component seams | 3 | M | Done `25d0b92` — 19 modules, largest 466 lines; 52 before/after screenshots pixel-identical |
 | 3.33 | Code tour for maintainers | 3 | M | Done `a068e5d` — all six sections at once (3.32 and 3.57–3.60 had finished the route splits); `pnpm check:code-tour` runs in CI |
@@ -1676,6 +1678,48 @@ Movement checks are review findings, never blocks.
   - **Out of scope.** Free-form template variables, actions outside the
     Workspace editor (Source Notes, World Bible fields), and sharing action
     packs beyond file export.
+
+- **5.20 Public release host for builds and updates.** Raised 2026-11-29,
+  when the author asked about making the repo private. Today the desktop
+  update feed and release downloads are this repo's GitHub Releases
+  (`publish` → `provider: github`, `BoDonkey/worldbuilding-desk` in
+  `apps/desktop/package.json`). On a private repo, beta testers could not
+  download builds and the app could not check for updates. Move releases to
+  a public home first:
+  - **Option A (smallest change):** a public releases-only repo (for example
+    `BoDonkey/sagaspine-releases`). Point `publish` at it, and have
+    `release.yml` publish there with a token scoped to that repo only. No
+    source code goes in it.
+  - **Option B:** Cloudflare R2 with electron-builder's `generic` provider.
+    This fits the 2026-11-23 hosting plan (5.7, 5.9 on Cloudflare), but
+    needs a bucket, a public URL, and upload credentials in CI.
+  - **Decide before building:** A or B. Either way, installs from earlier
+    releases still look at the old feed; check what an installed beta build
+    does after the move. Update the release-page links, the "first launch"
+    steps in `docs/release-process.md`, and 5.9's download path.
+  - **Verify:** publish a test release to the new host; an installed older
+    build finds and applies the update on Windows; macOS shows the release
+    page (5.1); downloads work while signed out of GitHub.
+- **5.21 Trim CI for a private repo.** Raised 2026-11-29. GitHub Actions
+  minutes are free only on public repos. One full PR run here is about 95
+  weighted minutes: Linux about 54, of which the three Cypress shards are
+  about 47; Windows desktop jobs about 6 (×2); macOS desktop e2e about 3
+  (×10). Keep the protection CI gives that local runs cannot (Windows
+  desktop tests; Cypress without the local renderer crash), and cut the
+  rest:
+  - **Drop the macOS desktop e2e job.** It runs locally on the author's Mac,
+    and the DB-version-bump rule already requires the packaged desktop
+    e2e locally.
+  - **Keep the Windows desktop jobs.**
+  - **Run on pull requests only**, not again on every push to `main`.
+  - **Skip the Cypress shards for PRs that change no app code** (docs-only
+    and notes PRs), using the existing `changes` job.
+  - **Verify:** a docs-only PR runs only the light checks; an app PR runs
+    the shards and the Windows jobs; release builds are unaffected; check
+    GitHub's current Actions allowance and per-minute rates before the repo
+    goes private, and note the expected monthly use here.
+  - Making the repo private is the author's own setting, after 5.20 and
+    5.21. Not done by an agent.
 
 ### Phase 6 — Beta, RC, Launch
 
