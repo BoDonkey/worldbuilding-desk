@@ -354,7 +354,7 @@ messages).
 | 4.100a | Character images: storage, backups, record Images panel | 4 | M | Done `e15260c` — pre-beta (author decision, 2026-11-28); no size limit; from 2026-11-28 dogfood |
 | 4.100b | Character images: card PNG portraits, character packages | 4 | S | Done `cd436b0` — pre-beta; after 4.100a; card PNG portraits kept (author decision, 2026-11-28) |
 | 4.101 | DOCX manuscript format | 4 | M | Done `bcb461b` — pre-beta (author decision, 2026-11-28); after 4.98 |
-| 4.102 | World Bible record: Images at the top | 4 | XS | — from 2026-12-05 dogfood; author to place |
+| 4.102 | World Bible record: Images at the top | 4 | XS | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1550,8 +1550,8 @@ Movement checks are review findings, never blocks.
     count rounding; open a sample in Word and LibreOffice and attach
     screenshots.
 
-- **4.102 World Bible record: Images at the top.** From the 2026-12-05
-  dogfood run. On an open record the **Images** panel
+- **4.102 World Bible record: Images at the top.** Pre-beta (author
+  decision, 2026-12-05). From the 2026-12-05 dogfood run. On an open record the **Images** panel
   (`RecordImagesPanel`) sits below the form and its Save button
   (`WorldBibleRecordEditor.tsx`), so a long character or item record hides
   it. Move it to just under the heading row, above the AI helper and fields,
@@ -1786,8 +1786,8 @@ Movement checks are review findings, never blocks.
   `apps/desktop/build/` folder, so electron-builder falls back to the default
   Electron icon for the app, Dock or taskbar, and installers. The renderer
   already has a mark, `apps/web/public/sagaspine.svg` (the favicon).
-  - **Decide before building.** Use that mark as the app icon, or have one
-    designed. Either way it is the author's choice of artwork.
+  - **Decided (author, 2026-12-05).** Use the existing `sagaspine.svg` mark
+    as the app icon; no new artwork.
   - **Build.** A 1024×1024 `apps/desktop/build/icon.png` (electron-builder's
     default build-resources folder; it makes the `.icns` and `.ico` from
     it), drawn on the macOS icon grid (about an 824px rounded square with

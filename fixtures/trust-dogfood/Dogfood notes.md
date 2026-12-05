@@ -137,5 +137,5 @@ entry points. E1–E5 were not run. — author dogfood 2026-08-23
 ## Run of 2026-12-05
 
 - [question; working as designed] Editor/Paragraphs — In Indented mode the first paragraph is not indented. Intended book convention: no first-line indent on a scene's first paragraph or after a heading, scene break, or list (editor `p + p` rule; Indented EPUB/DOCX exports match). Only the DOCX manuscript format indents every paragraph. Author decision 2026-12-05: leave as is, no slice. — author dogfood 2026-12-05
-- [UX friction] World Bible/Images — The Images panel on a record should be at the top; it sits below the form and Save button. Drafted as roadmap 4.102. — author dogfood 2026-12-05
-- [missing polish] Desktop/App icon — The app shows the default Electron icon. No icon is configured for electron-builder; the favicon mark (`sagaspine.svg`) exists. Drafted as roadmap 5.22 (before beta). — author dogfood 2026-12-05
+- [UX friction] World Bible/Images — The Images panel on a record should be at the top; it sits below the form and Save button. Drafted as roadmap 4.102, pre-beta (author decision, 2026-12-05). — author dogfood 2026-12-05
+- [missing polish] Desktop/App icon — The app shows the default Electron icon. No icon is configured for electron-builder; the favicon mark (`sagaspine.svg`) exists. Drafted as roadmap 5.22 (before beta); author decision 2026-12-05: use the existing mark. — author dogfood 2026-12-05
