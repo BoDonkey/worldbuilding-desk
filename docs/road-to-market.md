@@ -356,6 +356,7 @@ messages).
 | 4.101 | DOCX manuscript format | 4 | M | Done `bcb461b` — pre-beta (author decision, 2026-11-28); after 4.98 |
 | 4.102 | World Bible record: Images at the top | 4 | XS | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
 | 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | — bug from 2026-12-05 dogfood; recommend pre-beta, author to place |
+| 4.104 | Spell check in the editors | 4 | S | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1587,6 +1588,44 @@ Movement checks are review findings, never blocks.
     `workspace-continuity-find.cy.ts` on a scene longer than the view: Next
     and Previous each bring the active match into view, with typewriter
     scrolling off and on.
+
+- **4.104 Spell check in the editors.** Pre-beta (author decision,
+  2026-12-05). From the 2026-12-05 dogfood run: there is no spell checker.
+  The manuscript editor turns Chromium's off (`TipTapEditor.tsx`,
+  `spellcheck="false"`, from `e4a8fd9`). Other fields show the system's
+  underlines but offer no suggestions, because the app builds no context
+  menu for them. Desktop only (architecture-review "Supported targets").
+  - **Checker.** Electron's built-in one: macOS and Windows use the
+    system checker and download nothing. On Linux Electron fetches
+    Hunspell dictionaries from Google's CDN by default, which the privacy
+    promise does not allow without asking: bundle the dictionary for the
+    app's language or turn spell check off on Linux, and say so. No checker
+    library in the renderer.
+  - **Suggestions in the manuscript editor.** Right-click on a selection
+    already opens the AI selection menu (`useEditorSelectionMenu`), and on
+    macOS a right-click selects the word under it. When the selection is
+    one misspelled word, show up to five suggestions and **Add to
+    dictionary** at the top of that menu. Get them through a narrow preload
+    call (`webFrame.isWordMisspelled`, `webFrame.getWordSuggestions`) and
+    apply a suggestion as an editor transaction, so it can be undone. Add
+    the channel to the IPC table.
+  - **Other fields** (Source Notes, World Bible text areas): a small native
+    menu from the main process `context-menu` event with suggestions, Add to
+    dictionary, and Cut/Copy/Paste, shown only when the renderer did not
+    already handle the right-click.
+  - **Canon names.** Character, place, and item names would be flagged all
+    the time. Words added through Electron go into the system's user
+    dictionary on macOS (`NSSpellChecker`), which is global and outlives the
+    project. Check what each platform does first, then pick: add canon names
+    and aliases to the dictionary when they are saved, or skip suggestions
+    for canon names (the name matcher, 3.46) and accept the underline.
+    Report the finding before building.
+  - **Setting.** Settings → Reading & Editor: **Check spelling**, on by
+    default, per device. Off removes underlines and suggestions everywhere.
+  - **Verify.** Fast battery; unit tests for the menu's suggestion section
+    and the canon-name rule; packaged desktop e2e: a misspelled word in a
+    scene shows suggestions and one replaces it (undo restores it); the
+    setting turns underlines off. Screenshots on macOS and Windows.
 
 ### Phase 5 — Release engineering
 
