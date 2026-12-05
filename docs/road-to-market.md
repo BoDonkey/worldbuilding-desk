@@ -418,6 +418,7 @@ messages).
 | 3.64 | Backup store list in one place (K3) | 3 | XS | Done `50b2db9` — local Cypress: world-canvas renderer crashed after mutation edits to watched files (passed alone after a dev-server reload); second full run clean |
 | 3.65 | Cleanliness tidy-up sweep (K5, K8) | 3 | XS | Done `bf6e112` — plus one type-key rule (non-Latin names); uses link entries only on save reusable |
 | 3.66 | Scene item plans: one lookup (K4) | 3 | S | Done `440c59d` — missing character is an error for pickups too; resolver entry skipped when it belongs to another item |
+| 3.67 | Desktop is the only shipped target: drop author-facing browser paths | 3 | S | — not a beta gate; author to place (raised 2026-12-05) |
 | 6.1 | Beta build + cohort recruitment | 6 | M | — |
 | 6.2 | Beta feedback triage + fix slices | 6 | ? | — |
 | 6.3 | Release-readiness checklist + RC | 6 | M | — |
@@ -956,6 +957,49 @@ check, unless one of those files changes).
     project is an error for pickups too, as it already was for uses. The
     compendium entry is the item resolver's exact match first, then the
     entry linked to the item record.
+
+### Phase 3 — Desktop-only target
+
+- **3.67 Desktop is the only shipped target: drop author-facing browser
+  paths.** Raised 2026-12-05. The author decided the desktop app is the only
+  supported target. The plain-browser build stays as a dev and test harness
+  (decision record: "Supported targets" in `docs/architecture-review.md`).
+  Several features still carry a browser version that authors will never
+  see, and each new feature pays for it. Remove them; keep what the harness
+  needs. Strictly no change to the packaged app's behavior.
+  - **Provider keys in browser storage.** `services/llm/providerKeyStore.ts`
+    falls back to `anthropic_api_key`, `openai_api_key`, and
+    `gemini_api_key` in browser storage when `window.electronAPI` is
+    missing. Cypress specs seed `anthropic_api_key` this way (for example
+    `scene-drafts.cy.ts`, `character-lab.cy.ts`), so gate the fallback behind
+    `import.meta.env.DEV` instead of removing it. The desktop app's one-time
+    move of old browser-stored keys into the vault reads the same names and
+    must keep working. Update the browser storage inventory in
+    `docs/architecture-review.md`.
+  - **Anthropic dev proxy.** `apps/web/proxy-server.ts` and the
+    `http://localhost:3001/api/anthropic/stream` default in
+    `services/llm/providers/anthropic.ts` exist only for streaming from the
+    browser. Remove both if nothing in Cypress or the unit tests depends on
+    them, and drop the **AI Proxy** block from `PROJECT_STATUS.md`. That also
+    lets `express` and `cors` go if nothing else uses them.
+  - **Storage persistence.** `services/backup/storagePersistence.ts` asks the
+    browser to keep its data (`navigator.storage.persist()`) and the 4.93
+    backup reminder warns when refused. In Electron it already returns
+    `not-applicable`. Remove the browser path and its reminder copy.
+  - **Browser-only copy.** Sweep author-facing strings and help topics for
+    "browser", "web build", and "not offered in the browser" (for example
+    the scheduled-backups note in `PROJECT_STATUS.md`) and drop what only
+    explained the browser build. Downloads that use the browser download
+    API inside Electron are not browser-only; leave them.
+  - **Keep.** IndexedDB (it is the storage inside Electron too), the Vite dev
+    server, the Cypress suite and its CI shards, and `window.electronAPI?`
+    checks that let the harness run without the preload bridge.
+  - **Re-check first.** Grep `apps/web/src` for `electronAPI`,
+    `navigator.storage`, and `localStorage` key names to find paths this
+    list missed, and report them.
+  - **Verify.** Full verification tier, including the full Cypress run and
+    the packaged desktop e2e. Update `PROJECT_STATUS.md` and
+    `docs/code-tour.md` where they describe the browser build.
 
 ### Phase 4 — Places, positions, and maps (before beta)
 
