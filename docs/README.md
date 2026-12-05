@@ -42,6 +42,7 @@ If documents disagree: current implementation truth comes from
 Other files:
 
 - `AGENTS.md` (root) — instructions for coding agents; points here.
+- `BUILDING.md` (root) — how to build, run, package, and test the desktop app.
 - `smoke-review-sample.md` (root) — regression fixture text used by the
   review-completion smoke.
 - `fixtures/trust-dogfood/README.md` — the active multi-day execution runbook,
