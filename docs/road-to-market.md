@@ -355,6 +355,7 @@ messages).
 | 4.100b | Character images: card PNG portraits, character packages | 4 | S | Done `cd436b0` — pre-beta; after 4.100a; card PNG portraits kept (author decision, 2026-11-28) |
 | 4.101 | DOCX manuscript format | 4 | M | Done `bcb461b` — pre-beta (author decision, 2026-11-28); after 4.98 |
 | 4.102 | World Bible record: Images at the top | 4 | XS | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
+| 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | — bug from 2026-12-05 dogfood; recommend pre-beta, author to place |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1563,6 +1564,29 @@ Movement checks are review findings, never blocks.
     panel on every character detail section.
   - **Verify.** Fast battery; the 4.100a Cypress spec for images still
     passes; before/after screenshots of a character and an item record.
+
+- **4.103 Find in scene: Next and Previous scroll to the match.** Bug from
+  the 2026-12-05 dogfood run: a search found 18 matches and showed the
+  first, but **Next** selected the following match without scrolling to
+  it (typewriter scrolling was on).
+  - **Likely cause (read from code, not yet reproduced).**
+    `useCurrentSceneFind` selects the match with ProseMirror's
+    `scrollIntoView()`, then calls `revealEditorPosition`. ProseMirror's
+    `scrollToSelection` does nothing when the page's text selection is
+    outside the editor, and here focus is in the find bar. Then
+    `revealEditorPosition` (`hooks/useEditorScrollMemory.ts`) only scrolls
+    **up**, for a match above the visible area, so a match below it is never
+    shown. Typewriter scrolling is probably not involved: its hook acts only
+    on key presses while the editor has focus. Confirm with it off.
+  - **Fix.** Make the reveal also scroll down when the position is below the
+    visible area, to the same top offset. Check the other caller,
+    `useEditorReviewFocus`, which shares the function and may have the same
+    bug. With typewriter scrolling on, placing the match a third of the way
+    down would match typing; optional.
+  - **Verify.** Fast battery; a Cypress case in
+    `workspace-continuity-find.cy.ts` on a scene longer than the view: Next
+    and Previous each bring the active match into view, with typewriter
+    scrolling off and on.
 
 ### Phase 5 — Release engineering
 
