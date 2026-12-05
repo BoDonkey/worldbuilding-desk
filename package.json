@@ -22,7 +22,7 @@
   "license": "ISC",
   "packageManager": "pnpm@10.15.0",
   "devDependencies": {
-    "baseline-browser-mapping": "^2.11.7"
+    "baseline-browser-mapping": "^2.11.42"
   },
   "pnpm": {
     "overrides": {
