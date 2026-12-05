@@ -357,7 +357,7 @@ messages).
 | 4.102 | World Bible record: Images at the top | 4 | XS | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
 | 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | — bug from 2026-12-05 dogfood; recommend pre-beta, author to place |
 | 4.104 | Spell check in the editors | 4 | S | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
-| 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | — from 2026-12-05 dogfood; author to place |
+| 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1629,7 +1629,8 @@ Movement checks are review findings, never blocks.
     setting turns underlines off. Screenshots on macOS and Windows.
 
 - **4.105 Passage alternatives: clear names and a one-step Use this
-  version.** From the 2026-12-05 dogfood run. The author rewrote a passage
+  version.** Pre-beta (author decision, 2026-12-05). From the 2026-12-05
+  dogfood run. The author rewrote a passage
   in the 4.97 panel, chose **Keep both**, and expected the scene to show the
   rewrite. It did not: Keep both only saves the rewrite as a passage
   alternative in Snapshots and leaves the scene unchanged. Putting it in
