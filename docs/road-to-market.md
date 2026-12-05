@@ -357,6 +357,7 @@ messages).
 | 4.102 | World Bible record: Images at the top | 4 | XS | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
 | 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | — bug from 2026-12-05 dogfood; recommend pre-beta, author to place |
 | 4.104 | Spell check in the editors | 4 | S | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
+| 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | — from 2026-12-05 dogfood; author to place |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1626,6 +1627,31 @@ Movement checks are review findings, never blocks.
     and the canon-name rule; packaged desktop e2e: a misspelled word in a
     scene shows suggestions and one replaces it (undo restores it); the
     setting turns underlines off. Screenshots on macOS and Windows.
+
+- **4.105 Passage alternatives: clear names and a one-step Use this
+  version.** From the 2026-12-05 dogfood run. The author rewrote a passage
+  in the 4.97 panel, chose **Keep both**, and expected the scene to show the
+  rewrite. It did not: Keep both only saves the rewrite as a passage
+  alternative in Snapshots and leaves the scene unchanged. Putting it in
+  later takes **Snapshots → Passage alternatives → Open beside original**,
+  then **Use rewrite**, and nothing on screen says so.
+  - **Rename.** **Keep both** becomes **Save as alternative** in
+    `PassageRewritePanel.tsx`, its stale-passage alert, the help topic, and
+    `docs/status-writing-workspace.md`. After saving, a status message says
+    where it went ("Saved under Snapshots → Passage alternatives; the scene
+    is unchanged").
+  - **Use this version.** Each alternative in `WorkspaceSnapshotsModal.tsx`
+    gets **Use this version**, which does what **Use rewrite** does in one
+    step: same automatic "before a rewrite was used" snapshot, one change
+    that Undo reverses, and the same refusal when the original passage is
+    not in the scene exactly once (then point to **Open beside original**).
+    Close the dialog and select the new passage.
+  - **Out of scope.** Switching back and forth between versions in place,
+    or showing which version is current.
+  - **Verify.** Fast battery; extend the 4.97 Cypress spec: Save as
+    alternative leaves the scene unchanged and says where it went; Use this
+    version replaces the passage, Undo restores it, and a passage edited
+    since is refused.
 
 ### Phase 5 — Release engineering
 
