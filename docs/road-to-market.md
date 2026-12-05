@@ -354,6 +354,7 @@ messages).
 | 4.100a | Character images: storage, backups, record Images panel | 4 | M | Done `e15260c` — pre-beta (author decision, 2026-11-28); no size limit; from 2026-11-28 dogfood |
 | 4.100b | Character images: card PNG portraits, character packages | 4 | S | Done `cd436b0` — pre-beta; after 4.100a; card PNG portraits kept (author decision, 2026-11-28) |
 | 4.101 | DOCX manuscript format | 4 | M | Done `bcb461b` — pre-beta (author decision, 2026-11-28); after 4.98 |
+| 4.102 | World Bible record: Images at the top | 4 | XS | — from 2026-12-05 dogfood; author to place |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -381,6 +382,7 @@ messages).
 | 5.19 | Custom AI actions in the selection menu | 5 | M | Done `da9ed97` |
 | 5.20 | Public release host for builds and updates | 5 | S | — before 6.1 and before the repo goes private (raised 2026-11-29) |
 | 5.21 | Trim CI for a private repo | 5 | XS | — after 5.20, before the repo goes private (raised 2026-11-29) |
+| 5.22 | SagaSpine app icon in place of Electron's | 5 | S | — before 6.1 (from 2026-12-05 dogfood) |
 | 3.32 | Break up the oversized route files along feature seams | 3 | L | Done `0145d97` — World Bible 2,145 → 596; Lore 1,766 → 194; Workspace 1,841 → 991 (drawer 1,284 → 567); Character Sheets 2,042 → 249; CSS as 3.32a. Workspace misses the 600 target; author accepted it (2026-11-12): line targets are aims, not hard limits |
 | 3.32a | Split the World Bible CSS module along component seams | 3 | M | Done `25d0b92` — 19 modules, largest 466 lines; 52 before/after screenshots pixel-identical |
 | 3.33 | Code tour for maintainers | 3 | M | Done `a068e5d` — all six sections at once (3.32 and 3.57–3.60 had finished the route splits); `pnpm check:code-tour` runs in CI |
@@ -1548,6 +1550,20 @@ Movement checks are review findings, never blocks.
     count rounding; open a sample in Word and LibreOffice and attach
     screenshots.
 
+- **4.102 World Bible record: Images at the top.** From the 2026-12-05
+  dogfood run. On an open record the **Images** panel
+  (`RecordImagesPanel`) sits below the form and its Save button
+  (`WorldBibleRecordEditor.tsx`), so a long character or item record hides
+  it. Move it to just under the heading row, above the AI helper and fields,
+  for every category.
+  - **Rules.** The panel stays outside the record `<form>` (its file input
+    and buttons must not submit the record), so split the form or render the
+    heading row above it rather than nesting the panel. Still shown only for
+    a saved record (`editingId`); a new record shows nothing there. Same
+    panel on every character detail section.
+  - **Verify.** Fast battery; the 4.100a Cypress spec for images still
+    passes; before/after screenshots of a character and an item record.
+
 ### Phase 5 — Release engineering
 
 - **5.2 Code signing + notarization.** Author decision (2026-10-31): builds
@@ -1764,6 +1780,24 @@ Movement checks are review findings, never blocks.
     goes private, and note the expected monthly use here.
   - Making the repo private is the author's own setting, after 5.20 and
     5.21. Not done by an agent.
+
+- **5.22 SagaSpine app icon in place of Electron's.** From the 2026-12-05
+  dogfood run. `apps/desktop/package.json` sets no icon and there is no
+  `apps/desktop/build/` folder, so electron-builder falls back to the default
+  Electron icon for the app, Dock or taskbar, and installers. The renderer
+  already has a mark, `apps/web/public/sagaspine.svg` (the favicon).
+  - **Decide before building.** Use that mark as the app icon, or have one
+    designed. Either way it is the author's choice of artwork.
+  - **Build.** A 1024×1024 `apps/desktop/build/icon.png` (electron-builder's
+    default build-resources folder; it makes the `.icns` and `.ico` from
+    it), drawn on the macOS icon grid (about an 824px rounded square with
+    transparent margin) so it does not look oversized in the Dock. Set the
+    `BrowserWindow` `icon` for Windows and Linux, and `app.dock.setIcon` when
+    unpackaged so `start:desktop` shows it too. Keep the source SVG in the
+    repo.
+  - **Verify.** `pnpm package:desktop:dir`; the icon in the macOS Dock and
+    Finder, Windows taskbar and installer (CI artifact), and Linux AppImage.
+    Reuse it for the 5.9 landing page.
 
 ### Phase 6 — Beta, RC, Launch
 
