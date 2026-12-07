@@ -32,6 +32,25 @@ SagaSpine is a local-first writing application with:
 The writing workspace is the primary product surface. Canon, AI, retrieval, and
 LitRPG mechanics support the writing flow rather than owning it.
 
+### Supported targets
+
+Decided (author, 2026-12-05): **the desktop app is the only target that
+ships.** `apps/web` stays, because it is the desktop renderer: the packaged
+app loads `apps/web/dist`, and `start:desktop:dev` loads the Vite dev server.
+Running `apps/web` in a plain browser is a development and test harness only.
+It serves hot reload, unit tests, and the Cypress suite, and is not released,
+hosted, or supported for authors.
+
+- New features are built and verified for the desktop app. They do not need a
+  browser-only fallback, browser-specific copy, or browser parity.
+- Browser-only code may stay where the harness needs it (for example, so
+  Cypress can configure a provider without the desktop key vault), behind
+  `import.meta.env.DEV` rather than reachable from the packaged build.
+- Browser-only code that serves authors rather than tests is removed by
+  slice 3.67.
+- The landing page (5.9) and release host (5.20) are separate static sites,
+  not a hosted copy of `apps/web`.
+
 ## Domain Ownership
 
 | Concern | Owner |
