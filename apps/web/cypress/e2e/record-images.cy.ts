@@ -73,6 +73,18 @@ describe('Record images (4.100)', () => {
 
   it('adds images, chooses the portrait, removes one, and keeps it through a form save', () => {
     openMira();
+    // 4.102: Images sits just under the record heading, above the fields, and
+    // outside the record form so its buttons cannot submit it.
+    cy.contains('section h3', /^Images$/).closest('section').should(($section) => {
+      const section = $section[0];
+      expect(section.closest('form'), 'Images outside the record form').to.equal(null);
+      const card = section.parentElement as HTMLElement;
+      expect(card.querySelector('h2')?.textContent).to.equal('Edit Character Canon');
+      const form = card.querySelector('form') as HTMLFormElement;
+      expect(form, 'record form after Images').to.exist;
+      expect(section.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).to.be.greaterThan(0);
+      expect(form.textContent).to.include('Description');
+    });
     cy.get('input[aria-label="Add images to Mira Voss"]').selectFile(
       [
         {contents: Cypress.Buffer.from(FRONT_PNG, 'base64'), fileName: 'mira-front.png', mimeType: 'image/png'},
