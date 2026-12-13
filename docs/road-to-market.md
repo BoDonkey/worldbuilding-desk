@@ -357,7 +357,7 @@ messages).
 | 4.102 | World Bible record: Images at the top | 4 | XS | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
 | 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | — pre-beta (author decision, 2026-12-13); bug from 2026-12-05 dogfood |
 | 4.104 | Spell check in the editors | 4 | S | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
-| 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
+| 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | Done `22deb27` — the refusal points to Copy, not Open beside original (which would be refused too) |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
