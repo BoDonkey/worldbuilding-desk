@@ -5,14 +5,13 @@ import {
   readSavedEditorScrollTop,
   writeSavedEditorScrollTop
 } from '../services/editor/editorScrollStore';
-
-/** How far below the top of the editor a revealed position should sit. */
-const REVEAL_TOP_OFFSET = 120;
+import {revealScrollTarget} from '../services/editor/revealScroll';
 
 /**
- * Scrolls `position` to at least `REVEAL_TOP_OFFSET` below the top of the
- * editor's scroll area, so it is not hidden under the toolbar, and saves the
- * new scroll top for the scene. Used by find in scene and review focus.
+ * Scrolls the editor's scroll area so `position` is in view, at least
+ * `REVEAL_TOP_OFFSET` below its top so it is not hidden under the toolbar,
+ * and saves the new scroll top for the scene. Scrolls up for a position above
+ * the view and down for one below it. Used by find in scene and review focus.
  */
 export function revealEditorPosition(
   editor: TipTapEditorInstance,
@@ -22,12 +21,17 @@ export function revealEditorPosition(
 ): void {
   const editorRect = scrollElement.getBoundingClientRect();
   const positionRect = editor.view.coordsAtPos(position);
-  const desiredTop = editorRect.top + REVEAL_TOP_OFFSET;
-  if (positionRect.top < desiredTop) {
-    const nextScrollTop = Math.max(0, scrollElement.scrollTop - (desiredTop - positionRect.top));
-    scrollElement.scrollTop = nextScrollTop;
-    writeSavedEditorScrollTop(scrollKey, nextScrollTop);
-  }
+  const nextScrollTop = revealScrollTarget({
+    positionTop: positionRect.top,
+    positionBottom: positionRect.bottom,
+    viewTop: editorRect.top,
+    viewBottom: Math.min(editorRect.bottom, window.innerHeight),
+    scrollTop: scrollElement.scrollTop,
+    maxScrollTop: scrollElement.scrollHeight - scrollElement.clientHeight
+  });
+  if (nextScrollTop === null) return;
+  scrollElement.scrollTop = nextScrollTop;
+  writeSavedEditorScrollTop(scrollKey, nextScrollTop);
 }
 
 /**

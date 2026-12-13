@@ -94,7 +94,9 @@
   exact selected scene snapshot.
 - A distinct current-scene Find surface is available from the editor toolbar or
   Cmd/Ctrl+F. It highlights all matches, supports Enter/Shift+Enter wrapping,
-  reports the active match count, and returns focus to the editor on Escape;
+  scrolls each active match into view (up or down, with typewriter scrolling
+  on or off), reports the active match count, and returns focus to the editor
+  on Escape;
   app-shell search remains the separate scene/World Bible search surface.
 - Editable review capture flow for detected names/places before adding to world records.
 - Manual selection-to-world capture from the editor for non-detected text.
