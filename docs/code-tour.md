@@ -226,7 +226,9 @@ The trust boundary in action: the model proposes, the author approves.
    one per scene. Rewrite beside the original (`hooks/usePassageRewrite.ts`,
    `services/editor/passageRewrite.ts`) is the author's own revision path:
    the same one-transaction replace, with the passage's range mapped through
-   edits instead of requiring an unchanged scene.
+   edits instead of requiring an unchanged scene. A saved passage alternative
+   takes the same replace from the Snapshots dialog (Use this version), with
+   the passage found again by its text (`findPassage`).
 
 Tests: `hooks/useSelectionActionRun.test.tsx`,
 `services/llm/aiSwitches.test.ts`, `apps/web/cypress/e2e/ai-actions.cy.ts`.

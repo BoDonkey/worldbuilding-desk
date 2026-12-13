@@ -121,8 +121,10 @@ Under the hood, the app still includes rich systems for world data, rules, chara
   (selection menu or command palette) opens an editable copy of a passage
   beside it. **Use rewrite** replaces it as one undoable change after an
   automatic snapshot, and refuses if the passage itself changed meanwhile;
-  **Keep both** saves the rewrite as a passage alternative in Snapshots,
-  which can be reopened beside the original later. No AI and no schema change.
+  **Save as alternative** saves the rewrite as a passage alternative in
+  Snapshots, leaving the scene unchanged; there **Use this version** puts it
+  in place in one step (4.105), or it can be reopened beside the original.
+  No AI and no schema change.
 - Full current behavior:
   [`docs/status-writing-workspace.md`](docs/status-writing-workspace.md).
   Update it, not this file, when Workspace behavior changes.

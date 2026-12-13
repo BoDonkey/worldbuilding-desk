@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {getHTMLFromFragment, type Editor, type JSONContent} from '@tiptap/core';
+import {createDocument, getHTMLFromFragment, type Editor, type JSONContent} from '@tiptap/core';
 import {Fragment} from 'prosemirror-model';
-import type {Transaction} from 'prosemirror-state';
+import {TextSelection, type Transaction} from 'prosemirror-state';
 import type {SceneSnapshot} from '../entityTypes';
 import {WORKSPACE_COMMAND_EVENT, type WorkspaceCommandId} from '../commands/workspaceCommands';
 import {
@@ -28,6 +28,31 @@ export type PassageRewriteRequest =
 export const requestPassageRewrite = (detail: PassageRewriteRequest) =>
   window.dispatchEvent(new CustomEvent<PassageRewriteRequest>(PASSAGE_REWRITE_EVENT, {detail}));
 
+/** Puts a saved alternative in place of its passage in one step (Use this version). */
+export const USE_PASSAGE_ALTERNATIVE_EVENT = 'wbd:use-passage-alternative';
+
+/**
+ * What Use this version did: `used`, `refused` when the original passage is
+ * not in the scene exactly once (or was changed), or `unavailable` when no
+ * editor has that scene open.
+ */
+export type UsePassageAlternativeResult = 'used' | 'refused' | 'unavailable';
+
+interface UsePassageAlternativeRequest {
+  documentId: string;
+  alternative: SceneSnapshot;
+  respond: (result: UsePassageAlternativeResult) => void;
+}
+
+/** Asks the open scene editor to use `alternative`; the editor answers synchronously. */
+export function requestUsePassageAlternative(documentId: string, alternative: SceneSnapshot): UsePassageAlternativeResult {
+  let result: UsePassageAlternativeResult = 'unavailable';
+  window.dispatchEvent(new CustomEvent<UsePassageAlternativeRequest>(USE_PASSAGE_ALTERNATIVE_EVENT, {
+    detail: {documentId, alternative, respond: (answer) => { result = answer; }}
+  }));
+  return result;
+}
+
 export interface PassageRewriteSession {
   token: number;
   originalText: string;
@@ -42,6 +67,8 @@ export interface PassageRewriteSession {
  * range is mapped through every edit while the rewrite is open, so typing
  * elsewhere in the scene is fine; editing the passage itself makes the
  * rewrite stale, and Use rewrite then refuses rather than replace other text.
+ * A saved alternative can also replace its passage in one step (Use this
+ * version, 4.105), found again by the passage's text.
  */
 export function usePassageRewrite({editor, projectId, documentId}: {
   editor: Editor | null;
@@ -130,33 +157,88 @@ export function usePassageRewrite({editor, projectId, documentId}: {
     };
   }, [documentId, editor, enabled, start]);
 
+  /**
+   * Puts `rewrite` in place of the passage at `range` as one undoable change,
+   * after saving the scene as a "before a rewrite was used" snapshot. Returns
+   * why it refused, or null once it replaced the passage.
+   */
+  const replacePassage = useCallback((
+    range: PassageRange | null,
+    originalText: string,
+    rewrite: Fragment,
+    {select}: {select: boolean}
+  ): 'changed' | 'empty' | null => {
+    if (!editor || !projectId || !documentId) return 'changed';
+    const before = editor.getHTML();
+    const result = buildPassageRewrite(editor.state, range, originalText, rewrite);
+    if (!result.ok) return result.reason;
+    let transaction = result.transaction;
+    if (select && range) {
+      const from = transaction.mapping.map(range.from, -1);
+      const to = transaction.mapping.map(range.to, 1);
+      transaction = transaction.setSelection(
+        TextSelection.between(transaction.doc.resolve(from), transaction.doc.resolve(to))
+      );
+    }
+    editor.view.dispatch(transaction.scrollIntoView());
+    editor.commands.focus();
+    takeSceneSnapshot({projectId, sceneId: documentId, content: before, kind: 'before-rewrite'}).catch(() =>
+      pushAppToast({tone: 'error', message: 'The new version was used, but the snapshot before it could not be saved.'})
+    );
+    return null;
+  }, [documentId, editor, projectId]);
+
   /** Replaces the passage with the rewrite, one undoable change, after a snapshot. */
   const applyRewrite = useCallback((rewrite: JSONContent) => {
     const current = sessionRef.current;
     if (!editor || !current || !projectId || !documentId) return;
-    const before = editor.getHTML();
-    const result = buildPassageRewrite(
-      editor.state,
+    const refusal = replacePassage(
       rangeRef.current,
       current.originalText,
-      Fragment.fromJSON(editor.schema, rewrite.content ?? [])
+      Fragment.fromJSON(editor.schema, rewrite.content ?? []),
+      {select: false}
     );
-    if (!result.ok) {
-      if (result.reason === 'changed') setStale(true);
-      else pushAppToast({tone: 'error', message: 'The rewrite is empty. Discard it to keep the original.'});
+    if (refusal === 'changed') {
+      setStale(true);
+      return;
+    }
+    if (refusal === 'empty') {
+      pushAppToast({tone: 'error', message: 'The rewrite is empty. Discard it to keep the original.'});
       return;
     }
     close();
-    editor.view.dispatch(result.transaction.scrollIntoView());
-    editor.commands.focus();
-    takeSceneSnapshot({projectId, sceneId: documentId, content: before, kind: 'before-rewrite'}).catch(() =>
-      pushAppToast({tone: 'error', message: 'The rewrite was used, but the snapshot before it could not be saved.'})
-    );
     pushAppToast({message: 'Rewrite used. Undo brings back the original.'});
-  }, [close, documentId, editor, projectId]);
+  }, [close, documentId, editor, projectId, replacePassage]);
+
+  // Use this version (4.105): a saved alternative replaces its passage in one step.
+  useEffect(() => {
+    if (!enabled || !editor) return;
+    const onUse = (event: Event) => {
+      const detail = (event as CustomEvent<UsePassageAlternativeRequest>).detail;
+      if (!detail || detail.documentId !== documentId) return;
+      const passage = detail.alternative.passage;
+      const range = passage ? findPassage(editor.state.doc, passage.originalText) : null;
+      const refusal = passage && range
+        ? replacePassage(
+          range,
+          passage.originalText,
+          createDocument(detail.alternative.content, editor.schema).content,
+          {select: true}
+        )
+        : 'changed';
+      if (refusal) {
+        detail.respond('refused');
+        return;
+      }
+      detail.respond('used');
+      pushAppToast({message: 'Alternative used. Undo brings back the original.'});
+    };
+    window.addEventListener(USE_PASSAGE_ALTERNATIVE_EVENT, onUse);
+    return () => window.removeEventListener(USE_PASSAGE_ALTERNATIVE_EVENT, onUse);
+  }, [documentId, editor, enabled, replacePassage]);
 
   /** Saves the rewrite as an alternative in the scene's Snapshots, and leaves the scene alone. */
-  const keepBoth = useCallback(async (rewriteHtml: string, name: string) => {
+  const saveAlternative = useCallback(async (rewriteHtml: string, name: string) => {
     const current = sessionRef.current;
     if (!current || !projectId || !documentId) return;
     setWorking(true);
@@ -170,7 +252,9 @@ export function usePassageRewrite({editor, projectId, documentId}: {
         name
       });
       close();
-      pushAppToast({message: `Saved "${saved.name}" in this scene's Snapshots.`});
+      pushAppToast({
+        message: `Saved "${saved.name}" under Snapshots → Passage alternatives; the scene is unchanged.`
+      });
     } catch (error) {
       pushAppToast({tone: 'error', message: describeError(error, 'Unable to save the alternative.')});
     } finally {
@@ -178,5 +262,5 @@ export function usePassageRewrite({editor, projectId, documentId}: {
     }
   }, [close, documentId, projectId]);
 
-  return {session, isStale, isWorking, applyRewrite, keepBoth, discard: close};
+  return {session, isStale, isWorking, applyRewrite, saveAlternative, discard: close};
 }
