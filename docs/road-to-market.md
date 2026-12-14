@@ -355,9 +355,9 @@ messages).
 | 4.100b | Character images: card PNG portraits, character packages | 4 | S | Done `cd436b0` — pre-beta; after 4.100a; card PNG portraits kept (author decision, 2026-11-28) |
 | 4.101 | DOCX manuscript format | 4 | M | Done `bcb461b` — pre-beta (author decision, 2026-11-28); after 4.98 |
 | 4.102 | World Bible record: Images at the top | 4 | XS | Done `8de68b7` |
-| 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | — pre-beta (author decision, 2026-12-13); bug from 2026-12-05 dogfood |
+| 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | Done `3eb2725` |
 | 4.104 | Spell check in the editors | 4 | S | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
-| 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
+| 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | Done `22deb27` — the refusal points to Copy, not Open beside original (which would be refused too) |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
