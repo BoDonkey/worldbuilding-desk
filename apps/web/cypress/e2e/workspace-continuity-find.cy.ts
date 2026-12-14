@@ -33,6 +33,20 @@ function seedContinuityScenes(): Cypress.Chainable<void> {
             createdAt: now + 1,
             updatedAt: now + 1
           });
+          tx.objectStore('writingDocuments').put({
+            id: 'scene-gamma',
+            projectId: 'cypress-project-1',
+            title: 'Gamma Scene',
+            content: Array.from({length: 90}, (_, index) =>
+              `<p>Gamma paragraph ${index + 1}. ${
+                index === 9 || index === 44 || index === 79
+                  ? 'Ashgate beacon'
+                  : 'The river bends twice below the old mill.'
+              }</p>`
+            ).join(''),
+            createdAt: now + 2,
+            updatedAt: now + 2
+          });
           tx.oncomplete = () => {
             db.close();
             resolve();
@@ -57,6 +71,19 @@ const setEditorScrollTop = (top: number) => {
   });
   cy.wait(100);
 };
+
+/** The active Find match lies inside the visible part of the editor's scroll area. */
+const expectActiveMatchInView = () =>
+  editorScroller().should(($element) => {
+    const area = $element[0].getBoundingClientRect();
+    const match = $element[0].querySelector('[data-current-scene-find-active="true"]');
+    expect(match, 'active match').to.exist;
+    const rect = (match as HTMLElement).getBoundingClientRect();
+    const appWindow = $element[0].ownerDocument.defaultView as Window;
+    const visibleBottom = Math.min(area.bottom, appWindow.innerHeight);
+    expect(rect.top, 'match top').to.be.at.least(area.top);
+    expect(rect.bottom, 'match bottom').to.be.at.most(visibleBottom);
+  });
 
 describe('Workspace scene continuity and current-scene Find', () => {
   beforeEach(() => {
@@ -130,5 +157,42 @@ describe('Workspace scene continuity and current-scene Find', () => {
     cy.get('body').type('{esc}');
     cy.get('[role="search"][aria-label="Find in current scene"]').should('not.exist');
     cy.get('.tiptap-editor').should('be.focused');
+  });
+
+  (['off', 'on'] as const).forEach((typewriter) => {
+    it(`Next and Previous scroll each match into view (typewriter scrolling ${typewriter})`, () => {
+      cy.viewport(1400, 900);
+      cy.window().then((win) => win.localStorage.setItem('editorTypewriter', typewriter));
+      cy.reload();
+      cy.contains('h1', 'Writing Workspace').should('be.visible');
+      cy.contains('button', 'Scenes').click();
+      cy.contains('span', 'Gamma Scene').click({force: true});
+      cy.get('.tiptap-editor').should('contain.text', 'Gamma paragraph 90');
+      editorScroller().should(($element) => {
+        expect($element[0].scrollHeight).to.be.greaterThan($element[0].clientHeight * 2);
+      });
+
+      cy.contains('button', 'Find in scene').click();
+      const findInput = () => cy.get('[role="search"][aria-label="Find in current scene"] input');
+      findInput().type('ashgate');
+      cy.contains('[role="status"]', '1 of 3').should('be.visible');
+      expectActiveMatchInView();
+
+      findInput().type('{enter}');
+      cy.contains('[role="status"]', '2 of 3').should('be.visible');
+      expectActiveMatchInView();
+
+      cy.get('button[aria-label="Next match in scene"]').click();
+      cy.contains('[role="status"]', '3 of 3').should('be.visible');
+      expectActiveMatchInView();
+
+      cy.get('button[aria-label="Previous match in scene"]').click();
+      cy.contains('[role="status"]', '2 of 3').should('be.visible');
+      expectActiveMatchInView();
+
+      findInput().type('{shift}{enter}');
+      cy.contains('[role="status"]', '1 of 3').should('be.visible');
+      expectActiveMatchInView();
+    });
   });
 });
