@@ -70,9 +70,9 @@ export function WorldBibleRecordEditor(props: WorldBibleRecordEditorProps) {
     : null;
   const showAiHelper = aiCoaching && (!isDescriptionFirstItemDraft || areItemDetailsExpanded);
 
-  const recordFormRef = useRef<HTMLFormElement | null>(null);
+  const recordCardRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    if (scrollRequest > 0) recordFormRef.current?.scrollIntoView({block: 'start'});
+    if (scrollRequest > 0) recordCardRef.current?.scrollIntoView({block: 'start'});
   }, [scrollRequest]);
 
   const handleSubmit = async (event: FormEvent) => {
@@ -95,7 +95,9 @@ export function WorldBibleRecordEditor(props: WorldBibleRecordEditorProps) {
 
   return (
     <div className={shared.formSection}>
-      <form ref={recordFormRef} onSubmit={handleSubmit} className={shared.form}>
+      {/* The card holds the heading, then Images, then the record form. Images
+          stays outside the <form> so its file input and buttons never submit it. */}
+      <div ref={recordCardRef} className={shared.form}>
         <div className={styles.formHeadingRow}>
           {editingId && selectedEntity?.portrait && (
             <img
@@ -125,100 +127,102 @@ export function WorldBibleRecordEditor(props: WorldBibleRecordEditorProps) {
             </button>
           )}
         </div>
-        {showAiHelper && (
-          <WorldBibleRecordAiHelper
-            activeProject={activeProject} projectSettings={projectSettings}
-            activeCategory={category} editingId={editingId}
-            authoring={authoring}
-          />
+        {editingId && selectedEntity && (
+          <RecordImagesPanel entity={selectedEntity} onEntityChange={onRecordChange} />
         )}
+        <form onSubmit={handleSubmit}>
+          {showAiHelper && (
+            <WorldBibleRecordAiHelper
+              activeProject={activeProject} projectSettings={projectSettings}
+              activeCategory={category} editingId={editingId}
+              authoring={authoring}
+            />
+          )}
 
-        {isCharacterLike && (
-          <div className={shared.reviewHint}>
-            This is the character's canonical home. Use the sections below for
-            story-facing canon and any optional capabilities attached to it.
-          </div>
-        )}
-        {isCharacterLike && handoffGuidance?.kind === 'character-canonicalization' && (
-          <div className={styles.handoffBanner}>
-            <div>
-              <strong>Resolve {handoffGuidance.sourceName}</strong>
-              <p>
-                World Bible owns character identity. If this is the same person
-                as an existing character, make the shorter name an alias. If not,
-                keep them separate.
-              </p>
+          {isCharacterLike && (
+            <div className={shared.reviewHint}>
+              This is the character's canonical home. Use the sections below for
+              story-facing canon and any optional capabilities attached to it.
             </div>
-            {resolution.canonicalResolutionMatches.length === 0 && selectedEntity && (
+          )}
+          {isCharacterLike && handoffGuidance?.kind === 'character-canonicalization' && (
+            <div className={styles.handoffBanner}>
+              <div>
+                <strong>Resolve {handoffGuidance.sourceName}</strong>
+                <p>
+                  World Bible owns character identity. If this is the same person
+                  as an existing character, make the shorter name an alias. If not,
+                  keep them separate.
+                </p>
+              </div>
+              {resolution.canonicalResolutionMatches.length === 0 && selectedEntity && (
+                <button
+                  type='button'
+                  onClick={() =>
+                    void handleMarkEntityComplete(selectedEntity).then(() => {
+                      setHandoffGuidance(null);
+                    })
+                  }
+                >
+                  Keep {authoring.currentCharacterLabel} canonical
+                </button>
+              )}
               <button
                 type='button'
-                onClick={() =>
-                  void handleMarkEntityComplete(selectedEntity).then(() => {
-                    setHandoffGuidance(null);
-                  })
-                }
+                className={shared.dismissButton}
+                onClick={() => setHandoffGuidance(null)}
               >
-                Keep {authoring.currentCharacterLabel} canonical
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          {isCharacterLike ? (
+            <WorldBibleCharacterRecord {...props} />
+          ) : (
+            <WorldBibleGeneralRecord
+              {...props}
+              isSystemNegativeSpace={isSystemNegativeSpaceCategory(category)}
+              isDescriptionFirstItemDraft={isDescriptionFirstItemDraft}
+              itemDescriptionField={itemDescriptionField}
+            />
+          )}
+
+          {selectedEntity && !isCharacterLike && (
+            <WorldBibleLinkedSourceNote
+              entity={selectedEntity}
+              linkedDocument={linkedLoreDocumentByEntityId.get(selectedEntity.id) ?? null}
+              isOpening={linkingLoreEntityId === selectedEntity.id}
+              onOpen={(entity) => void selection.handleOpenOrCreateLinkedLoreDocument(entity)}
+            />
+          )}
+
+          <div className={shared.formActions}>
+            <button
+              type='submit'
+              className={shared.primaryButton}
+              disabled={isSubmittingEntity}
+            >
+              {isSubmittingEntity
+                ? 'Saving...'
+                : editingId
+                  ? isCharacterLike
+                    ? 'Save Canon Changes'
+                    : 'Save Changes'
+                  : isCharacterLike
+                    ? 'Create Canon Record'
+                    : isItem
+                      ? 'Save Item'
+                      : 'Create Entry'}
+            </button>
+            {(editingId || isCharacterLike || recordAuthoringMode !== 'idle') && (
+              <button type='button' onClick={onCancel} disabled={isSubmittingEntity}>
+                Cancel
               </button>
             )}
-            <button
-              type='button'
-              className={shared.dismissButton}
-              onClick={() => setHandoffGuidance(null)}
-            >
-              Dismiss
-            </button>
           </div>
-        )}
-
-        {isCharacterLike ? (
-          <WorldBibleCharacterRecord {...props} />
-        ) : (
-          <WorldBibleGeneralRecord
-            {...props}
-            isSystemNegativeSpace={isSystemNegativeSpaceCategory(category)}
-            isDescriptionFirstItemDraft={isDescriptionFirstItemDraft}
-            itemDescriptionField={itemDescriptionField}
-          />
-        )}
-
-        {selectedEntity && !isCharacterLike && (
-          <WorldBibleLinkedSourceNote
-            entity={selectedEntity}
-            linkedDocument={linkedLoreDocumentByEntityId.get(selectedEntity.id) ?? null}
-            isOpening={linkingLoreEntityId === selectedEntity.id}
-            onOpen={(entity) => void selection.handleOpenOrCreateLinkedLoreDocument(entity)}
-          />
-        )}
-
-        <div className={shared.formActions}>
-          <button
-            type='submit'
-            className={shared.primaryButton}
-            disabled={isSubmittingEntity}
-          >
-            {isSubmittingEntity
-              ? 'Saving...'
-              : editingId
-                ? isCharacterLike
-                  ? 'Save Canon Changes'
-                  : 'Save Changes'
-                : isCharacterLike
-                  ? 'Create Canon Record'
-                  : isItem
-                    ? 'Save Item'
-                    : 'Create Entry'}
-          </button>
-          {(editingId || isCharacterLike || recordAuthoringMode !== 'idle') && (
-            <button type='button' onClick={onCancel} disabled={isSubmittingEntity}>
-              Cancel
-            </button>
-          )}
-        </div>
-      </form>
-      {editingId && selectedEntity && (
-        <RecordImagesPanel entity={selectedEntity} onEntityChange={onRecordChange} />
-      )}
+        </form>
+      </div>
       {editingId &&
         (!isCharacterLike || characterDetailSection === 'notes') && (
         <WorldBibleCanonSummary
