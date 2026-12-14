@@ -354,6 +354,10 @@ messages).
 | 4.100a | Character images: storage, backups, record Images panel | 4 | M | Done `e15260c` — pre-beta (author decision, 2026-11-28); no size limit; from 2026-11-28 dogfood |
 | 4.100b | Character images: card PNG portraits, character packages | 4 | S | Done `cd436b0` — pre-beta; after 4.100a; card PNG portraits kept (author decision, 2026-11-28) |
 | 4.101 | DOCX manuscript format | 4 | M | Done `bcb461b` — pre-beta (author decision, 2026-11-28); after 4.98 |
+| 4.102 | World Bible record: Images at the top | 4 | XS | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
+| 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | — pre-beta (author decision, 2026-12-13); bug from 2026-12-05 dogfood |
+| 4.104 | Spell check in the editors | 4 | S | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
+| 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -381,6 +385,7 @@ messages).
 | 5.19 | Custom AI actions in the selection menu | 5 | M | Done `da9ed97` |
 | 5.20 | Public release host for builds and updates | 5 | S | — before 6.1 and before the repo goes private (raised 2026-11-29) |
 | 5.21 | Trim CI for a private repo | 5 | XS | — after 5.20, before the repo goes private (raised 2026-11-29) |
+| 5.22 | SagaSpine app icon in place of Electron's | 5 | S | — before 6.1 (from 2026-12-05 dogfood) |
 | 3.32 | Break up the oversized route files along feature seams | 3 | L | Done `0145d97` — World Bible 2,145 → 596; Lore 1,766 → 194; Workspace 1,841 → 991 (drawer 1,284 → 567); Character Sheets 2,042 → 249; CSS as 3.32a. Workspace misses the 600 target; author accepted it (2026-11-12): line targets are aims, not hard limits |
 | 3.32a | Split the World Bible CSS module along component seams | 3 | M | Done `25d0b92` — 19 modules, largest 466 lines; 52 before/after screenshots pixel-identical |
 | 3.33 | Code tour for maintainers | 3 | M | Done `a068e5d` — all six sections at once (3.32 and 3.57–3.60 had finished the route splits); `pnpm check:code-tour` runs in CI |
@@ -1548,6 +1553,107 @@ Movement checks are review findings, never blocks.
     count rounding; open a sample in Word and LibreOffice and attach
     screenshots.
 
+- **4.102 World Bible record: Images at the top.** Pre-beta (author
+  decision, 2026-12-05). From the 2026-12-05 dogfood run. On an open record the **Images** panel
+  (`RecordImagesPanel`) sits below the form and its Save button
+  (`WorldBibleRecordEditor.tsx`), so a long character or item record hides
+  it. Move it to just under the heading row, above the AI helper and fields,
+  for every category.
+  - **Rules.** The panel stays outside the record `<form>` (its file input
+    and buttons must not submit the record), so split the form or render the
+    heading row above it rather than nesting the panel. Still shown only for
+    a saved record (`editingId`); a new record shows nothing there. Same
+    panel on every character detail section.
+  - **Verify.** Fast battery; the 4.100a Cypress spec for images still
+    passes; before/after screenshots of a character and an item record.
+
+- **4.103 Find in scene: Next and Previous scroll to the match.** Bug from
+  the 2026-12-05 dogfood run: a search found 18 matches and showed the
+  first, but **Next** selected the following match without scrolling to
+  it (typewriter scrolling was on).
+  - **Likely cause (read from code, not yet reproduced).**
+    `useCurrentSceneFind` selects the match with ProseMirror's
+    `scrollIntoView()`, then calls `revealEditorPosition`. ProseMirror's
+    `scrollToSelection` does nothing when the page's text selection is
+    outside the editor, and here focus is in the find bar. Then
+    `revealEditorPosition` (`hooks/useEditorScrollMemory.ts`) only scrolls
+    **up**, for a match above the visible area, so a match below it is never
+    shown. Typewriter scrolling is probably not involved: its hook acts only
+    on key presses while the editor has focus. Confirm with it off.
+  - **Fix.** Make the reveal also scroll down when the position is below the
+    visible area, to the same top offset. Check the other caller,
+    `useEditorReviewFocus`, which shares the function and may have the same
+    bug. With typewriter scrolling on, placing the match a third of the way
+    down would match typing; optional.
+  - **Verify.** Fast battery; a Cypress case in
+    `workspace-continuity-find.cy.ts` on a scene longer than the view: Next
+    and Previous each bring the active match into view, with typewriter
+    scrolling off and on.
+
+- **4.104 Spell check in the editors.** Pre-beta (author decision,
+  2026-12-05). From the 2026-12-05 dogfood run: there is no spell checker.
+  The manuscript editor turns Chromium's off (`TipTapEditor.tsx`,
+  `spellcheck="false"`, from `e4a8fd9`). Other fields show the system's
+  underlines but offer no suggestions, because the app builds no context
+  menu for them. Desktop only (architecture-review "Supported targets").
+  - **Checker.** Electron's built-in one: macOS and Windows use the
+    system checker and download nothing. On Linux Electron fetches
+    Hunspell dictionaries from Google's CDN by default, which the privacy
+    promise does not allow without asking: bundle the dictionary for the
+    app's language or turn spell check off on Linux, and say so. No checker
+    library in the renderer.
+  - **Suggestions in the manuscript editor.** Right-click on a selection
+    already opens the AI selection menu (`useEditorSelectionMenu`), and on
+    macOS a right-click selects the word under it. When the selection is
+    one misspelled word, show up to five suggestions and **Add to
+    dictionary** at the top of that menu. Get them through a narrow preload
+    call (`webFrame.isWordMisspelled`, `webFrame.getWordSuggestions`) and
+    apply a suggestion as an editor transaction, so it can be undone. Add
+    the channel to the IPC table.
+  - **Other fields** (Source Notes, World Bible text areas): a small native
+    menu from the main process `context-menu` event with suggestions, Add to
+    dictionary, and Cut/Copy/Paste, shown only when the renderer did not
+    already handle the right-click.
+  - **Canon names.** Character, place, and item names would be flagged all
+    the time. Words added through Electron go into the system's user
+    dictionary on macOS (`NSSpellChecker`), which is global and outlives the
+    project. Check what each platform does first, then pick: add canon names
+    and aliases to the dictionary when they are saved, or skip suggestions
+    for canon names (the name matcher, 3.46) and accept the underline.
+    Report the finding before building.
+  - **Setting.** Settings → Reading & Editor: **Check spelling**, on by
+    default, per device. Off removes underlines and suggestions everywhere.
+  - **Verify.** Fast battery; unit tests for the menu's suggestion section
+    and the canon-name rule; packaged desktop e2e: a misspelled word in a
+    scene shows suggestions and one replaces it (undo restores it); the
+    setting turns underlines off. Screenshots on macOS and Windows.
+
+- **4.105 Passage alternatives: clear names and a one-step Use this
+  version.** Pre-beta (author decision, 2026-12-05). From the 2026-12-05
+  dogfood run. The author rewrote a passage
+  in the 4.97 panel, chose **Keep both**, and expected the scene to show the
+  rewrite. It did not: Keep both only saves the rewrite as a passage
+  alternative in Snapshots and leaves the scene unchanged. Putting it in
+  later takes **Snapshots → Passage alternatives → Open beside original**,
+  then **Use rewrite**, and nothing on screen says so.
+  - **Rename.** **Keep both** becomes **Save as alternative** in
+    `PassageRewritePanel.tsx`, its stale-passage alert, the help topic, and
+    `docs/status-writing-workspace.md`. After saving, a status message says
+    where it went ("Saved under Snapshots → Passage alternatives; the scene
+    is unchanged").
+  - **Use this version.** Each alternative in `WorkspaceSnapshotsModal.tsx`
+    gets **Use this version**, which does what **Use rewrite** does in one
+    step: same automatic "before a rewrite was used" snapshot, one change
+    that Undo reverses, and the same refusal when the original passage is
+    not in the scene exactly once (then point to **Open beside original**).
+    Close the dialog and select the new passage.
+  - **Out of scope.** Switching back and forth between versions in place,
+    or showing which version is current.
+  - **Verify.** Fast battery; extend the 4.97 Cypress spec: Save as
+    alternative leaves the scene unchanged and says where it went; Use this
+    version replaces the passage, Undo restores it, and a passage edited
+    since is refused.
+
 ### Phase 5 — Release engineering
 
 - **5.2 Code signing + notarization.** Author decision (2026-10-31): builds
@@ -1764,6 +1870,24 @@ Movement checks are review findings, never blocks.
     goes private, and note the expected monthly use here.
   - Making the repo private is the author's own setting, after 5.20 and
     5.21. Not done by an agent.
+
+- **5.22 SagaSpine app icon in place of Electron's.** From the 2026-12-05
+  dogfood run. `apps/desktop/package.json` sets no icon and there is no
+  `apps/desktop/build/` folder, so electron-builder falls back to the default
+  Electron icon for the app, Dock or taskbar, and installers. The renderer
+  already has a mark, `apps/web/public/sagaspine.svg` (the favicon).
+  - **Decided (author, 2026-12-05).** Use the existing `sagaspine.svg` mark
+    as the app icon; no new artwork.
+  - **Build.** A 1024×1024 `apps/desktop/build/icon.png` (electron-builder's
+    default build-resources folder; it makes the `.icns` and `.ico` from
+    it), drawn on the macOS icon grid (about an 824px rounded square with
+    transparent margin) so it does not look oversized in the Dock. Set the
+    `BrowserWindow` `icon` for Windows and Linux, and `app.dock.setIcon` when
+    unpackaged so `start:desktop` shows it too. Keep the source SVG in the
+    repo.
+  - **Verify.** `pnpm package:desktop:dir`; the icon in the macOS Dock and
+    Finder, Windows taskbar and installer (CI artifact), and Linux AppImage.
+    Reuse it for the 5.9 landing page.
 
 ### Phase 6 — Beta, RC, Launch
 
