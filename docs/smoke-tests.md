@@ -90,7 +90,7 @@ Procedure:
    In the copy, **Drafts** lists it with the same scene and word counts, and
    the whole draft shows the text as it was.
 11. Passage alternatives (slice 4.97). Before exporting, rewrite a paragraph
-   beside the original and choose **Keep both**. In the copy, the scene's
+   beside the original and choose **Save as alternative**. In the copy, the scene's
    **Snapshots** lists it under **Passage alternatives**, and **Open beside
    original** opens it beside that paragraph.
 11a. Record images (slice 4.100). Before exporting, add two images to a

@@ -9,7 +9,7 @@ import {countWords} from '../../utils/textHelpers';
  * beside the passage itself. Use rewrite replaces the passage in one undoable
  * transaction, and only if the passage still reads as it did when the
  * rewrite was opened; edits elsewhere in the scene are fine, because the
- * range is mapped through every change. Keep both saves the rewrite as an
+ * range is mapped through every change. Save as alternative keeps it as an
  * `alternative` snapshot of the scene, found again later by the passage's
  * text. No model is involved.
  */
@@ -121,7 +121,7 @@ export function defaultAlternativeName(originalText: string): string {
   return `Alternative: “${excerpt}${words.length > 6 ? '…' : ''}”`;
 }
 
-/** Saves a rewrite as an alternative for later (Keep both). Never pruned. */
+/** Saves a rewrite as an alternative for later (Save as alternative). Never pruned. */
 export async function savePassageAlternative(params: {
   projectId: string;
   sceneId: string;

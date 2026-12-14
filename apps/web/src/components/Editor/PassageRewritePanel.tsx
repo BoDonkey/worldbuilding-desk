@@ -9,8 +9,8 @@ type PassageRewriteController = ReturnType<typeof usePassageRewrite>;
 
 /**
  * Rewrite beside the original (slice 4.97): the passage read-only beside an
- * editable copy. Use rewrite, Keep both (saves an alternative in Snapshots),
- * or Discard. Give it a `key` per session.
+ * editable copy. Use rewrite, Save as alternative (in Snapshots → Passage
+ * alternatives, scene unchanged), or Discard. Give it a `key` per session.
  */
 export function PassageRewritePanel({session, controller, extensions}: {
   session: PassageRewriteSession;
@@ -41,12 +41,13 @@ export function PassageRewritePanel({session, controller, extensions}: {
       <h3 className={styles.heading}>Rewrite beside the original</h3>
       <p className={styles.note}>
         Edit the copy on the right; the scene is unchanged until you choose Use rewrite, and Undo brings the
-        original back. Keep both saves the rewrite in this scene&apos;s Snapshots to come back to.
+        original back. Save as alternative keeps the rewrite under Snapshots → Passage alternatives and leaves
+        the scene unchanged; Use this version there puts it in later.
       </p>
       {controller.isStale && (
         <p ref={staleAlert} role='alert' className={styles.stale}>
           The original passage changed while this rewrite was open, so Use rewrite would replace different text.
-          Keep both to save your rewrite, or Discard and select the passage again.
+          Save as alternative to keep your rewrite, or Discard and select the passage again.
         </p>
       )}
       <div className={styles.panes}>
@@ -78,9 +79,9 @@ export function PassageRewritePanel({session, controller, extensions}: {
         <button
           type='button'
           disabled={controller.isWorking || !rewrite}
-          onClick={() => rewrite && void controller.keepBoth(rewrite.getHTML(), name)}
+          onClick={() => rewrite && void controller.saveAlternative(rewrite.getHTML(), name)}
         >
-          Keep both
+          Save as alternative
         </button>
         <button type='button' onClick={controller.discard}>Discard</button>
       </div>

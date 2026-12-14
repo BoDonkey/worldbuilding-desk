@@ -5,7 +5,8 @@ import {useConfirmDialog} from '../../hooks/useConfirmDialog';
 import {useEscapeToClose} from '../../hooks/useEscapeToClose';
 import {useFocusTrap} from '../../hooks/useFocusTrap';
 import {formatSnapshotTime, isPassageAlternative, snapshotTitle, wordLabel} from '../../services/editor/sceneSnapshots';
-import {requestPassageRewrite} from '../../hooks/usePassageRewrite';
+import {requestPassageRewrite, requestUsePassageAlternative} from '../../hooks/usePassageRewrite';
+import {InlineAlert} from '../common/InlineAlert';
 import workspaceStyles from '../../styles/WorkspaceRoute.module.css';
 import {SnapshotCompare} from './SnapshotCompare';
 import styles from './SceneVersions.module.css';
@@ -21,13 +22,16 @@ interface WorkspaceSnapshotsModalProps {
  * The Snapshots dialog (slice 4.95): take a named snapshot, list the scene's
  * snapshots, and show one read-only beside the current text, with Compare
  * marking the words added and removed since. Passage alternatives (4.97)
- * are listed by passage and open beside their original in the editor.
+ * are listed by passage; Use this version (4.105) puts one in place of its
+ * passage, and Open beside original opens it beside the passage to edit.
  */
 export function WorkspaceSnapshotsModal({controller, sceneTitle, currentContent}: WorkspaceSnapshotsModalProps) {
   const {isOpen, close, snapshots, isLoaded, isWorking} = controller;
   const dialogRef = useRef<HTMLDivElement>(null);
   const [name, setName] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** The alternative whose Use this version was refused, to explain why. */
+  const [refusedId, setRefusedId] = useState<string | null>(null);
   const {requestConfirm, confirmDialog, isConfirmOpen} = useConfirmDialog();
   useEscapeToClose(close, isOpen && !isConfirmOpen);
   useFocusTrap(dialogRef, isOpen && !isConfirmOpen);
@@ -36,6 +40,7 @@ export function WorkspaceSnapshotsModal({controller, sceneTitle, currentContent}
     if (!isOpen) {
       setName('');
       setSelectedId(null);
+      setRefusedId(null);
     }
   }, [isOpen]);
 
@@ -139,6 +144,13 @@ export function WorkspaceSnapshotsModal({controller, sceneTitle, currentContent}
             )}
           </div>
 
+          {selected?.passage && refusedId === selected.id && (
+            <InlineAlert
+              variant='error'
+              message='The original passage is no longer in this scene exactly once, or it has changed, so this version cannot replace it. Copy the alternative and paste it where you want it.'
+              onDismiss={() => setRefusedId(null)}
+            />
+          )}
           {selected?.passage && (
             <SnapshotCompare
               key={selected.id}
@@ -148,6 +160,12 @@ export function WorkspaceSnapshotsModal({controller, sceneTitle, currentContent}
               currentHeading={snapshotTitle(selected)}
               summaryLabel='In the alternative'
               actions={<>
+                <button type='button' onClick={() => {
+                  if (requestUsePassageAlternative(selected.sceneId, selected) === 'used') close();
+                  else setRefusedId(selected.id);
+                }}>
+                  Use this version
+                </button>
                 <button type='button' onClick={() => {
                   requestPassageRewrite({documentId: selected.sceneId, alternative: selected});
                   close();

@@ -25,13 +25,20 @@
   an automatic "before a rewrite was used" snapshot. The passage's range
   follows edits elsewhere in the scene, and text typed right before or after
   it stays outside it; if the passage itself is edited, the panel says so,
-  **Use rewrite** is disabled, and **Keep both** or **Discard** remain.
-  **Keep both** saves the rewrite, with an optional name (default
+  **Use rewrite** is disabled, and **Save as alternative** or **Discard**
+  remain. **Save as alternative** (named **Keep both** before slice 4.105)
+  saves the rewrite, with an optional name (default
   "Alternative: “first words…”"), as a passage alternative listed in the
-  scene's **Snapshots** under **Passage alternatives**, grouped by passage.
+  scene's **Snapshots** under **Passage alternatives**, grouped by passage,
+  and leaves the scene unchanged; a status message says where it went.
   There it shows the original passage beside the rewrite with **Compare**,
-  **Open beside original** (finds the passage by its text; refused if it is
-  no longer in the scene exactly once), **Copy**, and **Delete**.
+  **Use this version** (4.105: puts the alternative in place of the passage
+  in one step, like **Use rewrite**: the same "before a rewrite was used"
+  snapshot, one change Undo reverses, then closes the dialog with the new
+  passage selected), **Open beside original** (opens it beside the passage
+  to edit first), **Copy**, and **Delete**. Both find the passage by its
+  text and are refused if it is no longer in the scene exactly once or has
+  changed; the dialog then says so and stays open for **Copy**.
   Alternatives are never pruned, never restore the whole scene, and are not
   listed as deleted scenes. No model is involved.
 - Draft milestones (slice 4.96). **Save draft milestone** (the **Drafts**

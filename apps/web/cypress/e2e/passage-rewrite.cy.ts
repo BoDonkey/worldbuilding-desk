@@ -1,5 +1,6 @@
-// Slice 4.97: rewrite a paragraph beside the original, keep both, come back
-// to the alternative from Snapshots, use it, and undo; and refuse a stale rewrite.
+// Slice 4.97: rewrite a paragraph beside the original, save it as an
+// alternative, come back to it from Snapshots, use it, and undo; and refuse a
+// stale rewrite. Slice 4.105: Use this version from Snapshots in one step.
 import {DB_NAME, DB_VERSION, SCENE_SNAPSHOT_STORE_NAME} from '../../src/services/storage/db';
 
 const editor = () => cy.get('.tiptap-editor');
@@ -62,16 +63,16 @@ describe('Rewrite beside the original', () => {
     editor().find('p').should('have.length', 2);
   });
 
-  it('keeps both, comes back to the alternative, uses it, and undoes', () => {
+  it('saves an alternative, comes back to it, uses it, and undoes', () => {
     rewriteFirstParagraph();
     panel().within(() => {
       cy.get('[data-testid="rewrite-original"]').should('have.text', 'Rain fell on the gate.');
       cy.get('[data-testid="rewrite-copy"] [contenteditable="true"]')
         .type('{selectall}Rain hammered the iron gate.', {delay: 0});
       cy.get('input[type="text"]').type('Iron gate');
-      cy.contains('button', 'Keep both').click();
+      cy.contains('button', 'Save as alternative').click();
     });
-    toast('Saved "Iron gate" in this scene\'s Snapshots.');
+    toast('Saved "Iron gate" under Snapshots → Passage alternatives; the scene is unchanged.');
     panel().should('not.exist');
     editor().should('contain.text', 'Rain fell on the gate.').and('not.contain.text', 'hammered');
 
@@ -118,5 +119,56 @@ describe('Rewrite beside the original', () => {
     panel().contains('button', 'Discard').click();
     panel().should('not.exist');
     editor().find('p').first().should('have.text', 'Rainy fell on the gate. Again.');
+  });
+
+  /** Saves a rewrite of the first paragraph as the alternative `name`. */
+  const saveAlternative = (rewrite: string, name: string) => {
+    rewriteFirstParagraph();
+    panel().within(() => {
+      cy.get('[data-testid="rewrite-copy"] [contenteditable="true"]').type(`{selectall}${rewrite}`, {delay: 0});
+      cy.get('input[type="text"]').type(name);
+      cy.contains('button', 'Save as alternative').click();
+    });
+    panel().should('not.exist');
+  };
+
+  it('uses a saved alternative in one step from Snapshots, and Undo restores the original (4.105)', () => {
+    saveAlternative('Rain hammered the iron gate.', 'Iron gate');
+    editor().find('p').first().should('have.text', 'Rain fell on the gate.');
+
+    cy.contains('button', /^Snapshots$/).click();
+    snapshotsDialog().within(() => {
+      cy.get('ul[aria-label="Passage alternatives"]').contains('button', 'Iron gate').click();
+      cy.contains('button', 'Use this version').click();
+    });
+    snapshotsDialog().should('not.exist');
+    toast('Alternative used.');
+    editor().find('p').then(($paragraphs) => {
+      expect([...$paragraphs].map((p) => p.textContent)).to.deep.equal(['Rain hammered the iron gate.', 'She waited.']);
+    });
+    // The new passage is selected.
+    cy.window().then((win) => {
+      expect(win.getSelection()?.toString()).to.equal('Rain hammered the iron gate.');
+    });
+    readKinds().should('include', 'before-rewrite').and('include', 'alternative');
+
+    editor().type(undoKey);
+    editor().find('p').first().should('have.text', 'Rain fell on the gate.');
+  });
+
+  it('refuses Use this version once the original passage has been edited (4.105)', () => {
+    saveAlternative('Rain hammered the iron gate.', 'Iron gate');
+    editor().find('p').first().click().type('{home}{rightarrow}{rightarrow}{rightarrow}{rightarrow}y', {delay: 0});
+    editor().find('p').first().should('have.text', 'Rainy fell on the gate.');
+
+    cy.contains('button', /^Snapshots$/).click();
+    snapshotsDialog().within(() => {
+      cy.get('ul[aria-label="Passage alternatives"]').contains('button', 'Iron gate').click();
+      cy.contains('button', 'Use this version').click();
+      cy.get('[role="alert"]').should('contain.text', 'cannot replace it');
+      cy.contains('button', 'Copy').should('be.visible');
+    });
+    snapshotsDialog().should('be.visible');
+    editor().find('p').first().should('have.text', 'Rainy fell on the gate.');
   });
 });
