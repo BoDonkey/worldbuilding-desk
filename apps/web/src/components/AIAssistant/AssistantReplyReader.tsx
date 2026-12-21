@@ -1,13 +1,13 @@
-import {useId, useMemo, useRef, useState} from 'react';
+import {useId, useRef, useState} from 'react';
 import type {FormEvent, KeyboardEvent} from 'react';
 import {createPortal} from 'react-dom';
 import {useFocusTrap} from '../../hooks/useFocusTrap';
-import {sourceNoteContentToHtml} from '../../services/lore/sourceNoteFormat';
 import {formatReplyTranscript} from '../../services/assistant/conversationTranscript';
 import type {CraftCitation} from '../../services/craft/types';
 import {pushAppToast} from '../../store/notificationStore';
 import {copyText} from '../../utils/clipboard';
 import {CraftCitationList} from '../CraftCitationList';
+import {FormattedReply} from '../common/FormattedReply';
 import styles from '../../assets/components/AIAssistant.module.css';
 
 interface AssistantReplyReaderProps {
@@ -42,7 +42,6 @@ export function AssistantReplyReader({
   const followUpId = useId();
   const [followUp, setFollowUp] = useState('');
   useFocusTrap(dialogRef, true);
-  const html = useMemo(() => sourceNoteContentToHtml(content, 'markdown'), [content]);
   const canSend = !isStreaming && !followUpBlockedReason && followUp.trim().length > 0;
 
   // Escape is handled here rather than on window so it closes only this
@@ -111,7 +110,7 @@ export function AssistantReplyReader({
             </p>
           )}
           {content ? (
-            <div dangerouslySetInnerHTML={{__html: html}} />
+            <FormattedReply content={content} />
           ) : (
             <p className={styles.readerPending}>{isStreaming ? 'Writing the reply…' : 'No reply yet.'}</p>
           )}

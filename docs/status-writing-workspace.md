@@ -317,11 +317,16 @@
   are read-only advice — the only follow-up action is the existing
   propose-preview-confirm surface (save as a draft Source Note).
 - Any assistant reply with content (coach or chat, wherever the shared
-  assistant appears) has an **Expand** button that opens it in a wide
+  assistant appears) and the Story Dashboard coach's reply has an **Expand**
+  button above it, which stays in view in the assistant while a long reply
+  scrolls (Slice 4.108). It opens the reply in a wide
   reading view (bottom slide-up on narrow screens) with its Markdown
   formatted through the sanitized Source Note renderer, its craft
   references, and Copy/Close. Display only: stored messages are unchanged.
   Escape closes just the reading view, not the narrow-viewport drawer.
+  Replies are also formatted in place, except in the World Bible record
+  helper, where highlighted reply text is used exactly as written. On the
+  Story Dashboard, **Save as Source Note** opens the preview to confirm.
 - Assistant conversations stay one session (Slice 5.17). Each request sends
   earlier question/answer turns as the author saw them: only the reply
   version shown, never discarded alternatives, with model thinking removed,

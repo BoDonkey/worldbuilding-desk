@@ -479,6 +479,28 @@ describe('AIAssistant factual lookup integration', () => {
     expect(screen.queryByRole('dialog', {name: 'Assistant reply'})).toBeNull();
     expect(expand).toHaveFocus();
   });
+  it('formats a reply with Expand above it, but keeps it as written where selected text is used', async () => {
+    mocks.stream.mockReturnValue('## Pacing\n\nThe scene **stalls**.');
+    const props = {
+      projectId: 'project-coach-format',
+      aiConfig: hostedSettings,
+      sceneText: 'Sera waits beside the locked harbor gate.'
+    };
+    const first = renderAssistant(props);
+    await screen.findByText('Project context ready.');
+    fireEvent.click(screen.getByRole('button', {name: 'Ask the writing coach'}));
+
+    const heading = await screen.findByRole('heading', {name: 'Pacing'});
+    expect(screen.getByText('stalls').tagName).toBe('STRONG');
+    const expand = screen.getByRole('button', {name: 'Expand reply in a reading view'});
+    expect(expand.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    first.unmount();
+
+    renderAssistant({...props, projectId: 'project-coach-raw', onAssistantSelectionChange: vi.fn()});
+    await screen.findByText('Project context ready.');
+    fireEvent.click(screen.getByRole('button', {name: 'Ask the writing coach'}));
+    expect(await screen.findByText(/The scene \*\*stalls\*\*\./)).toBeInTheDocument();
+  });
   it('offers Clear on the selected text card only when the host can clear it', async () => {
     const onClearContext = vi.fn();
     const context = {type: 'document' as const, id: 'scene-1', selectedText: 'Sera waits.'};
