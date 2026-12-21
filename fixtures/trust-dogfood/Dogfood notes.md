@@ -142,3 +142,11 @@ entry points. E1–E5 were not run. — author dogfood 2026-08-23
 - [bug] Workspace/Find in scene — Search found 18 matches and scrolled to the first; Next did not scroll to the following match (typewriter scrolling on). Likely cause from the code: focus is in the find bar, so ProseMirror skips its scroll, and the fallback reveal only scrolls up. Probably not typewriter-related. Drafted as roadmap 4.103. — author dogfood 2026-12-05
 - [missing capability] Editor/Spelling — No spell checker. The manuscript editor turns Chromium's off (spellcheck="false"); other fields underline but give no suggestions. Drafted as roadmap 4.104, pre-beta (author decision, 2026-12-05). — author dogfood 2026-12-05
 - [UX friction; behavior unclear] Workspace/Rewrite beside original — Chose Keep both expecting the scene to show the rewrite; it only saved the rewrite as a passage alternative in Snapshots. Nothing says how to use it later (Snapshots → Passage alternatives → Open beside original → Use rewrite). Drafted as roadmap 4.105, pre-beta (author decision, 2026-12-05). — author dogfood 2026-12-05
+
+
+## Run of 2026-12-21
+
+- [UI bug] World Bible/Character section pills — The selected pill below the "Talk to …" banner has its top border cut off. Cause from the code: the row scrolls sideways, which also clips its top edge, and the selected pill moves up 1px. Drafted as roadmap 4.106. — author dogfood 2026-12-21
+- [copy unclear] World Bible/Onboarding — "Start here when you need stable canon before writing" suggests canon matters only before writing; it is also needed while drafting and revising. New wording drafted in roadmap 4.106. — author dogfood 2026-12-21
+- [UX friction; purpose unclear] Workspace/Tooltips — Wants tooltips on some controls; the snapshot buttons may not be understood. Take snapshot has a native tooltip that only repeats its label and shortcut; Snapshots and most other footer buttons have none. Drafted as roadmap 4.107. — author dogfood 2026-12-21
+- [UX friction] Writing coach/Reply — The reply was hard to read and no way to expand it was found. The Workspace assistant has Expand (4.65), a small button below the reply; the Story dashboard coach has none. Not recorded which coach button was used. Drafted as roadmap 4.108, covering both. — author dogfood 2026-12-21

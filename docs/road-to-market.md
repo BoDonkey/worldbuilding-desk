@@ -358,6 +358,9 @@ messages).
 | 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | Done `3eb2725` |
 | 4.104 | Spell check in the editors | 4 | S | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
 | 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | Done `22deb27` — the refusal points to Copy, not Open beside original (which would be refused too) |
+| 4.106 | World Bible small fixes: clipped section pill, onboarding copy | 4 | XS | — author to place; from 2026-12-21 dogfood |
+| 4.107 | Tooltips for Workspace controls | 4 | S | — author to place; from 2026-12-21 dogfood |
+| 4.108 | Writing coach replies: readable and easy to expand | 4 | S | — author to place; from 2026-12-21 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1653,6 +1656,65 @@ Movement checks are review findings, never blocks.
     alternative leaves the scene unchanged and says where it went; Use this
     version replaces the passage, Undo restores it, and a passage edited
     since is refused.
+
+- **4.106 World Bible small fixes: clipped section pill, onboarding copy.**
+  From the 2026-12-21 dogfood run. Two unrelated one-file fixes.
+  - **Clipped pill.** On a character record, the selected section pill
+    (Canon, Notes, ...) loses its top border. Cause (read from the CSS):
+    `.characterDetailTabs` in `WorldBibleCharacterSections.module.css` sets
+    `overflow-x: auto`, which also clips vertically, and the active and
+    hovered pills move up 1px with no padding above them. Add top padding to
+    the row; keep the sideways scroll for narrow widths.
+  - **Onboarding copy.** The World Bible rail's **Onboarding** panel
+    (`WorldBibleCategoryRail.tsx`) says "Start here when you need stable
+    canon before writing", which reads as if canon matters only before
+    drafting. Proposed: "The World Bible holds your story's canon: the facts
+    that should stay true. Add to it before you write, while you draft, or
+    when you revise. To begin, add only the records your next scene needs."
+  - **Verify.** Fast battery; before/after screenshots of the pill row with
+    the first and a later pill selected, and hovered, in light and dark.
+
+- **4.107 Tooltips for Workspace controls.** From the 2026-12-21 dogfood
+  run: the snapshot buttons may not be understood. In
+  `WorkspaceEditorFooter.tsx`, **Take snapshot** has a native `title` that
+  only repeats its label and shortcut, and **Snapshots**, **Extract
+  memory**, **Promote scene to parent**, **Scratchpad**, **Corkboard**,
+  **Scenes**, and **Context** have none.
+  - **Component.** One shared tooltip in `components/common`, shown on hover
+    and on keyboard focus, closed by Escape, linked with
+    `aria-describedby`, on the `--layer-*` scale. Native `title` is slow and
+    never appears on keyboard focus. Escape closing a tooltip must not also
+    leave focus mode.
+  - **Copy.** Say what the control does and what happens to the text, not
+    its name. Take snapshot: "Save a copy of this scene as it is now, so you
+    can compare or go back later (Cmd/Ctrl+Shift+S)". Snapshots: "See saved
+    copies of this scene. Compare, restore, or copy one".
+  - **Scope.** The Workspace footer first. Replace the footer's native
+    titles so two tooltips never show together. Other screens follow only
+    where dogfooding shows a control is unclear.
+  - **Verify.** Fast battery; component tests for hover, focus, and Escape;
+    screenshots at the bottom edge and at a narrow width.
+
+- **4.108 Writing coach replies: readable and easy to expand.** From the
+  2026-12-21 dogfood run: a coach reply was hard to read, and the author
+  could not find the way to enlarge it. There are two coach buttons:
+  - **Workspace assistant, Ask the writing coach** (`AIAssistant.tsx`). The
+    reading view from 4.65 exists, but its **Expand** button is a small pill
+    under the reply and its source lists, so a long reply pushes it out of
+    sight. The reply in the drawer also shows raw Markdown.
+  - **Story dashboard, Ask the coach** (`WritingCoachSection.tsx`). No
+    reading view at all. The reply shows raw Markdown, and the Source Note
+    preview below it prints the whole reply a second time.
+  - **Fix.** Put **Expand** at the top of each assistant reply. Give the
+    dashboard reply the same `AssistantReplyReader` (no follow-up box; that
+    prop is already optional). Format Markdown in both places with
+    `sourceNoteContentToHtml`, as the reader does. On the dashboard, offer
+    **Save as Source Note** as a button and show the preview only after it is
+    pressed; saving still needs the confirmation.
+  - **Check.** Selecting reply text in the assistant feeds its scene
+    revision; formatting must not change what is selected or stored.
+  - **Verify.** Fast battery; extend the reader tests to the dashboard coach;
+    screenshots of a long reply in the drawer and on the dashboard.
 
 ### Phase 5 — Release engineering
 
