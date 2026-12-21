@@ -358,9 +358,9 @@ messages).
 | 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | Done `3eb2725` |
 | 4.104 | Spell check in the editors | 4 | S | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
 | 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | Done `22deb27` — the refusal points to Copy, not Open beside original (which would be refused too) |
-| 4.106 | World Bible small fixes: clipped section pill, onboarding copy | 4 | XS | — author to place; from 2026-12-21 dogfood |
-| 4.107 | Tooltips for Workspace controls | 4 | S | — author to place; from 2026-12-21 dogfood |
-| 4.108 | Writing coach replies: readable and easy to expand | 4 | S | — author to place; from 2026-12-21 dogfood |
+| 4.106 | World Bible small fixes: clipped section pill, onboarding copy | 4 | XS | — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
+| 4.107 | Tooltips for Workspace controls | 4 | S | — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
+| 4.108 | Writing coach replies: readable and easy to expand | 4 | S | — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1657,7 +1657,8 @@ Movement checks are review findings, never blocks.
     version replaces the passage, Undo restores it, and a passage edited
     since is refused.
 
-- **4.106 World Bible small fixes: clipped section pill, onboarding copy.**
+- **4.106 World Bible small fixes: clipped section pill, onboarding copy.** Pre-beta (author
+  decision, 2026-12-21).
   From the 2026-12-21 dogfood run. Two unrelated one-file fixes.
   - **Clipped pill.** On a character record, the selected section pill
     (Canon, Notes, ...) loses its top border. Cause (read from the CSS):
@@ -1674,7 +1675,8 @@ Movement checks are review findings, never blocks.
   - **Verify.** Fast battery; before/after screenshots of the pill row with
     the first and a later pill selected, and hovered, in light and dark.
 
-- **4.107 Tooltips for Workspace controls.** From the 2026-12-21 dogfood
+- **4.107 Tooltips for Workspace controls.** Pre-beta (author
+  decision, 2026-12-21). From the 2026-12-21 dogfood
   run: the snapshot buttons may not be understood. In
   `WorkspaceEditorFooter.tsx`, **Take snapshot** has a native `title` that
   only repeats its label and shortcut, and **Snapshots**, **Extract
@@ -1695,9 +1697,12 @@ Movement checks are review findings, never blocks.
   - **Verify.** Fast battery; component tests for hover, focus, and Escape;
     screenshots at the bottom edge and at a narrow width.
 
-- **4.108 Writing coach replies: readable and easy to expand.** From the
+- **4.108 Writing coach replies: readable and easy to expand.** Pre-beta (author
+  decision, 2026-12-21). From the
   2026-12-21 dogfood run: a coach reply was hard to read, and the author
-  could not find the way to enlarge it. There are two coach buttons:
+  could not find the way to enlarge it. The author used the Workspace
+  assistant with nothing selected, so do that surface first. There are two
+  coach buttons:
   - **Workspace assistant, Ask the writing coach** (`AIAssistant.tsx`). The
     reading view from 4.65 exists, but its **Expand** button is a small pill
     under the reply and its source lists, so a long reply pushes it out of
