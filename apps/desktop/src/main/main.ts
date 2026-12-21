@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {setupAPIHandlers} from './apiHandler';
 import {resolveDataFolder, testAppDataFolder} from './dataFolder';
 import {openExternalIfSafe} from './externalLinks';
+import {setupSpellSpike} from './spellSpike';
 import {BackupOnCloseGuard, setupScheduledBackupHandlers} from './scheduledBackupIpc';
 import {BackupPreferenceStore, snapshotOf} from './scheduledBackups';
 import {ProviderKeyVault} from './providerKeyVault';
@@ -105,9 +106,11 @@ async function createMainWindow() {
       preload: path.join(__dirname, 'preload.js'),
       sandbox: true,
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      spellcheck: false
     }
   });
+  attachSpellSpike?.(mainWindow);
 
   mainWindow.webContents.setWindowOpenHandler(({url}) => {
     openExternalIfSafe(url, (safeUrl) => shell.openExternal(safeUrl));
@@ -150,7 +153,9 @@ async function createMainWindow() {
   });
 }
 
+let attachSpellSpike: ((win: BrowserWindow) => void) | undefined;
 app.whenReady().then(() => {
+  attachSpellSpike = setupSpellSpike(() => mainWindow);
   setupAPIHandlers(
     new ProviderKeyVault({directory: app.getPath('userData'), cipher: safeStorage})
   );

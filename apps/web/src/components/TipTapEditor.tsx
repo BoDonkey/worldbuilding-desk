@@ -463,7 +463,8 @@ function TipTapEditor({
 
   useEffect(() => {
     if (!editor) return;
-    editor.view.dom.setAttribute('spellcheck', 'false');
+    // SPIKE (4.104): let the app's checker underline.
+    editor.view.dom.setAttribute('spellcheck', 'true');
   }, [editor]);
 
   // keep external content in sync

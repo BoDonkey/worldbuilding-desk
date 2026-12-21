@@ -1,4 +1,11 @@
-import {contextBridge, ipcRenderer} from 'electron';
+import {contextBridge, ipcRenderer, webFrame} from 'electron';
+
+// SPIKE (4.104): the app's own checker, in the main process.
+webFrame.setSpellCheckProvider('en-US', {
+  spellCheck(words, callback) {
+    ipcRenderer.invoke('spell:check', words).then(callback, () => callback([]));
+  }
+});
 
 type Listener<T> = (data: T) => void;
 
