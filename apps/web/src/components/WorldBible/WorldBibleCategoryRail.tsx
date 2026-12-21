@@ -102,8 +102,9 @@ export const WorldBibleCategoryRail = (props: WorldBibleCategoryRailProps) => {
               <summary>Onboarding</summary>
               <div className={styles.helpBody}>
                 <p>
-                  Start here when you need stable canon before writing. Add only the records
-                  you need for the next scene, then expand later.
+                  The World Bible holds your story&apos;s canon: the facts that should stay
+                  true. Add to it before you write, while you draft, or when you revise. To
+                  begin, add only the records your next scene needs.
                 </p>
                 <p>
                   Fast path: choose a category, create a record, and capture names,

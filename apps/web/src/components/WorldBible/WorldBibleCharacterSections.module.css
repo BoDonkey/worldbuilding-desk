@@ -38,7 +38,10 @@
   display: flex;
   gap: 0.4rem;
   overflow-x: auto;
-  padding-bottom: 0.15rem;
+  /* Scrolling sideways clips every edge: leave room for the raised pill and its
+     focus ring, and pull the row back so the pills stay in line. */
+  padding: 0.35rem;
+  margin: -0.35rem;
 }
 
 .characterDetailTabs button {
