@@ -356,7 +356,7 @@ messages).
 | 4.101 | DOCX manuscript format | 4 | M | Done `bcb461b` — pre-beta (author decision, 2026-11-28); after 4.98 |
 | 4.102 | World Bible record: Images at the top | 4 | XS | Done `8de68b7` |
 | 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | Done `3eb2725` |
-| 4.104 | Spell check in the editors | 4 | S | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood |
+| 4.104 | Spell check in the editors | 4 | M | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood; app-owned checker and dictionary (author decision, 2026-12-21), spike first |
 | 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | Done `22deb27` — the refusal points to Copy, not Open beside original (which would be refused too) |
 | 4.106 | World Bible small fixes: clipped section pill, onboarding copy | 4 | XS | Done `d28d9ce` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.107 | Tooltips for Workspace controls | 4 | S | Done `cef47b6` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
@@ -1599,36 +1599,59 @@ Movement checks are review findings, never blocks.
   `spellcheck="false"`, from `e4a8fd9`). Other fields show the system's
   underlines but offer no suggestions, because the app builds no context
   menu for them. Desktop only (architecture-review "Supported targets").
-  - **Checker.** Electron's built-in one: macOS and Windows use the
-    system checker and download nothing. On Linux Electron fetches
-    Hunspell dictionaries from Google's CDN by default, which the privacy
-    promise does not allow without asking: bundle the dictionary for the
-    app's language or turn spell check off on Linux, and say so. No checker
-    library in the renderer.
+  Rewritten 2026-12-21: the app owns the checker and the dictionary
+  (author decision), so no platform checker is used.
+  - **Why not Electron's built-in checker.** Adding a word through it writes
+    to the system's user dictionary on macOS and Windows, which is global
+    and outlives the project, so canon names would pollute it. On Linux it
+    downloads Hunspell dictionaries from Google's CDN, which the privacy
+    promise does not allow without asking.
+  - **Checker.** A Hunspell-compatible checker bundled with the app, with a
+    bundled English dictionary, registered in each window with
+    `webFrame.setSpellCheckProvider`. Chromium still draws the underlines;
+    the app decides which words are wrong. Turn off Electron's own checker
+    so nothing is downloaded and the system dictionary is never read or
+    written. The renderer content security policy already allows
+    WebAssembly. Same on every platform.
+  - **App dictionary.** Three word sources, checked in this order:
+    1. **Canon names.** Names and aliases of the project's World Bible
+       records, refreshed when a record is saved. Never written to any
+       dictionary file.
+    2. **The author's words.** **Add to dictionary** saves a word to an app
+       word list in the data folder, for all projects, and Settings lists
+       them so one can be removed.
+    3. The bundled dictionary.
+  - **Spike first, and report before building.** On the packaged app on
+    macOS and Windows:
+    - Does `setSpellCheckProvider` still work in Electron 43, from the
+      preload with context isolation on?
+    - Do underlines appear in the TipTap editor once `spellcheck="false"`
+      is removed?
+    - Are suggestions fast enough (under about 100 ms for a typical
+      misspelling)? If not, compute them off the main thread.
+    - Is the dictionary's license compatible with a paid app, with its
+      notice included?
+    - How much does the app grow?
   - **Suggestions in the manuscript editor.** Right-click on a selection
     already opens the AI selection menu (`useEditorSelectionMenu`), and on
     macOS a right-click selects the word under it. When the selection is
     one misspelled word, show up to five suggestions and **Add to
-    dictionary** at the top of that menu. Get them through a narrow preload
-    call (`webFrame.isWordMisspelled`, `webFrame.getWordSuggestions`) and
-    apply a suggestion as an editor transaction, so it can be undone. Add
-    the channel to the IPC table.
+    dictionary** at the top of that menu. Apply a suggestion as an editor
+    transaction, so it can be undone.
   - **Other fields** (Source Notes, World Bible text areas): a small native
-    menu from the main process `context-menu` event with suggestions, Add to
-    dictionary, and Cut/Copy/Paste, shown only when the renderer did not
-    already handle the right-click.
-  - **Canon names.** Character, place, and item names would be flagged all
-    the time. Words added through Electron go into the system's user
-    dictionary on macOS (`NSSpellChecker`), which is global and outlives the
-    project. Check what each platform does first, then pick: add canon names
-    and aliases to the dictionary when they are saved, or skip suggestions
-    for canon names (the name matcher, 3.46) and accept the underline.
-    Report the finding before building.
+    menu from the main process `context-menu` event with the app's
+    suggestions, Add to dictionary, and Cut/Copy/Paste, shown only when the
+    renderer did not already handle the right-click. Add any new channel to
+    the IPC table.
   - **Setting.** Settings → Reading & Editor: **Check spelling**, on by
     default, per device. Off removes underlines and suggestions everywhere.
-  - **Verify.** Fast battery; unit tests for the menu's suggestion section
-    and the canon-name rule; packaged desktop e2e: a misspelled word in a
-    scene shows suggestions and one replaces it (undo restores it); the
+  - **Out of scope.** Languages other than English, grammar checking, and
+    per-project word lists.
+  - **Verify.** Fast battery; unit tests for the word-source order and the
+    menu's suggestion section; packaged desktop e2e on macOS and Windows: a
+    misspelled word in a scene shows suggestions and one replaces it (Undo
+    restores it); a character's name is not underlined; Add to dictionary
+    survives a restart and leaves the system dictionary unchanged; the
     setting turns underlines off. Screenshots on macOS and Windows.
 
 - **4.105 Passage alternatives: clear names and a one-step Use this
