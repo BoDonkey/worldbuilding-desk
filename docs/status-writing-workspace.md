@@ -60,6 +60,9 @@
   does. Accepted state changes the scene held are not brought back. The
   delete confirmation says the text is kept (or that an empty scene is
   simply removed).
+- Each button in the editor footer has a tooltip saying what it does, on
+  hover and on keyboard focus (slice 4.107). Escape closes the tooltip
+  without leaving focus mode.
 - Scene snapshots (slice 4.95). **Take snapshot** (editor footer, command
   palette, or Cmd/Ctrl+Shift+S) saves the open scene's text with the time and
   an optional name. Automatic snapshots are taken before an AI scene revision

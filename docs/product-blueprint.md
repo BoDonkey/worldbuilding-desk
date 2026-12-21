@@ -503,6 +503,11 @@ drawers and navigation, confirmations above any dialog, and the toast
 viewport above everything so a sticky error can always be dismissed. Use
 `calc(var(--layer-…) ± n)` for a small offset inside one layer.
 
+Tooltips: explain a control whose label is not enough with `Tooltip`
+(`components/common`), not the native `title`, which never appears on
+keyboard focus. Say what the control does and what happens to the author's
+text, not its name. Never put needed instructions only in a tooltip.
+
 ### Layout and breakpoints
 
 Desktop: fixed 88px left rail; main content uses
