@@ -173,7 +173,7 @@ describe('Corkboard route', () => {
       statusCode: 200,
       headers: {'content-type': 'application/x-ndjson'},
       body: [
-        JSON.stringify({message: {role: 'assistant', content: 'Vary the scene lengths.'}}),
+        JSON.stringify({message: {role: 'assistant', content: '## Rhythm\n\n**Vary** the scene lengths.'}}),
         JSON.stringify({done: true, done_reason: 'stop'})
       ].join('\n')
     }).as('localCoach');
@@ -191,6 +191,24 @@ describe('Corkboard route', () => {
       expect(system.content).to.contain('Relevant context from the project:');
       expect(system.content).to.contain('[Source: Craft reference material, not your canon - ');
     });
-    cy.contains('Vary the scene lengths.').should('be.visible');
+    cy.contains('h2', 'Rhythm').should('be.visible');
+    cy.contains('p', 'Vary the scene lengths.').should('be.visible');
+
+    // 4.108: the reply opens in the reading view, and the Source Note preview waits to be asked for.
+    cy.contains('Pending action').should('not.exist');
+    cy.get('button[aria-label="Expand reply in a reading view"]').click();
+    cy.contains('[role="dialog"]', 'Assistant reply').within(() => {
+      cy.contains('p', 'Vary the scene lengths.').should('be.visible');
+      cy.contains('Continue the conversation').should('not.exist');
+      cy.contains('button', 'Close').click();
+    });
+    cy.contains('button', 'Save as Source Note').click();
+    cy.contains('Pending action').should('be.visible');
+    cy.contains('button', 'Dismiss').click();
+    cy.contains('Pending action').should('not.exist');
+    cy.contains('button', 'Save as Source Note').click();
+    cy.contains('button', 'Confirm action').click();
+    cy.contains('Saved as Source Note').should('be.visible');
+    cy.contains('button', 'Save as Source Note').should('not.exist');
   });
 });

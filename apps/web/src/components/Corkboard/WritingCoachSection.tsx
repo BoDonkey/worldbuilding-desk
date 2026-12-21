@@ -16,7 +16,9 @@ import {getCraftLibraryService} from '../../services/craft/getCraftLibraryServic
 import {getRAGService} from '../../services/rag/getRAGService';
 import type {CraftCitation} from '../../services/craft/types';
 import {CraftCitationList} from '../CraftCitationList';
+import {AssistantReplyReader} from '../AIAssistant/AssistantReplyReader';
 import {AIProposalPreview} from '../common/AIProposalPreview';
+import {FormattedReply} from '../common/FormattedReply';
 import {saveDraftSourceNoteFromAssistantOutput} from '../../services/lore/sourceNoteCapture';
 import styles from '../../styles/CorkboardRoute.module.css';
 import {describeError} from '../../services/errors';
@@ -40,13 +42,16 @@ export function WritingCoachSection({dashboard, projectId, aiConfig}: WritingCoa
   const [response, setResponse] = useState<{content: string; craftCitations: CraftCitation[]} | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [savedNoteTitle, setSavedNoteTitle] = useState<string | null>(null);
-  const [noteDismissed, setNoteDismissed] = useState(false);
+  const [isReviewingNote, setIsReviewingNote] = useState(false);
+  const [isReading, setIsReading] = useState(false);
   const [sessionId] = useState(() => crypto.randomUUID());
   const inspector = aiConfig?.inspectorSettings;
   const consultationEnabled = readAISwitches(aiConfig).coaching;
   const budget = useConsultationBudget(projectId, inspector, aiConfig);
   const {run: runModel, modelRun} = useFeatureModelRun({aiConfig, budget, providerMessages: {notConfigured: NOT_CONFIGURED}});
   const hasEvidence = dashboard.scenes.length > 0;
+  const isAsking = status === 'loading' || modelRun.isRunning;
+  const canSaveNote = Boolean(response?.content) && status === 'ready' && !isAsking && !savedNoteTitle;
 
   const askCoach = async () => {
     if (!aiConfig) {
@@ -68,7 +73,7 @@ export function WritingCoachSection({dashboard, projectId, aiConfig}: WritingCoa
     setStatus('loading');
     setError(null);
     setSavedNoteTitle(null);
-    setNoteDismissed(false);
+    setIsReviewingNote(false);
 
     try {
       const evidence = summarizeStoryDashboardForCoach(dashboard);
@@ -127,7 +132,16 @@ export function WritingCoachSection({dashboard, projectId, aiConfig}: WritingCoa
           <p className={styles.coachError} role='alert'>{error}</p>
         ) : response ? (
           <>
-            <div className={styles.coachResponse}>{response.content}</div>
+            {response.content && (
+              <div className={styles.coachResponseActions}>
+                <button type='button' onClick={() => setIsReading(true)} aria-label='Expand reply in a reading view'>
+                  Expand
+                </button>
+              </div>
+            )}
+            <div className={`${styles.coachResponse} ${styles.coachReplyText}`}>
+              <FormattedReply content={response.content} />
+            </div>
             {response.craftCitations.length > 0 && (
               <details>
                 <summary>Craft reference material (not your canon)</summary>
@@ -156,34 +170,46 @@ export function WritingCoachSection({dashboard, projectId, aiConfig}: WritingCoa
           <button
             type='button'
             onClick={() => void askCoach()}
-            disabled={status === 'loading' || modelRun.isRunning || !hasEvidence || !consultationEnabled}
+            disabled={isAsking || !hasEvidence || !consultationEnabled}
           >
-            {status === 'loading' || modelRun.isRunning ? 'Asking the coach...' : 'Ask the coach'}
+            {isAsking ? 'Asking the coach...' : 'Ask the coach'}
           </button>
+          {canSaveNote && !isReviewingNote && (
+            <button type='button' onClick={() => setIsReviewingNote(true)}>
+              Save as Source Note
+            </button>
+          )}
         </div>
 
-        {response && response.content && status !== 'loading' && !modelRun.isRunning && !noteDismissed && (
-          savedNoteTitle ? (
-            <p className={styles.coachHint}>Saved as Source Note &quot;{savedNoteTitle}&quot;.</p>
-          ) : (
-            <AIProposalPreview
-              title='Save this note as a draft Source Note'
-              text={response.content}
-              onDismiss={() => setNoteDismissed(true)}
-              onConfirm={async () => {
-                const ragService = await getRAGService(projectId).catch(() => null);
-                const document = await saveDraftSourceNoteFromAssistantOutput({
-                  projectId,
-                  sessionId,
-                  content: response.content,
-                  ragService
-                });
-                setSavedNoteTitle(document.title);
-              }}
-            />
-          )
+        {savedNoteTitle && !isAsking && (
+          <p className={styles.coachHint}>Saved as Source Note &quot;{savedNoteTitle}&quot;.</p>
+        )}
+        {response && canSaveNote && isReviewingNote && (
+          <AIProposalPreview
+            title='Save this note as a draft Source Note'
+            text={response.content}
+            onDismiss={() => setIsReviewingNote(false)}
+            onConfirm={async () => {
+              const ragService = await getRAGService(projectId).catch(() => null);
+              const document = await saveDraftSourceNoteFromAssistantOutput({
+                projectId,
+                sessionId,
+                content: response.content,
+                ragService
+              });
+              setSavedNoteTitle(document.title);
+            }}
+          />
         )}
       </div>
+      {isReading && response && (
+        <AssistantReplyReader
+          content={response.content}
+          craftCitations={response.craftCitations}
+          isStreaming={isAsking}
+          onClose={() => setIsReading(false)}
+        />
+      )}
     </section>
   );
 }

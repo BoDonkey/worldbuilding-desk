@@ -454,6 +454,14 @@
   color: var(--color-text-primary);
 }
 
+.coachReplyText {
+  max-width: 72ch;
+}
+
+.coachResponseActions {
+  display: flex;
+}
+
 .coachError {
   margin: 0;
   color: var(--color-error);

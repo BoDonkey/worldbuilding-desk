@@ -57,6 +57,7 @@ import {
   type WritingCoachScope
 } from '../../services/coach/writingCoachConsultation';
 import {CraftCitationList} from '../CraftCitationList';
+import {FormattedReply} from '../common/FormattedReply';
 import {AssistantReplyReader} from './AssistantReplyReader';
 import {AssistantContextSources} from './AssistantContextSources';
 import {getContextSourceRefs, getContextSourceSummaries} from '../../services/assistant/contextSources';
@@ -783,7 +784,24 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({
       >
         {messages.map((msg, i) => (
           <div key={i} className={styles[msg.role]}>
-            <div className={styles.messageContent}>{msg.content}</div>
+            {msg.role === 'assistant' && msg.content.trim() ? (
+              <div className={styles.replyHeader}>
+                <button
+                  type='button'
+                  className={styles.expandReply}
+                  onClick={() => setReadingIndex(i)}
+                  aria-label='Expand reply in a reading view'
+                >
+                  Expand
+                </button>
+              </div>
+            ) : null}
+            <div className={styles.messageContent}>
+              {/* A host that takes selected reply text gets it exactly as written (4.108). */}
+              {msg.role === 'assistant' && !onAssistantSelectionChange
+                ? <FormattedReply content={msg.content} />
+                : msg.content}
+            </div>
             {msg.role === 'assistant' && (
               <AssistantContextSources
                 projectId={projectId}
@@ -815,16 +833,6 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({
               />
             )}
             {i === messages.length - 1 && versionError && <p role='alert'>{versionError}</p>}
-            {msg.role === 'assistant' && msg.content.trim() ? (
-              <button
-                type='button'
-                className={styles.expandReply}
-                onClick={() => setReadingIndex(i)}
-                aria-label='Expand reply in a reading view'
-              >
-                Expand
-              </button>
-            ) : null}
           </div>
         ))}
       </div>

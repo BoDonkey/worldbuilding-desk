@@ -177,7 +177,7 @@ describe('Ask your project', () => {
     cy.contains('1 pending proposal from Source Notes').should('be.visible');
     ask('Was Sera ever a spy?');
     cy.contains('Pending, not accepted canon (from Source Note review):').should('be.visible');
-    cy.contains('- Sera — background: secretly a spy').should('be.visible');
+    cy.contains('li', 'Sera — background: secretly a spy').should('be.visible');
     cy.then(() => expect(requests, 'factual questions never reach the model').to.equal(0));
 
     // A separate conversation from the Workspace drawer.
