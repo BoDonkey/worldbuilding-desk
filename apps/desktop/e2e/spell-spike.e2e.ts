@@ -17,6 +17,9 @@ test('SPIKE 4.104: the app checker underlines and reports words', async ({deskto
   const log = await read();
   await editor.screenshot({path: testInfo.outputPath('editor.png')});
 
+  // Focus mode hides the Getting started panel, which covers the editor on some window sizes.
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Shift+F' : 'Control+Shift+F');
+  await page.waitForTimeout(500);
   // Right-click the misspelling to see what Chromium reports to the menu.
   const box = await editor.getByText('recieve', {exact: false}).last().boundingBox();
   const word = await page.evaluate(() => {
@@ -35,22 +38,33 @@ test('SPIKE 4.104: the app checker underlines and reports words', async ({deskto
     }
     return null;
   });
+  const hit = word ? await page.evaluate(({x, y}) => Boolean(document.elementFromPoint(x, y)?.closest('.tiptap')), word) : false;
+  console.log('SPIKE editor hit', hit);
   if (word) await page.mouse.click(word.x, word.y, {button: 'right'});
+  await editor.screenshot({path: testInfo.outputPath('editor-focus.png')});
   await page.waitForTimeout(800);
   await page.keyboard.press('Escape');
-  const title = page.getByRole('textbox').first();
+  // The Escape that closed the menu may already have left focus mode.
+  const leave = page.getByRole('button', {name: 'Leave focus mode'});
+  if (await leave.isVisible()) await leave.click();
+  await page.waitForTimeout(500);
+  const title = page.getByRole('textbox', {name: 'Title', exact: true});
   await title.scrollIntoViewIfNeeded();
+  await title.fill('');
   await title.focus();
-  await page.keyboard.press('End');
-  await page.keyboard.type(' Recieve');
+  await page.keyboard.type('Recieve ');
   await page.waitForTimeout(1500);
   const tb = await title.boundingBox();
   const width = await title.evaluate((el: HTMLInputElement) => {
     const c = document.createElement('canvas').getContext('2d')!;
     c.font = getComputedStyle(el).font;
-    return c.measureText(el.value).width - c.measureText('Recieve').width / 2;
+    return c.measureText('Recieve').width / 2;
   });
-  await page.mouse.click(tb!.x + 8 + width, tb!.y + tb!.height / 2, {button: 'right'});
+  const titleInfo = await title.evaluate((el: HTMLInputElement) => ({tag: el.tagName, value: el.value, label: el.getAttribute('aria-label') ?? el.id, padding: getComputedStyle(el).paddingLeft, spell: el.spellcheck}));
+  const px = tb!.x + parseFloat(titleInfo.padding) + width;
+  const titleHit = await page.evaluate(({x, y}) => document.elementFromPoint(x, y)?.tagName, {x: px, y: tb!.y + tb!.height / 2});
+  console.log('SPIKE title', JSON.stringify(titleInfo), titleHit);
+  await page.mouse.click(px, tb!.y + tb!.height / 2, {button: 'right'});
   await page.waitForTimeout(800);
   await page.keyboard.press('Escape');
   await title.screenshot({path: testInfo.outputPath('title.png')});
@@ -66,4 +80,7 @@ test('SPIKE 4.104: the app checker underlines and reports words', async ({deskto
   }));
   expect(log.calls).toBeGreaterThan(0);
   expect(log.misspelt).toEqual(expect.arrayContaining(['recieve', 'teh', 'tomorow']));
+  expect(after.menus.length).toBeGreaterThan(0);
+  // Windows CI uploads screenshots only for a failed test; fail there on purpose to see the underlines.
+  expect(process.env.CI && process.platform === 'win32' ? 'fail to upload screenshots' : 'ok').toBe('ok');
 });
