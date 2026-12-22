@@ -7,7 +7,8 @@ test('SPIKE 4.104: the app checker underlines and reports words', async ({deskto
   await openSampleProject(page);
   const editor = page.locator('.tiptap[contenteditable="true"]');
   await expect(editor).toContainText('The tide went out at four bells');
-  await editor.click();
+  // The Getting started panel can cover the editor's middle; focus it directly.
+  await editor.focus();
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
   await page.keyboard.press('Enter');
   await page.keyboard.type('Sera will recieve teh lantern tomorow near Grayharbor. ');
@@ -19,6 +20,7 @@ test('SPIKE 4.104: the app checker underlines and reports words', async ({deskto
   // Right-click the misspelling to see what Chromium reports to the menu.
   const box = await editor.getByText('recieve', {exact: false}).last().boundingBox();
   const word = await page.evaluate(() => {
+    document.querySelector('.tiptap p:last-child')?.scrollIntoView({block: 'center'});
     const walker = document.createTreeWalker(document.querySelector('.tiptap')!, NodeFilter.SHOW_TEXT);
     let node: Node | null;
     while ((node = walker.nextNode())) {
@@ -37,7 +39,8 @@ test('SPIKE 4.104: the app checker underlines and reports words', async ({deskto
   await page.waitForTimeout(800);
   await page.keyboard.press('Escape');
   const title = page.getByRole('textbox').first();
-  await title.click();
+  await title.scrollIntoViewIfNeeded();
+  await title.focus();
   await page.keyboard.press('End');
   await page.keyboard.type(' Recieve');
   await page.waitForTimeout(1500);
