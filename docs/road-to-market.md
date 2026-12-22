@@ -356,7 +356,7 @@ messages).
 | 4.101 | DOCX manuscript format | 4 | M | Done `bcb461b` — pre-beta (author decision, 2026-11-28); after 4.98 |
 | 4.102 | World Bible record: Images at the top | 4 | XS | Done `8de68b7` |
 | 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | Done `3eb2725` |
-| 4.104 | Spell check in the editors | 4 | M | WIP — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood; app-owned checker and dictionary (author decision, 2026-12-21), spike first |
+| 4.104 | Spell check in the editors | 4 | M | Done `6af72de` — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood; app-owned checker and dictionary (author decision, 2026-12-21), spike first |
 | 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | Done `22deb27` — the refusal points to Copy, not Open beside original (which would be refused too) |
 | 4.106 | World Bible small fixes: clipped section pill, onboarding copy | 4 | XS | Done `d28d9ce` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.107 | Tooltips for Workspace controls | 4 | S | Done `cef47b6` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
