@@ -1,0 +1,8 @@
+/** nspell 2 ships no types; only what the spell checker uses (slice 4.104). */
+declare module 'nspell' {
+  interface NSpell {
+    correct(word: string): boolean;
+    suggest(word: string): string[];
+  }
+  export default function nspell(dictionary: {aff: Uint8Array; dic: Uint8Array}): NSpell;
+}

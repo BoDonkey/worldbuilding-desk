@@ -200,6 +200,15 @@ jobs:
           name: desktop-e2e-${{ matrix.os }}
           path: apps/desktop/e2e-results
           if-no-files-found: ignore
+      # Spell check underlines and menus differ by platform (slice 4.104).
+      - name: Upload spell-check screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-spelling-${{ matrix.os }}
+          path: apps/desktop/e2e-results/**/spelling-*.png
+          if-no-files-found: ignore
+          retention-days: 14
 
   # Update from the previous version (slice 5.1): installs an older NSIS build,
   # then updates it through the app from a local copy of the newer release.

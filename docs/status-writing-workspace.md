@@ -60,6 +60,24 @@
   does. Accepted state changes the scene held are not brought back. The
   delete confirmation says the text is kept (or that an empty scene is
   simply removed).
+- Spell check (slice 4.104, desktop only). The app checks spelling with its
+  own checker (nspell and a bundled English dictionary) in the desktop main
+  process; Chromium draws the underlines and Electron's own checker is off, so
+  nothing is downloaded and the system dictionary is never read or written.
+  Names and aliases of the open project's World Bible records are never
+  underlined, nor are numbers or the halves of contractions. Right-clicking an
+  underlined word in the manuscript selects it (on Windows too) and puts up to
+  five suggestions and **Add to dictionary** at the top of the selection menu;
+  a suggestion replaces the word as one undoable change. Other text fields get
+  a native menu with the same suggestions, Add to dictionary, and Cut, Copy,
+  Paste, and Select All. Added words are kept for all projects in
+  `spell-check.json` in the data folder and listed, removable, under
+  **Settings → Reading & Editor**, where **Check spelling** (on by default,
+  per device) turns it all off. Chromium checks the whole scene when the
+  author clicks into the editor and after that only text that changes, so a
+  name saved mid-session loses an existing underline only once that text is
+  edited or the editor is clicked into again. The web build has no checker;
+  its manuscript editor keeps the browser's off.
 - Each button in the editor footer has a tooltip saying what it does, on
   hover and on keyboard focus (slice 4.107). Escape closes the tooltip
   without leaving focus mode.

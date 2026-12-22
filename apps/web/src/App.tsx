@@ -47,6 +47,7 @@ import {createFirstRunProject, hasCheckedFirstRun, markFirstRunChecked} from './
 import appShellStyles from './styles/AppShell.module.css';
 import {UpdateNotice} from './components/Updates/UpdateNotice';
 import {useScheduledBackupRunner} from './hooks/useScheduledBackups';
+import {useSpellCheckSync} from './hooks/useSpellCheck';
 
 const routeWindowScrollPositions = new Map<string, number>();
 
@@ -126,6 +127,7 @@ function AppShellLayout() {
   const isRailCollapsed = useAppStore((s) => s.isRailCollapsed);
   const setRailCollapsed = useAppStore((s) => s.setRailCollapsed);
   useScheduledBackupRunner();
+  useSpellCheckSync();
 
   useLayoutEffect(() => {
     const path = location.pathname;

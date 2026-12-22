@@ -9,6 +9,8 @@ import {openExternalIfSafe} from './externalLinks';
 import {BackupOnCloseGuard, setupScheduledBackupHandlers} from './scheduledBackupIpc';
 import {BackupPreferenceStore, snapshotOf} from './scheduledBackups';
 import {ProviderKeyVault} from './providerKeyVault';
+import {SpellCheckPreferenceStore} from './spellCheck';
+import {setupSpellCheckHandlers, type SpellCheckService} from './spellCheckIpc';
 import {setupUpdateHandlers, testUpdateFeedUrl} from './updateIpc';
 import {UpdateController, UpdatePreferenceStore} from './updates';
 import {buildDevContentSecurityPolicy, isRendererNavigation} from './windowPolicy';
@@ -19,6 +21,7 @@ let mainWindow: BrowserWindow | null = null;
 let closeGuard: BackupOnCloseGuard | null = null;
 let quitting = false;
 let backupPreferences: BackupPreferenceStore | null = null;
+let spellCheck: SpellCheckService | null = null;
 
 /** Settles the data folder before anything opens it; `--user-data-dir` wins. */
 function useSagaSpineDataFolder() {
@@ -105,9 +108,13 @@ async function createMainWindow() {
       preload: path.join(__dirname, 'preload.js'),
       sandbox: true,
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      // The app checks spelling itself (slice 4.104): Chromium's checker
+      // would download dictionaries and write to the system dictionary.
+      spellcheck: false
     }
   });
+  spellCheck?.attachWindow(mainWindow);
 
   mainWindow.webContents.setWindowOpenHandler(({url}) => {
     openExternalIfSafe(url, (safeUrl) => shell.openExternal(safeUrl));
@@ -154,6 +161,9 @@ app.whenReady().then(() => {
   setupAPIHandlers(
     new ProviderKeyVault({directory: app.getPath('userData'), cipher: safeStorage})
   );
+  const spellPreferences = new SpellCheckPreferenceStore({directory: app.getPath('userData')});
+  void spellPreferences.load();
+  spellCheck = setupSpellCheckHandlers(spellPreferences);
   backupPreferences = new BackupPreferenceStore({directory: app.getPath('userData')});
   void backupPreferences.load();
   setupScheduledBackupHandlers({

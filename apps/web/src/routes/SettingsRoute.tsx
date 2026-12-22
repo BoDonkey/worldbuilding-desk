@@ -16,6 +16,7 @@ import {CharacterStyleList} from '../components/CharacterStyleList';
 import {AISettings} from '../components/Settings/AISettings';
 import {DiagnosticsPanel} from '../components/Settings/DiagnosticsPanel';
 import {UpdatesSettings} from '../components/Settings/UpdatesSettings';
+import {SpellCheckSettings} from '../components/Settings/SpellCheckSettings';
 import {InlineHighlightsField} from '../components/Settings/InlineHighlightsField';
 import {BackupReminderSettings} from '../components/Settings/BackupReminderSettings';
 import {ScheduledBackupSettings} from '../components/Settings/ScheduledBackupSettings';
@@ -327,6 +328,7 @@ function SettingsRoute() {
         <SettingsSection title='Reading & Editor'>
           <FontSizeControl />
           <EditorAppearanceControl />
+          <SpellCheckSettings />
           <div className={styles.helperList}>
             <div><strong>Inline feedback</strong></div>
             <div>
