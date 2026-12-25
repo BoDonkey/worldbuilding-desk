@@ -365,6 +365,8 @@ messages).
 | 4.109 | Corkboard: move a beat to another card | 4 | S | Done `74d4e33` — pre-beta (author decision, 2026-12-25); from 2026-12-25 dogfood |
 | 4.110 | Corkboard autosave: stop losing edits | 4 | XS | WIP — built `59cfabb`, CI pending; found while building 4.109 (2026-12-25) |
 | 4.111 | Corkboard: import an outline | 4 | M | WIP — built `fc07f01`, CI pending; author decision, 2026-12-25; from 2026-12-25 dogfood |
+| 4.112 | Layout check: no control cut off, on any page | 4 | M | — drafted; author to place (from 2026-12-25 dogfood) |
+| 4.113 | World Canvas: intro width, and notes left by a deleted card | 4 | S | — drafted; author to place (from 2026-12-25 dogfood) |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1831,6 +1833,34 @@ Movement checks are review findings, never blocks.
     cards from a changed outline, and exporting the board.
   - **Verify.** Full tier; parser tests; dialog tests; a Cypress spec for
     preview, import, reload, and Undo; screenshots at two widths.
+
+- **4.112 Layout check: no control cut off, on any page.** From 2026-12-25
+  dogfood: a button in AI settings is cut off at the borders, and this kind
+  of bug keeps coming back (the character section pills were another).
+  - **Check.** A Cypress spec opens every route, the Settings sections, and
+    the main dialogs and drawers at three widths, in both themes. It fails
+    when a button, link, or field is cut off on any side by its container or
+    the window, when a label does not fit, or when a focus ring is clipped.
+    Rows that scroll sideways on purpose are listed as exceptions.
+  - **Prove it.** The check must catch the reported AI settings button before
+    the fix, and the old pill bug when its fix is undone.
+  - **Fix.** Everything it finds. Where several share a cause, fix the shared
+    style or component, not each page.
+  - **Out of scope.** Redesigning layouts, and pixel-by-pixel screenshots.
+  - **Verify.** Full tier; before and after screenshots of each fix.
+- **4.113 World Canvas: intro width, and notes left by a deleted card.** From
+  2026-12-25 dogfood.
+  - **Intro.** Both intro paragraphs use the same line width.
+  - **Deleted card.** Importing a character card also saves a Source Note and
+    any lorebook notes. Deleting the character keeps them without saying so,
+    and the Canvas goes on suggesting them. The delete dialog lists the
+    imported notes linked to the record and offers to delete them too, off by
+    default. A note that is linked to another record is never offered.
+  - **Labels.** Confirm first that the listed references are these notes. The
+    Canvas marks them as Source Notes from an imported card, so they do not
+    read as the deleted character.
+  - **Verify.** Full tier; a Cypress spec that imports a card, deletes the
+    record both ways, and checks the Canvas and Source Notes.
 
 ### Phase 5 — Release engineering
 
