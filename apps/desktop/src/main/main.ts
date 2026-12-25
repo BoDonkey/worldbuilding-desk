@@ -95,12 +95,17 @@ async function loadRenderer(win: BrowserWindow) {
   await win.loadFile(rendererIndexHtml());
 }
 
+/** Also the source of the packaged app's own icon; see `build/icon.svg`. */
+const APP_ICON = path.join(__dirname, '../../build/icon.png');
+
 async function createMainWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
     minWidth: 1024,
     minHeight: 640,
+    // Windows and Linux; macOS takes the icon from the app bundle.
+    icon: APP_ICON,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       sandbox: true,
@@ -151,6 +156,8 @@ async function createMainWindow() {
 }
 
 app.whenReady().then(() => {
+  // An unpackaged run is Electron's own bundle, with Electron's icon.
+  if (!app.isPackaged) app.dock?.setIcon(APP_ICON);
   setupAPIHandlers(
     new ProviderKeyVault({directory: app.getPath('userData'), cipher: safeStorage})
   );
