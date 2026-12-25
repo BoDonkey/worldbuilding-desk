@@ -361,6 +361,7 @@ messages).
 | 4.106 | World Bible small fixes: clipped section pill, onboarding copy | 4 | XS | Done `d28d9ce` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.107 | Tooltips for Workspace controls | 4 | S | Done `cef47b6` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.108 | Writing coach replies: readable and easy to expand | 4 | S | Done `280ea36` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
+| 4.109 | Corkboard: move a beat to another card | 4 | S | — drafted from 2026-12-25 dogfood; **needs author decision:** pre-beta or post-v1 (authored Corkboard expansion is post-v1 by default) |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1743,6 +1744,36 @@ Movement checks are review findings, never blocks.
     revision; formatting must not change what is selected or stored.
   - **Verify.** Fast battery; extend the reader tests to the dashboard coach;
     screenshots of a long reply in the drawer and on the dashboard.
+
+- **4.109 Corkboard: move a beat to another card.** Timing not decided:
+  authored Corkboard expansion is post-v1 by default, so this needs an author
+  decision to land pre-beta. From the 2026-12-25 dogfood run: beats only move
+  up and down within one card, so splitting or regrouping chapters means
+  retyping them.
+  - **Behavior.** A **Move to card…** control on each beat lists the other
+    cards in board order, by number and title. The beat goes to the end of
+    the chosen card with its title and notes unchanged; Up and Down place it
+    from there. Say where it went, and offer Undo, which returns it to its
+    old card and position. Hidden when the board has only one card.
+  - **Surfaces.** The Corkboard route (`CorkboardRoute.tsx`) and the Workspace
+    corkboard (`WorkspaceCorkboardModal.tsx`, where beats are called plot
+    points). One shared control for both.
+  - **Data.** A new action in `useWorkspaceCorkboard`, beside
+    `movePlotPoint`. Keep the beat's `id` and `createdAt`, set its
+    `chapterCardId` to the new card, and renumber both cards. No schema
+    change.
+  - **Do not lose the beat.** Autosave writes each card in its own
+    transaction, so a failure between the two could leave the beat on both
+    cards or on neither. Save the two cards in one transaction.
+  - **Check.** On the route, moving a beat that is open in the edit form must
+    not strand the edit: saving looks for the beat on the selected card and
+    would silently do nothing. A pending planning proposal about a moved beat
+    must be dropped with its usual message, not applied to the wrong card.
+  - **Out of scope.** Dragging, moving several beats at once, a holding area
+    for unplaced beats, and move proposals from the planning chat.
+  - **Verify.** Fast battery; hook tests for the move, renumbering, Undo, and
+    a failed save; a Corkboard Cypress spec that moves a beat and reloads;
+    keyboard use of the control; screenshots of both surfaces.
 
 ### Phase 5 — Release engineering
 
