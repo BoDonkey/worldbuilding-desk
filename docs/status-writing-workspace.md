@@ -323,6 +323,12 @@
   the chosen one, and a notice says where it went and offers one Undo. Card
   autosave writes every card and deletion in one transaction, so a move is
   stored whole or not at all.
+- **Import Outline** on the Corkboard route (4.111) reads a pasted, Markdown,
+  text, or Word outline into chapter cards and beats with plain rules
+  (`services/corkboard/outlineImport.ts`), no model. The author previews every
+  card, including lines that are left out; a card whose title is already on
+  the board starts unselected. Cards are appended, never merged, and a notice
+  offers Undo while the Corkboard stays open.
 - Corkboard chapter-card records are included in project backup snapshots and restore paths.
 - Corkboard now includes a read-only Story Dashboard derived entirely from
   saved manuscript text, accepted state events, configured rules, and explicit
