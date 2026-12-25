@@ -52,11 +52,11 @@
   background-color: var(--color-bg-secondary);
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  overflow: hidden;
 }
 
 .sectionSummary {
   cursor: pointer;
+  border-radius: 8px;
   list-style: none;
   padding: 1rem 1.25rem;
   font-weight: 600;

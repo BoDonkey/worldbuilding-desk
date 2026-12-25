@@ -16,13 +16,17 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  /* Room for focus rings on controls at the edge. */
+  padding: 4px;
+  margin: -4px;
 }
 
 .sceneDrawerDesktop {
   width: 260px;
   border-right: 1px solid var(--color-border);
-  padding-right: 1rem;
-  padding-bottom: 0.5rem;
+  /* 4px: room for focus rings, which the scrolling drawer would cut off. */
+  padding: 4px 1rem 0.5rem 4px;
+  margin: -4px 0 0 -4px;
   display: flex;
   flex-direction: column;
   min-height: 0;
