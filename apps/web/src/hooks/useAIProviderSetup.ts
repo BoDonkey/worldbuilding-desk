@@ -73,9 +73,7 @@ export function useAIProviderSetup(
     openai: setOpenaiKey,
     gemini: setGeminiKey
   };
-  const keyStorageNote = usesDesktopKeyVault()
-    ? 'Saved keys are encrypted by your operating system and are never shown again.'
-    : 'In this browser build, saved keys stay in this browser\'s storage.';
+  const keyStorageNote = 'Saved keys are encrypted by your operating system and are never shown again.';
   const hostedProvider = isHostedAIProvider(aiSettings.provider) ? aiSettings.provider : null;
   const {model: currentModel, baseUrl: currentBaseUrl} = readActiveProviderConfig(aiSettings);
 

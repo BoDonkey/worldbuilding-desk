@@ -315,7 +315,7 @@ or rebuild them after unlock.
 | `loreSynopsis:<p>:<subject>:<rev>` | Cached AI synopsis of a character or entry | **content** |
 | `inspectorBudget:<p>` | Daily AI consultation counts | preference |
 | `wbd:ai:last-provider` | Last chosen AI provider | preference |
-| `anthropic_api_key`, `openai_api_key`, `gemini_api_key` | Provider keys, browser dev build only; the desktop app keeps them in the OS-encrypted vault and moves old copies out | secret |
+| `anthropic_api_key`, `openai_api_key`, `gemini_api_key` | Provider keys, dev and test harness only (behind `import.meta.env.DEV`); the desktop app keeps them in the OS-encrypted vault and moves old copies out | secret |
 | `worldbuilding-desk:diagnostics` | Redacted error ring buffer (slice 5.6) | diagnostic |
 | `wbd.routeDebugLog`, `wbd.routeEventLog` | Route-change debug log | diagnostic |
 | `wbd:first-run-checked`, `wbd:onboarding-guide-projects`, `wbd:onboarding-guide-dismissed:<p>`, `wbd:dogfood-tools` | Onboarding state and the dogfood-tools switch | preference |

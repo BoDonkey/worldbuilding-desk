@@ -447,9 +447,7 @@ Under the hood, the app still includes rich systems for world data, rules, chara
   Projects and under the Workspace header offers **Back up now** (the export
   dialog) and **Remind me later** (one day). Settings → Backups sets 3, 7
   (default), 14, or 30 days, or turns reminders off; the choice and snoozes
-  are kept on this computer. The web build asks the browser once per session
-  to keep its data (`navigator.storage.persist()`) and, if refused, says in
-  the reminder that the browser may clear it. A locked project's record is
+  are kept on this computer. A locked project's record is
   sealed, so its card shows no backup time. "Exported" means the download
   was handed to the browser or the desktop save; a cancelled save dialog is
   not detected.
@@ -471,7 +469,7 @@ Under the hood, the app still includes rich systems for world data, rules, chara
   projects now**. A missing folder pauses runs without creating it, and
   Settings and the backup reminder say why. The main process writes only
   inside the chosen folder (file name pattern, resolved-path and symlink
-  checks, `.partial` then rename); the browser build does not offer it.
+  checks, `.partial` then rename).
   The project folder is named from the project's name, so a renamed project
   starts a new folder and its old one is no longer pruned.
 - Project deletion commits its manifest, project-owned main-database records,
@@ -1234,12 +1232,6 @@ pnpm build:web && pnpm build:desktop && pnpm --filter desktop e2e   # the built 
 ```
 Unset `ELECTRON_RUN_AS_NODE` first if your terminal sets it. On macOS set
 `CSC_IDENTITY_AUTO_DISCOVERY=false` to package without signing.
-
-### AI Proxy
-```bash
-cd apps/web
-npx tsx proxy-server.ts
-```
 
 ---
 

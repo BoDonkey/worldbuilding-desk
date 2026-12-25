@@ -1,6 +1,6 @@
 const PROJECT_ID = 'cypress-project-1';
 const LEDGER_KEY = `inspectorBudget:${PROJECT_ID}`;
-const ANTHROPIC_STREAM = 'http://localhost:3001/api/anthropic/stream';
+const ANTHROPIC_STREAM = 'https://api.anthropic.com/v1/messages';
 
 const localDayKey = (now = new Date()) =>
   `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(

@@ -188,7 +188,7 @@ export function describeProjectBackupCopy(
 ): string {
   const names = quoteNames(report.owners);
   return mode === 'new'
-    ? `${names} is already in this browser. Importing creates an independent copy with new ` +
+    ? `${names} is already on this computer. Importing creates an independent copy with new ` +
         `record ids; ${names} is not changed.`
     : `${recordsText(report.recordCount)} in this backup also belong to ${names}. They are ` +
         `copied into this project with new ids; ${names} is not changed.`;

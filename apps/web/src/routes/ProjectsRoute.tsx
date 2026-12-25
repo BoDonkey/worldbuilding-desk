@@ -424,7 +424,7 @@ function ProjectsRoute() {
           key={project.id}
           project={project}
           now={backupReminders.now}
-          storageNote={backupReminders.storageNote}
+          pausedNote={backupReminders.pausedNote}
           busy={exportingProjectId === project.id}
           onBackUp={() => void handleExportProjectBackup(project)}
           onSnooze={() => backupReminders.snooze(project.id)}

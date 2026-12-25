@@ -4,7 +4,7 @@ export const HOSTED_PROVIDER_IDS = ['anthropic', 'openai', 'gemini'] as const;
 export type HostedProviderId = (typeof HOSTED_PROVIDER_IDS)[number];
 export type ProviderKeyStatus = Record<HostedProviderId, boolean>;
 
-/** Where the browser-only dev build keeps keys (and where older desktop builds kept them). */
+/** Where the dev and test harness keeps keys (and where older desktop builds kept them). */
 const BROWSER_STORAGE_KEYS: Record<HostedProviderId, string> = {
   anthropic: 'anthropic_api_key',
   openai: 'openai_api_key',
@@ -25,8 +25,13 @@ function browserStorage(): Storage | undefined {
   }
 }
 
+/** Keys may stay in browser storage only under the dev server, never in a shipped build (3.67). */
+function harnessKeyStorage(): Storage | undefined {
+  return import.meta.env.DEV ? browserStorage() : undefined;
+}
+
 function readBrowserStatus(): ProviderKeyStatus {
-  const storage = browserStorage();
+  const storage = harnessKeyStorage();
   return {
     anthropic: Boolean(storage?.getItem(BROWSER_STORAGE_KEYS.anthropic)),
     openai: Boolean(storage?.getItem(BROWSER_STORAGE_KEYS.openai)),
@@ -51,7 +56,7 @@ export async function getProviderKeyStatus(): Promise<ProviderKeyStatus> {
 }
 
 /**
- * Last known status, for synchronous checks. In the browser build it is read
+ * Last known status, for synchronous checks. In the dev harness it is read
  * directly; in the desktop app it is null until the first status call.
  */
 export function getCachedProviderKeyStatus(): ProviderKeyStatus | null {
@@ -66,7 +71,9 @@ export async function saveProviderKey(provider: HostedProviderId, key: string): 
     cachedStatus = await vault.set(provider, trimmed);
     return cachedStatus;
   }
-  browserStorage()?.setItem(BROWSER_STORAGE_KEYS[provider], trimmed);
+  const storage = harnessKeyStorage();
+  if (!storage) throw new Error('Secure key storage is unavailable, so the key was not saved.');
+  storage.setItem(BROWSER_STORAGE_KEYS[provider], trimmed);
   registerBrowserKeySecrets();
   return getProviderKeyStatus();
 }
@@ -77,21 +84,21 @@ export async function clearProviderKey(provider: HostedProviderId): Promise<Prov
     cachedStatus = await vault.clear(provider);
     return cachedStatus;
   }
-  browserStorage()?.removeItem(BROWSER_STORAGE_KEYS[provider]);
+  harnessKeyStorage()?.removeItem(BROWSER_STORAGE_KEYS[provider]);
   registerBrowserKeySecrets();
   return getProviderKeyStatus();
 }
 
 /**
- * The key itself, for the browser-only dev build, where the renderer calls
+ * The key itself, for the dev and test harness, where the renderer calls
  * providers directly. Always undefined in the desktop app.
  */
 export function readBrowserProviderKey(provider: HostedProviderId): string | undefined {
   if (desktopVault()) return undefined;
-  return browserStorage()?.getItem(BROWSER_STORAGE_KEYS[provider]) ?? undefined;
+  return harnessKeyStorage()?.getItem(BROWSER_STORAGE_KEYS[provider]) ?? undefined;
 }
 
-/** Keeps browser-build keys out of copyable diagnostics. */
+/** Keeps dev-harness keys out of copyable diagnostics. */
 export function registerBrowserKeySecrets(extra: readonly (string | undefined)[] = []): void {
   registerDiagnosticSecrets([
     ...HOSTED_PROVIDER_IDS.map((provider) => readBrowserProviderKey(provider)),
