@@ -37,7 +37,7 @@ test('unit-only changes get the fast application checks without browser tests', 
 test('localized Source Notes UI selects its explicit downstream workflows', () => {
   const plan = createPlan(['apps/web/src/components/SourceNotes/SourceNoteStarterPanel.tsx'], specs);
   assert.equal(plan.mode, 'focused');
-  assert.deepEqual(plan.specs, ['ask-project', 'canon-decisions', 'layout-check', 'lore-documents', 'world-bible-import', 'world-canvas']
+  assert.deepEqual(plan.specs, ['ask-project', 'canon-decisions', 'layout-check', 'lore-documents', 'world-bible-import', 'world-canvas', 'world-canvas-ai']
     .map((name) => `cypress/e2e/${name}.cy.ts`).sort());
   full(['apps/web/src/components/SourceNotes/SourceNoteStarterPanel.tsx', 'apps/web/src/loreStorage.ts']);
 });

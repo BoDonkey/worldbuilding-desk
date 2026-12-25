@@ -54,7 +54,7 @@ export function WorkspaceBackupReminder() {
         <BackupReminder
           project={dueProject}
           now={reminders.now}
-          storageNote={reminders.storageNote}
+          pausedNote={reminders.pausedNote}
           busy={exportingProjectId === dueProject.id}
           onBackUp={() => void exportBackup(dueProject)}
           onSnooze={() => {

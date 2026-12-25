@@ -37,10 +37,11 @@ function fakeVault(initial: Partial<Record<'anthropic' | 'openai' | 'gemini', st
 }
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
 
-describe('browser build', () => {
+describe('dev and test harness', () => {
   it('keeps keys in browser storage under the existing names', async () => {
     const localStorage = memoryStorage();
     vi.stubGlobal('window', {localStorage});
@@ -61,6 +62,19 @@ describe('browser build', () => {
   });
 });
 
+describe('a shipped build without the desktop bridge', () => {
+  it('neither reads nor writes keys in browser storage', async () => {
+    vi.stubEnv('DEV', false);
+    const localStorage = memoryStorage({openai_api_key: 'sk-old'});
+    vi.stubGlobal('window', {localStorage});
+
+    expect(readBrowserProviderKey('openai')).toBeUndefined();
+    expect(await getProviderKeyStatus()).toEqual({anthropic: false, openai: false, gemini: false});
+    await expect(saveProviderKey('anthropic', 'sk-ant-1')).rejects.toThrow(/not saved/);
+    expect(localStorage.data.has('anthropic_api_key')).toBe(false);
+  });
+});
+
 describe('desktop app', () => {
   it('never reads a key in the renderer and caches status from the vault', async () => {
     const providerKeys = fakeVault({gemini: 'AIza-1'});
@@ -78,6 +92,7 @@ describe('desktop app', () => {
   });
 
   it('moves plaintext keys into the vault and removes each copy only after it is stored', async () => {
+    vi.stubEnv('DEV', false); // as in the packaged app
     const localStorage = memoryStorage({openai_api_key: ' sk-legacy ', gemini_api_key: 'AIza-stale'});
     const providerKeys = fakeVault({gemini: 'AIza-current'});
     vi.stubGlobal('window', {localStorage, electronAPI: {providerKeys}});
@@ -98,7 +113,7 @@ describe('desktop app', () => {
     expect(localStorage.data.get('anthropic_api_key')).toBe('sk-ant-legacy');
   });
 
-  it('does nothing in the browser build', async () => {
+  it('does nothing in the harness', async () => {
     const localStorage = memoryStorage({openai_api_key: 'sk-browser'});
     vi.stubGlobal('window', {localStorage});
 
