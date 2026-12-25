@@ -393,7 +393,7 @@ messages).
 | 5.17 | Writing-flow stability + assistant continuity | 5 | L | Done `dc0460c` |
 | 5.18 | Per-project AI switches (coaching, prose) | 5 | M | Done `bee5089` |
 | 5.19 | Custom AI actions in the selection menu | 5 | M | Done `da9ed97` |
-| 5.20 | Public release host for builds and updates | 5 | S | WIP — started 2026-12-25; before 6.1 and before the repo goes private (raised 2026-11-29) |
+| 5.20 | Public release host for builds and updates | 5 | S | WIP — built `ea983f2`, test release pending the author's token; before 6.1 and before the repo goes private (raised 2026-11-29) |
 | 5.21 | Trim CI for a private repo | 5 | XS | — after 5.20, before the repo goes private (raised 2026-11-29) |
 | 5.22 | SagaSpine app icon in place of Electron's | 5 | S | Done `cf2cf40` — before 6.1 (from 2026-12-05 dogfood) |
 | 3.32 | Break up the oversized route files along feature seams | 3 | L | Done `0145d97` — World Bible 2,145 → 596; Lore 1,766 → 194; Workspace 1,841 → 991 (drawer 1,284 → 567); Character Sheets 2,042 → 249; CSS as 3.32a. Workspace misses the 600 target; author accepted it (2026-11-12): line targets are aims, not hard limits |
