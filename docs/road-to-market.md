@@ -49,7 +49,8 @@ Ollama or configured workflow is fully offline.
 Explicitly **post-v1**: AI item-authoring slices beyond the manual
 description-first path, ruleset-domain adapters, app-wide search expansion,
 Scratchpad organization, other *authored* Corkboard expansion (the *derived*
-dashboard panels of 4.19 and the 4.85/4.86 planning chat are v1), executable ruleset generation, carry
+dashboard panels of 4.19, the 4.85/4.86 planning chat, and moving beats
+between cards, 4.109, and outline import, 4.111, are v1), executable ruleset generation, carry
 weight/encumbrance, nonfiction product work, persona/game-engine ecosystems
 beyond the character lab,
 Zod 4 migration, and the craft library beyond tranche 1 (which continues as a
@@ -356,11 +357,14 @@ messages).
 | 4.101 | DOCX manuscript format | 4 | M | Done `bcb461b` — pre-beta (author decision, 2026-11-28); after 4.98 |
 | 4.102 | World Bible record: Images at the top | 4 | XS | Done `8de68b7` |
 | 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | Done `3eb2725` |
-| 4.104 | Spell check in the editors | 4 | M | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood; app-owned checker and dictionary (author decision, 2026-12-21), spike first |
+| 4.104 | Spell check in the editors | 4 | M | Done `6af72de` — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood; app-owned checker and dictionary (author decision, 2026-12-21), spike first |
 | 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | Done `22deb27` — the refusal points to Copy, not Open beside original (which would be refused too) |
 | 4.106 | World Bible small fixes: clipped section pill, onboarding copy | 4 | XS | Done `d28d9ce` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.107 | Tooltips for Workspace controls | 4 | S | Done `cef47b6` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.108 | Writing coach replies: readable and easy to expand | 4 | S | Done `280ea36` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
+| 4.109 | Corkboard: move a beat to another card | 4 | S | Done `74d4e33` — pre-beta (author decision, 2026-12-25); from 2026-12-25 dogfood |
+| 4.110 | Corkboard autosave: stop losing edits | 4 | XS | WIP — built `59cfabb`, CI pending; found while building 4.109 (2026-12-25) |
+| 4.111 | Corkboard: import an outline | 4 | M | WIP — built `fc07f01`, CI pending; author decision, 2026-12-25; from 2026-12-25 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -388,7 +392,7 @@ messages).
 | 5.19 | Custom AI actions in the selection menu | 5 | M | Done `da9ed97` |
 | 5.20 | Public release host for builds and updates | 5 | S | — before 6.1 and before the repo goes private (raised 2026-11-29) |
 | 5.21 | Trim CI for a private repo | 5 | XS | — after 5.20, before the repo goes private (raised 2026-11-29) |
-| 5.22 | SagaSpine app icon in place of Electron's | 5 | S | — before 6.1 (from 2026-12-05 dogfood) |
+| 5.22 | SagaSpine app icon in place of Electron's | 5 | S | WIP — built `cf2cf40`, CI pending; before 6.1 (from 2026-12-05 dogfood) |
 | 3.32 | Break up the oversized route files along feature seams | 3 | L | Done `0145d97` — World Bible 2,145 → 596; Lore 1,766 → 194; Workspace 1,841 → 991 (drawer 1,284 → 567); Character Sheets 2,042 → 249; CSS as 3.32a. Workspace misses the 600 target; author accepted it (2026-11-12): line targets are aims, not hard limits |
 | 3.32a | Split the World Bible CSS module along component seams | 3 | M | Done `25d0b92` — 19 modules, largest 466 lines; 52 before/after screenshots pixel-identical |
 | 3.33 | Code tour for maintainers | 3 | M | Done `a068e5d` — all six sections at once (3.32 and 3.57–3.60 had finished the route splits); `pnpm check:code-tour` runs in CI |
@@ -1653,6 +1657,30 @@ Movement checks are review findings, never blocks.
     restores it); a character's name is not underlined; Add to dictionary
     survives a restart and leaves the system dictionary unchanged; the
     setting turns underlines off. Screenshots on macOS and Windows.
+  - **Spike result (2026-12-21/22, draft PR #185, closed).** The provider
+    works in Electron 43 on macOS and Windows, packaged. The checker is
+    nspell 2.1.5 (MIT) with dictionary-en 4.0.0 (SCOWL, MIT and BSD; its
+    license file ships beside it in the app). It runs in the main process,
+    because the sandboxed preload cannot load it, and the preload's provider
+    sends words over IPC. The dictionary loads in about 35 ms (84 ms on the
+    Windows runner), a batch checks in under 0.5 ms, a suggestion takes about
+    1 ms, and the app grows by 603 KB. typo-js was rejected: suggestions took
+    up to 432 ms. Chromium fills `misspelledWord` on right-click but no
+    suggestions, so the app supplies them.
+  - **As built.** How Chromium behaves shaped three choices:
+    - It checks the whole scene when the author clicks into the editor, then
+      only text that changes, and never checks again on its own. So
+      spellcheck stays off until the open project's names reach the checker.
+      A name saved mid-session is accepted from then on; a copy already
+      underlined clears when that text is edited.
+    - Add to dictionary saves the word, then types it over itself so
+      Chromium checks it again and the underline clears.
+    - The halves of contractions Chromium sends apart (`doesn`, `ve`), a
+      possessive of a name or added word (`Sera's`), and words with digits
+      are accepted. Two swapped neighbouring letters (`teh`) are suggested
+      first, which nspell alone misses.
+    - The selection menu now refits when it grows and keeps clear of the
+      side rail, which covered its first suggestion.
 
 - **4.105 Passage alternatives: clear names and a one-step Use this
   version.** Pre-beta (author decision, 2026-12-05). From the 2026-12-05
@@ -1743,6 +1771,66 @@ Movement checks are review findings, never blocks.
     revision; formatting must not change what is selected or stored.
   - **Verify.** Fast battery; extend the reader tests to the dashboard coach;
     screenshots of a long reply in the drawer and on the dashboard.
+
+- **4.109 Corkboard: move a beat to another card.** Pre-beta (author
+  decision, 2026-12-25), an exception to the rule that authored Corkboard
+  expansion is post-v1. From the 2026-12-25 dogfood run: beats only move up
+  and down within one card, so splitting or regrouping chapters means
+  retyping them.
+  - **Behavior.** A **Move to card…** control on each beat lists the other
+    cards in board order, by number and title. The beat goes to the end of
+    the chosen card with its title and notes unchanged; Up and Down place it
+    from there. Say where it went, and offer Undo, which returns it to its
+    old card and position. Hidden when the board has only one card.
+  - **Surfaces.** The Corkboard route (`CorkboardRoute.tsx`) and the Workspace
+    corkboard (`WorkspaceCorkboardModal.tsx`, where beats are called plot
+    points). One shared control for both.
+  - **Data.** A new action in `useWorkspaceCorkboard`, beside
+    `movePlotPoint`. Keep the beat's `id` and `createdAt`, set its
+    `chapterCardId` to the new card, and renumber both cards. No schema
+    change.
+  - **Do not lose the beat.** Autosave writes each card in its own
+    transaction, so a failure between the two could leave the beat on both
+    cards or on neither. Save the two cards in one transaction.
+  - **Check.** On the route, moving a beat that is open in the edit form must
+    not strand the edit: saving looks for the beat on the selected card and
+    would silently do nothing. A pending planning proposal about a moved beat
+    must be dropped with its usual message, not applied to the wrong card.
+  - **Out of scope.** Dragging, moving several beats at once, a holding area
+    for unplaced beats, and move proposals from the planning chat.
+  - **Verify.** Fast battery; hook tests for the move, renumbering, Undo, and
+    a failed save; a Corkboard Cypress spec that moves a beat and reloads;
+    keyboard use of the control; screenshots of both surfaces.
+
+- **4.110 Corkboard autosave: stop losing edits.** Found while building 4.109
+  and reproduced in tests. Autosave waits half a second after an edit, and
+  could lose work in two ways: an edit made while a save was running was
+  overwritten when that save finished, and an edit made in the half second
+  before leaving the Corkboard (or switching project) was never saved.
+  - **Fix.** In `useWorkspaceCorkboard`, a finished save no longer replaces
+    newer edits, and a waiting edit is written when the screen closes or the
+    project changes. If that last write fails, a toast says so. Quitting the
+    app inside the half second can still lose the edit.
+  - **Verify.** Full tier; hook tests for both cases; a Cypress test that
+    edits and leaves at once.
+
+- **4.111 Corkboard: import an outline.** Author decision, 2026-12-25, an
+  exception to the rule that authored Corkboard expansion is post-v1. From
+  the 2026-12-25 dogfood run: a 19-card, 104-beat outline had to be typed in.
+  - **Behavior.** **Import Outline** on the Corkboard route takes pasted text
+    or a Word, Markdown, or text file. Headings of one level become cards
+    (the author can change which level); `Summary:` and `Status:` fill them;
+    bullets, title-and-notes pairs, and smaller headings become beats.
+    `Scene:`, `Missing:`, to-do lines, and tables are left out and listed.
+  - **Author confirms.** Every card is previewed with a checkbox. A card
+    whose title is already on the board starts unselected. Cards are appended,
+    never merged. Undo is offered while the Corkboard stays open.
+  - **Rules, not a model.** `services/corkboard/outlineImport.ts` is
+    deterministic, so nothing leaves the computer.
+  - **Out of scope.** Linking scenes named in the outline, updating existing
+    cards from a changed outline, and exporting the board.
+  - **Verify.** Full tier; parser tests; dialog tests; a Cypress spec for
+    preview, import, reload, and Undo; screenshots at two widths.
 
 ### Phase 5 — Release engineering
 
@@ -2070,3 +2158,13 @@ import card (author still confirms). **Plural matching in project review** —
 4.64 widened singular/plural matching for editor highlighting only; extend to
 unknown-name detection only if dogfood shows `Dhemon` being flagged as
 unknown while `Dhemons` is a record.
+
+From 2026-12-25 dogfooding: **Story dates on chapter cards** — an author with
+a day-by-day story calendar can only keep it in a Source Note and repeat each
+date in the card summary by hand. Likely shape: an optional story date on each
+chapter card, typed by the author and never inferred, plus a read-only view of
+the board grouped by day. Open questions: invented calendars and undated or
+relative time ("three days later"), cards that span several days, whether
+beats need their own dates, and whether the planning chat sees the field.
+Post-v1 under the authored Corkboard expansion rule; promote earlier only by
+author decision.

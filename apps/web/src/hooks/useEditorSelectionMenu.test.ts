@@ -14,6 +14,10 @@ describe('clampIntoViewport', () => {
     expect(clampIntoViewport({left: 100, right: 400, top: -20, bottom: 20}, viewport).dy).toBe(28);
   });
 
+  it('keeps clear of the side rail at the left', () => {
+    expect(clampIntoViewport({left: 50, right: 730, top: 100, bottom: 140}, {...viewport, left: 100}).dx).toBe(58);
+  });
+
   it('lines up a menu wider than the window with its left margin', () => {
     expect(clampIntoViewport({left: 10, right: 1200, top: 100, bottom: 140}, viewport).dx).toBe(-2);
   });

@@ -211,4 +211,87 @@ describe('Corkboard route', () => {
     cy.contains('Saved as Source Note').should('be.visible');
     cy.contains('button', 'Save as Source Note').should('not.exist');
   });
+
+  it('moves a beat to another card, keeps an open edit, undoes, and survives reload', () => {
+    const beat = (cardId: string, title: string, order: number) => ({
+      id: `beat-${title.toLowerCase()}`, chapterCardId: cardId, title, notes: `${title} notes`,
+      order, createdAt: 1, updatedAt: 1
+    });
+    const card = (id: string, title: string, order: number, plotPoints: unknown[]) => ({
+      id, projectId: 'cypress-project-1', title, summary: '', status: 'planned',
+      order, plotPoints, createdAt: 1, updatedAt: 1
+    });
+    cy.putIndexedDbRecords('corkboard_chapter_cards', [
+      card('card-river', 'River Crossing', 0, ['Ambush', 'Betrayal', 'Escape'].map((title, order) => beat('card-river', title, order))),
+      card('card-tower', 'The Tower', 1, [beat('card-tower', 'Arrival', 0)])
+    ]);
+    cy.visit('/corkboard');
+
+    // The beat is open in the edit form when it moves.
+    cy.contains('li', 'Betrayal notes').contains('button', 'Edit').click();
+    cy.contains('label', 'Beat title').find('input').clear().type('Betrayal at dawn');
+    cy.contains('li', 'Betrayal notes').contains('button', 'Move to card…').click();
+    cy.focused().should('match', 'select').select('2. The Tower');
+    cy.screenshot('beat-move-route-chooser', {capture: 'viewport'});
+    cy.contains('li', 'Betrayal notes').contains('button', /^Move$/).click();
+    cy.contains('li', 'Betrayal notes').should('not.exist');
+    cy.contains('[role="status"]', '“Betrayal” moved to card 2, The Tower.').should('be.visible');
+    cy.focused().should('have.text', 'Undo');
+    cy.contains('button', 'Save Beat').click();
+    cy.contains('[role="status"]', '“Betrayal at dawn” moved to card 2').should('be.visible');
+    cy.screenshot('beat-move-route-notice', {capture: 'viewport'});
+
+    cy.contains('button', 'Undo').click();
+    cy.contains('[role="status"]', '“Betrayal at dawn” is back on card 1').should('be.visible');
+    cy.contains('li', 'Betrayal notes').should('contain.text', 'Beat 2');
+    cy.contains('li', 'Betrayal notes').contains('button', 'Move to card…').click();
+    cy.focused().select('2. The Tower');
+    cy.contains('li', 'Betrayal notes').contains('button', /^Move$/).click();
+    cy.contains('[role="status"]', 'Saving corkboard').should('be.visible');
+    cy.contains('[role="status"]', 'Corkboard saved').should('be.visible');
+
+    cy.reload();
+    cy.contains('li', 'Ambush notes').should('be.visible');
+    cy.contains('li', 'Betrayal notes').should('not.exist');
+    cy.contains('aside button', 'The Tower').click();
+    cy.contains('li', 'Betrayal notes').should('contain.text', 'Beat 2').and('contain.text', 'Betrayal at dawn');
+
+    cy.visit('/workspace');
+    cy.get('button[aria-label="Open quick Corkboard"]').click();
+    cy.get('[role="dialog"][aria-label="Project corkboard"]').within(() => {
+      cy.get('input[value="Ambush"]').parent().contains('button', 'Move to card…').click();
+      cy.focused().select('2. The Tower');
+      cy.screenshot('beat-move-modal-chooser', {capture: 'viewport'});
+      cy.contains('button', /^Move$/).click();
+      cy.contains('[role="status"]', '“Ambush” moved to card 2, The Tower.').should('be.visible');
+      cy.focused().should('have.text', 'Undo');
+      cy.screenshot('beat-move-modal-notice', {capture: 'viewport'});
+      cy.viewport(780, 900);
+      cy.contains('button', 'Undo').should('be.visible');
+      cy.get('input[value="Escape"]').parent().contains('button', 'Move to card…').click();
+      cy.screenshot('beat-move-modal-narrow', {capture: 'viewport'});
+    });
+    cy.window().then((win) => {
+      expect(win.document.documentElement.scrollWidth).to.be.at.most(win.innerWidth);
+    });
+  });
+
+  it('keeps an edit made just before leaving the Corkboard', () => {
+    cy.visit('/corkboard');
+    cy.contains('button', 'Create first card').click();
+    cy.contains('[role="status"]', 'Corkboard saved').should('be.visible');
+    // One input event and the click run together, well inside the autosave delay.
+    cy.window().then((win) => {
+      const summary = win.document.querySelector<HTMLTextAreaElement>('textarea[placeholder*="What changes"]')!;
+      const link = Array.from(win.document.querySelectorAll<HTMLElement>('nav a, nav button'))
+        .find((element) => element.textContent?.includes('Workspace'))!;
+      // The native setter, because React ignores an input event whose value it set itself.
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(summary), 'value')!.set!.call(summary, 'The bridge falls.');
+      summary.dispatchEvent(new (win as unknown as typeof globalThis).Event('input', {bubbles: true}));
+      link.click();
+    });
+    cy.contains('h1', 'Writing Workspace').should('be.visible');
+    cy.visit('/corkboard');
+    cy.get('textarea[placeholder*="What changes"]').should('have.value', 'The bridge falls.');
+  });
 });

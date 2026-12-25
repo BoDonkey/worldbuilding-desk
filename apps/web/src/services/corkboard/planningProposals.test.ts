@@ -177,6 +177,21 @@ describe('parsePlanningProposals', () => {
 });
 
 describe('staleProposalMessage', () => {
+  it('drops a proposal about a plot point that moved to another card', () => {
+    const {proposals} = parse([
+      {kind: 'revise-plot-point', plotPoint: 'C2.P1', title: 'Robbed at dawn'}
+    ]);
+    expect(proposals).toHaveLength(1);
+    const [arrival, market, escape] = board();
+    const [robbed, chase] = market!.plotPoints;
+    const moved = [
+      {...arrival!, plotPoints: [{...robbed!, chapterCardId: 'a'}]},
+      {...market!, plotPoints: [{...chase!, order: 0}]},
+      escape!
+    ];
+    expect(staleProposalMessage(proposals[0]!, moved)).toContain('no longer exists');
+  });
+
   it('drops a proposal whose target changed or went away since it was made', () => {
     const {proposals} = parse([
       {kind: 'revise-card-summary', card: 'C1', summary: 'New.'},

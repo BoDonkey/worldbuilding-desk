@@ -21,6 +21,7 @@ import {
 } from '../utils/statBlockTemplates';
 import {insertAIText} from '../extensions/AITextMark';
 import {normalizeAIText, type AITextProvenance} from '../services/editor/aiTextProvenance';
+import {spellCheckBridge} from '../services/spelling/spelling';
 
 type ToolbarButton = {
   id: string;
@@ -461,8 +462,11 @@ function TipTapEditor({
     }
   }, [editor]);
 
+  // The desktop app checks spelling with its own checker, and the editor
+  // follows the page's Check spelling (slice 4.104). The web build has no
+  // checker of its own, so the browser's stays off here.
   useEffect(() => {
-    if (!editor) return;
+    if (!editor || spellCheckBridge()) return;
     editor.view.dom.setAttribute('spellcheck', 'false');
   }, [editor]);
 

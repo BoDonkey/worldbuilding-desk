@@ -1,10 +1,11 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {ChapterCard, ChapterCardStatus, PlotPoint} from '../entityTypes';
 import {
-  deleteChapterCard,
   getChapterCardsByProjectId,
-  saveChapterCard
+  saveChapterCards
 } from '../services/storage';
+import {pushAppToast} from '../store/notificationStore';
+import type {OutlineCard} from '../services/corkboard/outlineImport';
 
 export type CorkboardSaveStatus = 'idle' | 'loading' | 'saving' | 'saved' | 'error';
 
@@ -33,6 +34,18 @@ export function useWorkspaceCorkboard(projectId: string | null) {
   const [isHydrated, setHydrated] = useState(false);
   const [isDirty, setDirty] = useState(false);
   const deletedIdsRef = useRef<Set<string>>(new Set());
+  /** Edits not stored yet, for writing when the screen closes or the project changes. */
+  const unsavedRef = useRef<{cards: ChapterCard[]; deletions: string[]} | null>(null);
+
+  // Declared first, so it runs before the load below resets the board.
+  useEffect(() => () => {
+    const unsaved = unsavedRef.current;
+    unsavedRef.current = null;
+    if (!unsaved) return;
+    saveChapterCards(normalizeCardOrders(unsaved.cards), unsaved.deletions).catch(() => {
+      pushAppToast({tone: 'error', message: 'Your last Corkboard changes could not be saved.'});
+    });
+  }, [projectId]);
 
   useEffect(() => {
     if (!projectId) {
@@ -79,30 +92,35 @@ export function useWorkspaceCorkboard(projectId: string | null) {
   }, [projectId]);
 
   useEffect(() => {
-    if (!projectId || !isHydrated || !isDirty) return;
+    if (!projectId || !isHydrated || !isDirty) {
+      unsavedRef.current = null;
+      return;
+    }
 
+    // Set once a newer edit replaces this one; that edit has its own save coming.
+    let superseded = false;
+    unsavedRef.current = {cards, deletions: Array.from(deletedIdsRef.current)};
     setStatus('saving');
     const timeoutId = window.setTimeout(() => {
       const cardsToSave = normalizeCardOrders(cards);
       const deletions = Array.from(deletedIdsRef.current);
-      Promise.all([
-        ...cardsToSave.map((card) => saveChapterCard(card)),
-        ...deletions.map((id) => deleteChapterCard(id))
-      ])
+      saveChapterCards(cardsToSave, deletions)
         .then(() => {
-          const now = Date.now();
+          deletions.forEach((id) => deletedIdsRef.current.delete(id));
+          if (superseded) return;
+          unsavedRef.current = null;
           setCards(cardsToSave);
-          deletedIdsRef.current = new Set();
           setDirty(false);
-          setLastSavedAt(now);
+          setLastSavedAt(Date.now());
           setStatus('saved');
         })
         .catch(() => {
-          setStatus('error');
+          if (!superseded) setStatus('error');
         });
     }, 500);
 
     return () => {
+      superseded = true;
       window.clearTimeout(timeoutId);
     };
   }, [cards, isDirty, isHydrated, projectId]);
@@ -134,6 +152,30 @@ export function useWorkspaceCorkboard(projectId: string | null) {
     return id;
   }, [projectId, updateCards]);
 
+  /** Appends the cards of an imported outline, with their beats, in one edit. Returns their ids. */
+  const importCards = useCallback((outline: OutlineCard[]): string[] => {
+    if (!projectId || outline.length === 0) return [];
+    const now = Date.now();
+    const imported = outline.map((entry): ChapterCard => {
+      const id = crypto.randomUUID();
+      return {
+        id,
+        projectId,
+        title: entry.title,
+        summary: entry.summary,
+        status: entry.status,
+        order: 0,
+        plotPoints: entry.beats.map((beat, order) => ({
+          id: crypto.randomUUID(), chapterCardId: id, title: beat.title, notes: beat.notes, order, createdAt: now, updatedAt: now
+        })),
+        createdAt: now,
+        updatedAt: now
+      };
+    });
+    updateCards((prev) => [...prev, ...imported.map((card, index) => ({...card, order: prev.length + index}))]);
+    return imported.map((card) => card.id);
+  }, [projectId, updateCards]);
+
   const updateCard = useCallback(
     async (
       cardId: string,
@@ -145,7 +187,11 @@ export function useWorkspaceCorkboard(projectId: string | null) {
         if (!current) throw new Error('Chapter card no longer exists.');
         const updated = {...current, ...patch, updatedAt: Date.now()};
         try {
-          await saveChapterCard(updated);
+          // With edits waiting for autosave, write the whole board: this card alone
+          // could store one half of a beat's move to another card.
+          await saveChapterCards(isDirty
+            ? normalizeCardOrders(cards.map((card) => (card.id === cardId ? updated : card)))
+            : [updated]);
           setCards((prev) => normalizeCardOrders(prev.map((card) =>
             card.id === cardId ? updated : card
           )));
@@ -163,16 +209,17 @@ export function useWorkspaceCorkboard(projectId: string | null) {
         )
       );
     },
-    [cards, updateCards]
+    [cards, isDirty, updateCards]
   );
 
-  const deleteCard = useCallback(
-    (cardId: string) => {
-      deletedIdsRef.current.add(cardId);
-      updateCards((prev) => prev.filter((card) => card.id !== cardId));
+  const deleteCards = useCallback(
+    (cardIds: string[]) => {
+      cardIds.forEach((id) => deletedIdsRef.current.add(id));
+      updateCards((prev) => prev.filter((card) => !cardIds.includes(card.id)));
     },
     [updateCards]
   );
+  const deleteCard = useCallback((cardId: string) => deleteCards([cardId]), [deleteCards]);
 
   const moveCard = useCallback(
     (cardId: string, direction: -1 | 1) => {
@@ -291,6 +338,35 @@ export function useWorkspaceCorkboard(projectId: string | null) {
     [updateCards]
   );
 
+  /** Moves a plot point to another card: to its end, or to `toIndex` when undoing a move. */
+  const movePlotPointToCard = useCallback(
+    (fromCardId: string, plotPointId: string, toCardId: string, toIndex?: number) => {
+      updateCards((prev) => {
+        const moving = prev
+          .find((card) => card.id === fromCardId)
+          ?.plotPoints.find((plotPoint) => plotPoint.id === plotPointId);
+        if (!moving || fromCardId === toCardId || !prev.some((card) => card.id === toCardId)) {
+          return prev;
+        }
+        const now = Date.now();
+        return prev.map((card) => {
+          if (card.id !== fromCardId && card.id !== toCardId) return card;
+          const plotPoints = card.plotPoints.filter((plotPoint) => plotPoint.id !== plotPointId);
+          if (card.id === toCardId) {
+            plotPoints.splice(toIndex ?? plotPoints.length, 0, {...moving, chapterCardId: toCardId, updatedAt: now});
+          }
+          return {
+            ...card,
+            updatedAt: now,
+            // Renumbered for the same reason as cards in `moveCard`.
+            plotPoints: plotPoints.map((entry, order) => ({...entry, order}))
+          };
+        });
+      });
+    },
+    [updateCards]
+  );
+
   const totalPlotPoints = useMemo(
     () => cards.reduce((count, card) => count + card.plotPoints.length, 0),
     [cards]
@@ -304,10 +380,13 @@ export function useWorkspaceCorkboard(projectId: string | null) {
     createCorkboardCard: createCard,
     updateCorkboardCard: updateCard,
     deleteCorkboardCard: deleteCard,
+    deleteCorkboardCards: deleteCards,
+    importCorkboardCards: importCards,
     moveCorkboardCard: moveCard,
     addCorkboardPlotPoint: addPlotPoint,
     updateCorkboardPlotPoint: updatePlotPoint,
     deleteCorkboardPlotPoint: deletePlotPoint,
-    moveCorkboardPlotPoint: movePlotPoint
+    moveCorkboardPlotPoint: movePlotPoint,
+    moveCorkboardPlotPointToCard: movePlotPointToCard
   };
 }

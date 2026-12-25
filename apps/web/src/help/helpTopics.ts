@@ -49,6 +49,10 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         kind: 'paragraph',
+        text: 'In the desktop app, misspelled words are underlined as you write. Right-click one for suggestions, or **Add to dictionary** to keep the word for every project. Names in your World Bible are never underlined. **Settings → Reading & Editor** lists the words you added and has **Check spelling** to turn it off.'
+      },
+      {
+        kind: 'paragraph',
         text: '**Focus mode** hides everything in Workspace but the scene and a word count. Use the **Focus mode** button under the editor, the command palette, or **Cmd/Ctrl+Shift+F**; press **Escape** or **Leave focus mode** to come back. Writing still saves and is still reviewed. **Settings → Reading & Editor** can start Workspace in focus mode, and turn on **Typewriter scrolling**, which keeps the line you are typing a third of the way down the editor.'
       }
     ],
@@ -61,7 +65,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: 'canon-model',
     title: 'World Bible, Source Notes, and canon',
     summary: 'Where your story facts live, and what counts as canon.',
-    keywords: ['world bible', 'source notes', 'lore', 'canon', 'facts', 'records', 'categories', 'alias', 'corkboard', 'world canvas', 'places', 'locations', 'connections', 'inside', 'distance', 'where is everyone', 'path', 'movement', 'maps', 'scale', 'units', 'conversion'],
+    keywords: ['world bible', 'source notes', 'lore', 'canon', 'facts', 'records', 'categories', 'alias', 'corkboard', 'outline', 'world canvas', 'places', 'locations', 'connections', 'inside', 'distance', 'where is everyone', 'path', 'movement', 'maps', 'scale', 'units', 'conversion'],
     blocks: [
       {
         kind: 'paragraph',
@@ -75,7 +79,7 @@ export const HELP_TOPICS: HelpTopic[] = [
           '**Maps and distances** on the **Locations** page holds your maps. Each map has its own distance unit (miles, leagues, squares) and a scale, and can sit at a point on a larger map (a city map on the region map). **Open** a map to import its image (PNG, JPEG, WebP, or GIF up to 10 MB) and pin places on it: choose a place, then click the map, or use **Pin at centre** and move the selected pin with the arrow keys (Enter saves). Pick a scene to see who is where on the map, show a character\'s path, and **Export image** to save the pinned map as a PNG. You can also put a place on a map with numbers in the **On maps** part of its record; a place with no point uses the point of the place it is inside. **Distance to** in a place record shows how far another place is and where the figure comes from: a distance you wrote on a connection, a route adding up connections, or a straight line on a shared map. For dungeon and tactical maps, give a map a **Grid** of squares or hexes: distance on it is counted in cells (a diagonal step is one square), and the grid is drawn over the map image. Add **Unit conversions** (1 league = 3 miles) so routes can add up legs in different units; without one, figures in different units are shown side by side.',
           'The **Locations** category also shows **Where is everyone**: who is at which place at the end of a chosen scene, and a character\'s **Path** over a range of scenes. Project review warns when a character moves between places that no connection or route links with no travel in the prose, and when a recorded position names no place record.',
           '**Source Notes** hold reference material: research, outlines, old drafts, imported documents. A Source Note is never canon by itself. **Extract Candidates** pulls possible records and facts out of a saved note for you to review.',
-          '**Corkboard** and **World Canvas** are for planning and brainstorming. Nothing there becomes canon unless you add it to the World Bible.'
+          '**Corkboard** and **World Canvas** are for planning and brainstorming. Nothing there becomes canon unless you add it to the World Bible. On the Corkboard, **Import Outline** turns an outline you have already written into chapter cards and beats.'
         ]
       },
       {

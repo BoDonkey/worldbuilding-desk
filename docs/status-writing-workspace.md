@@ -60,6 +60,24 @@
   does. Accepted state changes the scene held are not brought back. The
   delete confirmation says the text is kept (or that an empty scene is
   simply removed).
+- Spell check (slice 4.104, desktop only). The app checks spelling with its
+  own checker (nspell and a bundled English dictionary) in the desktop main
+  process; Chromium draws the underlines and Electron's own checker is off, so
+  nothing is downloaded and the system dictionary is never read or written.
+  Names and aliases of the open project's World Bible records are never
+  underlined, nor are numbers or the halves of contractions. Right-clicking an
+  underlined word in the manuscript selects it (on Windows too) and puts up to
+  five suggestions and **Add to dictionary** at the top of the selection menu;
+  a suggestion replaces the word as one undoable change. Other text fields get
+  a native menu with the same suggestions, Add to dictionary, and Cut, Copy,
+  Paste, and Select All. Added words are kept for all projects in
+  `spell-check.json` in the data folder and listed, removable, under
+  **Settings → Reading & Editor**, where **Check spelling** (on by default,
+  per device) turns it all off. Chromium checks the whole scene when the
+  author clicks into the editor and after that only text that changes, so a
+  name saved mid-session loses an existing underline only once that text is
+  edited or the editor is clicked into again. The web build has no checker;
+  its manuscript editor keeps the browser's off.
 - Each button in the editor footer has a tooltip saying what it does, on
   hover and on keyboard focus (slice 4.107). Escape closes the tooltip
   without leaving focus mode.
@@ -300,6 +318,17 @@
   open scene. A scene created from an accepted planning-chat scene proposal
   (4.86) starts empty; for that session, **Draft this scene** starts from the
   proposal's goal instead of the card's summary and plot points.
+- A beat can move to another chapter card from the route or the quick modal
+  (4.109): **Move to card…** lists the other cards, the beat goes to the end of
+  the chosen one, and a notice says where it went and offers one Undo. Card
+  autosave writes every card and deletion in one transaction, so a move is
+  stored whole or not at all.
+- **Import Outline** on the Corkboard route (4.111) reads a pasted, Markdown,
+  text, or Word outline into chapter cards and beats with plain rules
+  (`services/corkboard/outlineImport.ts`), no model. The author previews every
+  card, including lines that are left out; a card whose title is already on
+  the board starts unselected. Cards are appended, never merged, and a notice
+  offers Undo while the Corkboard stays open.
 - Corkboard chapter-card records are included in project backup snapshots and restore paths.
 - Corkboard now includes a read-only Story Dashboard derived entirely from
   saved manuscript text, accepted state events, configured rules, and explicit

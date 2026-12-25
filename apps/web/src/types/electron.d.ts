@@ -94,7 +94,30 @@ declare global {
     onRunBeforeClose: (callback: () => void) => () => void;
   }
 
+  /** Mirrors the desktop main process `SpellCheckPreferences` (slice 4.104). */
+  interface ElectronSpellCheckPreferences {
+    enabled: boolean;
+    /** The author's words, for all projects, in alphabetical order. */
+    words: string[];
+  }
+
+  /** The app's own spell checker; the renderer never names a file. */
+  interface ElectronSpellCheckAPI {
+    get: () => Promise<ElectronSpellCheckPreferences>;
+    setEnabled: (value: boolean) => Promise<ElectronSpellCheckPreferences>;
+    addWord: (word: string) => Promise<ElectronSpellCheckPreferences>;
+    removeWord: (word: string) => Promise<ElectronSpellCheckPreferences>;
+    suggest: (word: string) => Promise<string[]>;
+    /** Names and aliases of the open project's World Bible records; kept only in memory. */
+    setProjectWords: (names: string[]) => Promise<void>;
+    /** Whether the checker reported this word as misspelled in the page. Synchronous. */
+    isMisspelled: (word: string) => boolean;
+    onChange: (callback: (preferences: ElectronSpellCheckPreferences) => void) => () => void;
+  }
+
   interface ElectronAPI {
+    /** Spell check (4.104); older desktop builds lack it. */
+    spellCheck?: ElectronSpellCheckAPI;
     /** Scheduled backups (4.94); older desktop builds lack it. */
     backups?: ElectronBackupsAPI;
     /** App updates; older desktop builds lack it. */

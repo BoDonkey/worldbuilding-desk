@@ -10,6 +10,7 @@ import type {EditorContextPopoverControls} from '../../hooks/useEditorContextPop
 import type {LoreInspectorRecord} from '../../services/workspace/workspaceConsultation';
 import {SelectionMenuAIEntries, type EditorSelectionActions} from './SelectionMenuAIEntries';
 import {requestPassageRewrite} from '../../hooks/usePassageRewrite';
+import {SpellingMenuEntries} from './SpellingMenuEntries';
 
 /** A selected passage handed to the assistant as context. */
 export interface EditorAIContext {
@@ -21,7 +22,8 @@ export interface EditorAIContext {
 }
 
 /**
- * The menu over a text selection: AI entries, then record actions (stat
+ * The menu over a text selection: spelling suggestions for one misspelled
+ * word, AI entries, then record actions (stat
  * preview and snapshot for a character, lore snippet, quick and full lore),
  * Add to World, and Record item/state. `useEditorSelectionMenu` owns where it
  * sits and when it is open.
@@ -80,6 +82,33 @@ export function EditorSelectionMenu({
       }}
       onMouseDown={(event) => event.preventDefault()}
     >
+      {selection.misspelledWord && (
+        <SpellingMenuEntries
+          word={selection.misspelledWord}
+          onReplace={(suggestion) => {
+            // One transaction, so Undo brings the word back.
+            editorRef.current
+              ?.chain()
+              .focus()
+              .command(({tr}) => {
+                tr.insertText(suggestion, selection.from, selection.to);
+                return true;
+              })
+              .run();
+            closeMenu();
+          }}
+          onAdded={() => {
+            // Chromium keeps the underline until the word is edited, so type
+            // it again over itself: the checker now accepts it.
+            const editor = editorRef.current;
+            closeMenu();
+            if (!editor || editor.isDestroyed) return;
+            editor.commands.setTextSelection({from: selection.from, to: selection.to});
+            editor.view.focus();
+            document.execCommand('insertText', false, selection.misspelledWord);
+          }}
+        />
+      )}
       <button
         type='button'
         onClick={() => {
