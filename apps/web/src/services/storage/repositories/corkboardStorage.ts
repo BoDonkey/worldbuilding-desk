@@ -12,38 +12,29 @@ export async function getChapterCardsByProjectId(
   return records.sort(compareChapterCards);
 }
 
-export async function saveChapterCard(chapterCard: ChapterCard): Promise<void> {
+/**
+ * Writes cards and deletions in one transaction, so a change that spans cards
+ * (a beat moved from one to another) is stored whole or not at all.
+ */
+export async function saveChapterCards(
+  chapterCards: ChapterCard[],
+  deletedIds: string[] = []
+): Promise<void> {
   const db = await openDb();
 
   return new Promise((resolve, reject) => {
     const tx = db.transaction(CORKBOARD_CHAPTER_CARD_STORE_NAME, 'readwrite');
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
     const store = tx.objectStore(CORKBOARD_CHAPTER_CARD_STORE_NAME);
-    const request = store.put(chapterCard);
-
-    request.onsuccess = () => {
-      resolve();
-    };
-
-    request.onerror = () => {
-      reject(request.error);
-    };
-  });
-}
-
-export async function deleteChapterCard(id: string): Promise<void> {
-  const db = await openDb();
-
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(CORKBOARD_CHAPTER_CARD_STORE_NAME, 'readwrite');
-    const store = tx.objectStore(CORKBOARD_CHAPTER_CARD_STORE_NAME);
-    const request = store.delete(id);
-
-    request.onsuccess = () => {
-      resolve();
-    };
-
-    request.onerror = () => {
-      reject(request.error);
-    };
+    try {
+      chapterCards.forEach((card) => store.put(card));
+      deletedIds.forEach((id) => store.delete(id));
+    } catch (error) {
+      // A card that cannot be stored throws here; without this the earlier puts would commit.
+      reject(error);
+      tx.abort();
+    }
   });
 }

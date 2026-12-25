@@ -1,9 +1,11 @@
 import {useEffect, useRef} from 'react';
+import {useBeatMove} from '../../hooks/useBeatMove';
 import {useEscapeToClose} from '../../hooks/useEscapeToClose';
 import {useFocusTrap} from '../../hooks/useFocusTrap';
 import type {ChapterCard, WritingDocument} from '../../entityTypes';
 import type {useWorkspaceCorkboard} from '../../hooks/useWorkspaceCorkboard';
 import {removeSceneLink, toggleSceneLink} from '../../services/workspace/chapterCardSceneLinks';
+import {BeatMoveControl, BeatMoveNotice} from '../Corkboard/BeatMove';
 import {ChapterCardSceneLinks} from '../Corkboard/ChapterCardSceneLinks';
 import workspaceStyles from '../../styles/WorkspaceRoute.module.css';
 import styles from './WorkspaceCorkboardModal.module.css';
@@ -38,8 +40,13 @@ export const WorkspaceCorkboardModal = ({
     corkboardLastSavedAt: lastSavedAt, corkboardPlotPointCount,
     createCorkboardCard, updateCorkboardCard, deleteCorkboardCard,
     moveCorkboardCard, addCorkboardPlotPoint, updateCorkboardPlotPoint,
-    deleteCorkboardPlotPoint, moveCorkboardPlotPoint
+    deleteCorkboardPlotPoint, moveCorkboardPlotPoint, moveCorkboardPlotPointToCard
   } = corkboard;
+  const {noticeRef, moveSummary, moveBeat, undoMove, dismissMove, clearMove} =
+    useBeatMove(cards, moveCorkboardPlotPointToCard);
+  useEffect(() => {
+    if (!isOpen) clearMove();
+  }, [clearMove, isOpen]);
   useEffect(() => {
     if (!isOpen || !focusCardId) return;
     const cardElement = cardElementsRef.current.get(focusCardId);
@@ -92,6 +99,8 @@ export const WorkspaceCorkboardModal = ({
           <span>{corkboardPlotPointCount} plot point{corkboardPlotPointCount === 1 ? '' : 's'}</span>
           <span>{statusLabel}</span>
         </div>
+        <BeatMoveNotice regionRef={noticeRef} summary={moveSummary} untitledLabel='Untitled plot point'
+          buttonClassName={workspaceStyles.modalSecondaryAction} onUndo={undoMove} onDismiss={dismissMove} />
         {cards.length === 0 ? (
           <div className={styles.corkboardEmptyState}>
             <p className={styles.corkboardEmptyTitle}>Start with a chapter card.</p>
@@ -190,6 +199,9 @@ export const WorkspaceCorkboardModal = ({
                               <button type='button' className={workspaceStyles.modalSecondaryAction}
                                 onClick={() => moveCorkboardPlotPoint(card.id, plotPoint.id, 1)}
                                 disabled={plotIndex === card.plotPoints.length - 1}>Down</button>
+                              <BeatMoveControl cards={cards} currentCardId={card.id}
+                                buttonClassName={workspaceStyles.modalSecondaryAction}
+                                onMove={(toCardId) => moveBeat(card.id, plotPoint.id, toCardId)} />
                               <button type='button' className={workspaceStyles.modalSecondaryAction}
                                 onClick={() => deleteCorkboardPlotPoint(card.id, plotPoint.id)}>Delete</button>
                             </div>
