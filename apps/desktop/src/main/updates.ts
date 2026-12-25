@@ -9,7 +9,8 @@ import path from 'node:path';
  * the release page until signed builds (5.2) allow in-app installs.
  */
 
-export const RELEASES_URL = 'https://github.com/BoDonkey/worldbuilding-desk/releases';
+/** Must match `build.publish` in package.json, which sets where updates come from. */
+export const RELEASES_URL = 'https://github.com/BoDonkey/sagaspine-releases/releases';
 
 export type UpdateStatus =
   | {state: 'idle'}

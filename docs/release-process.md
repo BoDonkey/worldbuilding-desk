@@ -5,6 +5,25 @@ through the beta by author decision (Slice 5.2); signing, macOS first, lands
 before the paid launch. Until then, every release page includes the first
 launch steps below.
 
+Releases live in the public
+[BoDonkey/sagaspine-releases](https://github.com/BoDonkey/sagaspine-releases/releases)
+repository (Slice 5.20), so downloads and updates keep working if this
+repository goes private. It holds builds and a README only, never source.
+
+## One-time setup
+
+The **Release** workflow needs a token for that repository:
+
+1. On GitHub, open **Settings → Developer settings → Personal access tokens →
+   Fine-grained tokens** and generate one. Choose **Only select repositories**
+   and pick `sagaspine-releases`. Under repository permissions, set
+   **Contents** to **Read and write**.
+2. In this repository, open **Settings → Secrets and variables → Actions** and
+   add it as `RELEASES_TOKEN`.
+
+Builds are unsigned, so anyone holding this token could publish a fake
+update. Keep it out of files and messages, and replace it before it expires.
+
 ## Steps
 
 1. Set the release version in `apps/desktop/package.json` (`"version"`), merge
@@ -14,7 +33,7 @@ launch steps below.
    **Release** workflow refuses a tag that does not match the version.
 3. The workflow builds macOS (Intel and Apple silicon), Windows, and Linux,
    and uploads the installers plus `latest.yml`, `latest-mac.yml`, and
-   `latest-linux.yml` to a **draft** GitHub release.
+   `latest-linux.yml` to one **draft** release in `sagaspine-releases`.
 4. Review the draft: release notes, every platform's files, and an install
    of at least one build. Installed apps do not see drafts.
 5. Publish the release. Installed apps that allowed automatic checks find it
