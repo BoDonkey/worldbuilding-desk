@@ -46,6 +46,7 @@ import {getAllProjects} from './services/storage';
 import {createFirstRunProject, hasCheckedFirstRun, markFirstRunChecked} from './services/onboarding/firstRun';
 import appShellStyles from './styles/AppShell.module.css';
 import {UpdateNotice} from './components/Updates/UpdateNotice';
+import {useOpenProjectSettings} from './hooks/useOpenProjectSettings';
 import {useScheduledBackupRunner} from './hooks/useScheduledBackups';
 import {useSpellCheckSync} from './hooks/useSpellCheck';
 
@@ -109,11 +110,15 @@ function OptionalSystemsGate({
 }) {
   const activeProject = useAppStore((s) => s.activeProject);
   const projectSettings = useAppStore((s) => s.projectSettings);
+  const settingsFailed = useAppStore((s) => s.projectSettingsStatus === 'error');
   const capabilities = getProjectCapabilities(activeProject ? projectSettings : null);
   const enabled =
     capability === 'gameSystems'
       ? capabilities.canUseGameSystems
       : capabilities.canUseRuleAuthoring;
+
+  // After a reload the settings arrive a moment later; deciding now would leave the page (4.114).
+  if (activeProject && !projectSettings && !settingsFailed) return null;
 
   if (activeProject && !enabled) {
     return <Navigate to='/workspace' replace />;
@@ -126,6 +131,7 @@ function AppShellLayout() {
   const location = useLocation();
   const isRailCollapsed = useAppStore((s) => s.isRailCollapsed);
   const setRailCollapsed = useAppStore((s) => s.setRailCollapsed);
+  useOpenProjectSettings();
   useScheduledBackupRunner();
   useSpellCheckSync();
 

@@ -313,6 +313,22 @@ describe('Project mode guardrails', () => {
     cy.contains('h1', 'Writing Workspace').should('be.visible');
   });
 
+  it('keeps the game-system pages open across a reload, and closed when game systems are off (4.114)', () => {
+    const pages = ['/sheets', '/ruleset', '/compendium'];
+    setSeededProjectMode('litrpg');
+    pages.forEach((page) => {
+      cy.visit(page);
+      cy.get('main h1').should('be.visible').and('not.have.text', 'Writing Workspace');
+      cy.location('pathname').should('eq', page);
+    });
+    setSeededProjectMode('general');
+    pages.forEach((page) => {
+      cy.visit(page);
+      cy.contains('h1', 'Writing Workspace').should('be.visible');
+      cy.location('pathname').should('eq', '/workspace');
+    });
+  });
+
   it('imports pasted character notes into rich review fields for general fiction', () => {
     cy.visit('/characters');
     cy.location('pathname').should('eq', '/world-bible');

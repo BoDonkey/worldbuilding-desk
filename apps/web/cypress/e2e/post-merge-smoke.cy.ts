@@ -111,6 +111,21 @@ function setProjectMode(modeValue: 'litrpg' | 'game' | 'general'): void {
       // Settings route uses mode values, while labels are "LitRPG Author", etc.
       cy.get('select').first().select(modeValue);
     });
+  // Leaving the page before the save finishes would lose the change.
+  waitForStoredProjectMode(modeValue);
+}
+
+function waitForStoredProjectMode(modeValue: string, attemptsLeft = 40): void {
+  let stored = '';
+  mutateSmokeDb(async (db) => {
+    stored = (await getRecord<{projectMode: string}>(db, 'projectSettings', 'settings-cypress-project-1')).projectMode;
+  });
+  cy.then(() => {
+    if (stored === modeValue) return;
+    expect(attemptsLeft, `project mode saved as ${modeValue}`).to.be.greaterThan(0);
+    cy.wait(100);
+    waitForStoredProjectMode(modeValue, attemptsLeft - 1);
+  });
 }
 
 /** `gameSystems` turns Game Systems on in General Fiction, which hides the toggles (4.88). */
