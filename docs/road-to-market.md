@@ -365,9 +365,9 @@ messages).
 | 4.109 | Corkboard: move a beat to another card | 4 | S | Done `74d4e33` — pre-beta (author decision, 2026-12-25); from 2026-12-25 dogfood |
 | 4.110 | Corkboard autosave: stop losing edits | 4 | XS | Done `59cfabb` — found while building 4.109 (2026-12-25) |
 | 4.111 | Corkboard: import an outline | 4 | M | Done `fc07f01` — author decision, 2026-12-25; from 2026-12-25 dogfood |
-| 4.112 | Layout check: no control cut off, on any page | 4 | M | WIP — built `2a089d6`, CI pending; from 2026-12-25 dogfood |
-| 4.113 | World Canvas: intro width, and notes left by a deleted card | 4 | S | WIP — built `43467fd`, CI pending; from 2026-12-25 dogfood |
-| 4.114 | Reload keeps the game-system pages open | 4 | XS | WIP — built `0016864`, CI pending; found while building 4.112 |
+| 4.112 | Layout check: no control cut off, on any page | 4 | M | Done `2a089d6` — from 2026-12-25 dogfood |
+| 4.113 | World Canvas: intro width, and notes left by a deleted card | 4 | S | Done `43467fd` — from 2026-12-25 dogfood |
+| 4.114 | Reload keeps the game-system pages open | 4 | XS | Done `0016864` — found while building 4.112 |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -393,7 +393,7 @@ messages).
 | 5.17 | Writing-flow stability + assistant continuity | 5 | L | Done `dc0460c` |
 | 5.18 | Per-project AI switches (coaching, prose) | 5 | M | Done `bee5089` |
 | 5.19 | Custom AI actions in the selection menu | 5 | M | Done `da9ed97` |
-| 5.20 | Public release host for builds and updates | 5 | S | WIP — built `ea983f2`, test release pending the author's token; before 6.1 and before the repo goes private (raised 2026-11-29) |
+| 5.20 | Public release host for builds and updates | 5 | S | WIP — built `ea983f2`, merged; test release waits for the author's `RELEASES_TOKEN` secret; before 6.1 and before the repo goes private (raised 2026-11-29) |
 | 5.21 | Trim CI for a private repo | 5 | XS | — after 5.20, before the repo goes private (raised 2026-11-29) |
 | 5.22 | SagaSpine app icon in place of Electron's | 5 | S | Done `cf2cf40` — before 6.1 (from 2026-12-05 dogfood) |
 | 3.32 | Break up the oversized route files along feature seams | 3 | L | Done `0145d97` — World Bible 2,145 → 596; Lore 1,766 → 194; Workspace 1,841 → 991 (drawer 1,284 → 567); Character Sheets 2,042 → 249; CSS as 3.32a. Workspace misses the 600 target; author accepted it (2026-11-12): line targets are aims, not hard limits |
@@ -433,7 +433,7 @@ messages).
 | 3.64 | Backup store list in one place (K3) | 3 | XS | Done `50b2db9` — local Cypress: world-canvas renderer crashed after mutation edits to watched files (passed alone after a dev-server reload); second full run clean |
 | 3.65 | Cleanliness tidy-up sweep (K5, K8) | 3 | XS | Done `bf6e112` — plus one type-key rule (non-Latin names); uses link entries only on save reusable |
 | 3.66 | Scene item plans: one lookup (K4) | 3 | S | Done `440c59d` — missing character is an error for pickups too; resolver entry skipped when it belongs to another item |
-| 3.67 | Desktop is the only shipped target: drop author-facing browser paths | 3 | S | WIP — built `78aec05`, CI pending; not a beta gate |
+| 3.67 | Desktop is the only shipped target: drop author-facing browser paths | 3 | S | Done `78aec05` — not a beta gate |
 | 6.1 | Beta build + cohort recruitment | 6 | M | — |
 | 6.2 | Beta feedback triage + fix slices | 6 | ? | — |
 | 6.3 | Release-readiness checklist + RC | 6 | M | — |
