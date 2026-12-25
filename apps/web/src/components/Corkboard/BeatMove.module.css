@@ -1,0 +1,48 @@
+/* Move a beat to another card: the chooser on a beat, and the notice with Undo. */
+
+.chooser {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.chooserLabel {
+  font-size: 0.84rem;
+  color: var(--color-text-secondary);
+}
+
+.chooserSelect {
+  min-width: 0;
+  max-width: min(18rem, 100%);
+}
+
+/* Sticks to the bottom of a long beat list, so Undo is in view wherever the move was made. */
+.region {
+  position: sticky;
+  bottom: 0.75rem;
+  outline: none;
+}
+
+.region:empty {
+  position: static;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+  padding: 0.6rem 0.75rem;
+}
+
+.message {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

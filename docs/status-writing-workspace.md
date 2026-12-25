@@ -300,6 +300,11 @@
   open scene. A scene created from an accepted planning-chat scene proposal
   (4.86) starts empty; for that session, **Draft this scene** starts from the
   proposal's goal instead of the card's summary and plot points.
+- A beat can move to another chapter card from the route or the quick modal
+  (4.109): **Move to card…** lists the other cards, the beat goes to the end of
+  the chosen one, and a notice says where it went and offers one Undo. Card
+  autosave writes every card and deletion in one transaction, so a move is
+  stored whole or not at all.
 - Corkboard chapter-card records are included in project backup snapshots and restore paths.
 - Corkboard now includes a read-only Story Dashboard derived entirely from
   saved manuscript text, accepted state events, configured rules, and explicit

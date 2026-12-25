@@ -7,7 +7,7 @@ import {
   saveEntity,
   saveCharacterSheet,
   saveWritingDocument,
-  saveChapterCard
+  saveChapterCards
 } from '../services/storage';
 import type {CharacterSnapshot} from '../services/state/characterSnapshot';
 import {StatPinPanel} from './StatPinPanel';
@@ -68,7 +68,7 @@ describe('StatPinPanel', () => {
         updatedAt: order
       });
     }
-    await saveChapterCard({
+    await saveChapterCards([{
       id: 'pin-chapter-2',
       projectId,
       title: 'Into the Vault',
@@ -79,7 +79,7 @@ describe('StatPinPanel', () => {
       plotPoints: [],
       createdAt: 1,
       updatedAt: 1
-    });
+    }]);
   });
 
   beforeEach(() => {
