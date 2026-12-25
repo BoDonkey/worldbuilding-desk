@@ -184,7 +184,7 @@ export const WorldBibleEntityList = (props: WorldBibleEntityListProps) => {
                           : 'Create linked Source Note'}
                     </button>
                     <button
-                      onClick={() => handleDeleteEntity(entity.id)}
+                      onClick={() => void handleDeleteEntity(entity.id)}
                       disabled={deletingEntityId === entity.id}
                       className={shared.deleteButton}
                     >

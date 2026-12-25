@@ -94,6 +94,50 @@ describe('Character card import (4.69)', () => {
     cy.contains('h1', 'World Bible').should('be.visible');
   });
 
+  it('offers to delete the imported notes with the character, and labels them on the Canvas', () => {
+    const importOren = () => {
+      openCardImport().within(() => {
+        cy.get('input[type="file"]').selectFile(
+          {contents: Cypress.Buffer.from(JSON.stringify(card('Oren Vale'))), fileName: 'oren.json', mimeType: 'application/json'},
+          {force: true}
+        );
+        cy.contains('button', 'Create draft character').click();
+      });
+      cy.get('[role="dialog"]').contains('Created a draft character, Oren Vale.');
+      cy.get('[role="dialog"]').contains('button', /^(Done|Close)$/).click();
+    };
+    const askToDelete = () => {
+      cy.contains('li', 'Oren Vale').contains('button', 'Delete').click();
+      cy.contains('[role="dialog"]', 'Delete this entity?').as('confirm')
+        .should('contain.text', 'Character card: Oren Vale').and('contain.text', 'Oren Vale lorebook: Salt Point');
+      cy.get('@confirm').contains('label', 'Also delete these 2 Source Notes').find('input').should('not.be.checked');
+    };
+    const noteTitles = () => readStore<StoredNote>('lore_documents')
+      .then((notes) => notes.map((note) => note.title).filter((title) => title.includes('Oren Vale')));
+
+    importOren();
+    askToDelete();
+    cy.screenshot('delete-with-notes', {capture: 'viewport'});
+    cy.get('@confirm').contains('button', /^Delete$/).click();
+    cy.contains('Entry deleted.').should('be.visible');
+    noteTitles().should('have.length', 2);
+
+    cy.visit('/world-canvas');
+    cy.contains('summary', 'Suggested references').click();
+    cy.contains('[data-canvas-reference^="source-note:"]', 'Character card: Oren Vale')
+      .should('contain.text', 'Source Note from an imported character card');
+    cy.screenshot('canvas-intro', {capture: 'viewport'});
+
+    cy.visit('/world-bible');
+    importOren();
+    askToDelete();
+    cy.get('@confirm').contains('label', 'Also delete these 2 Source Notes').click();
+    cy.get('@confirm').contains('button', /^Delete$/).click();
+    cy.contains('Entry and its imported Source Notes deleted.').should('be.visible');
+    // The two kept by the first delete are still there; the second import's are gone.
+    noteTitles().should('have.length', 2);
+  });
+
   it('imports a PNG card as a draft character and Source Notes after a preview', () => {
     openCardImport().within(() => {
       cy.get('input[type="file"]').selectFile(

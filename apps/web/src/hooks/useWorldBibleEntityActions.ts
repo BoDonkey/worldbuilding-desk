@@ -5,6 +5,8 @@ import {
   deleteEntity,
   deleteAliasesForEntity,
   deleteEntityImagesForEntity,
+  getLoreDocumentLinksByProject,
+  getLoreDocumentsByProject,
   type ConsistencyAlias
 } from '../services/storage';
 import type {
@@ -29,6 +31,7 @@ import type {
   ShodhMemoryProvider
 } from '../services/shodh/ShodhMemoryService';
 import type {ConfirmRequest} from './useConfirmDialog';
+import {deleteCharacterCardNotes, findCharacterCardNotes} from '../services/characterCards/characterCardNotes';
 import {describeError} from '../services/errors';
 import {saveWorldBibleRecord} from '../services/worldBible/worldBibleRecordSave';
 
@@ -283,13 +286,27 @@ export const useWorldBibleEntityActions = ({
   );
 
   const handleDeleteEntity = useCallback(
-    (id: string) => {
+    async (id: string) => {
+      // Notes left by a character card import would go on being suggested as references (4.113).
+      const cardNotes = activeProject
+        ? await Promise.all([
+            getLoreDocumentsByProject(activeProject.id),
+            getLoreDocumentLinksByProject(activeProject.id)
+          ]).then(([notes, links]) => findCharacterCardNotes(id, notes, links)).catch(() => [])
+        : [];
       requestConfirm({
         title: 'Delete this entity?',
-        message: 'This removes the World Bible record, its aliases, and its images.',
+        message: 'This removes the World Bible record, its aliases, and its images.' +
+          (cardNotes.length ? ' The Source Notes imported with its character card are kept unless you choose otherwise.' : ''),
+        ...(cardNotes.length ? {
+          option: {
+            label: cardNotes.length === 1 ? 'Also delete this Source Note' : `Also delete these ${cardNotes.length} Source Notes`,
+            items: cardNotes.map((note) => note.title)
+          }
+        } : {}),
         confirmLabel: 'Delete',
         variant: 'danger',
-        onConfirm: async () => {
+        onConfirm: async (alsoDeleteNotes) => {
           setDeletingEntityId(id);
           setFeedback(null);
           try {
@@ -310,7 +327,11 @@ export const useWorldBibleEntityActions = ({
               prev.filter((alias) => alias.targetType !== 'entity' || alias.targetId !== id)
             );
             if (editingId === id) resetForm();
-            setFeedback({tone: 'success', message: 'Entry deleted.'});
+            if (alsoDeleteNotes) await deleteCharacterCardNotes(cardNotes, ragService);
+            setFeedback({
+              tone: 'success',
+              message: alsoDeleteNotes ? 'Entry and its imported Source Notes deleted.' : 'Entry deleted.'
+            });
           } catch (error) {
             const message =
               describeError(error, 'Unable to delete entry.');

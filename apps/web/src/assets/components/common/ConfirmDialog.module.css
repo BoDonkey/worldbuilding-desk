@@ -31,6 +31,21 @@
   line-height: 1.5;
 }
 
+.option label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.option ul {
+  max-height: 30vh;
+  margin: 0.4rem 0 0;
+  padding-left: 2.6rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary);
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;
