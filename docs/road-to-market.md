@@ -2070,3 +2070,13 @@ import card (author still confirms). **Plural matching in project review** —
 4.64 widened singular/plural matching for editor highlighting only; extend to
 unknown-name detection only if dogfood shows `Dhemon` being flagged as
 unknown while `Dhemons` is a record.
+
+From 2026-12-25 dogfooding: **Story dates on chapter cards** — an author with
+a day-by-day story calendar can only keep it in a Source Note and repeat each
+date in the card summary by hand. Likely shape: an optional story date on each
+chapter card, typed by the author and never inferred, plus a read-only view of
+the board grouped by day. Open questions: invented calendars and undated or
+relative time ("three days later"), cards that span several days, whether
+beats need their own dates, and whether the planning chat sees the field.
+Post-v1 under the authored Corkboard expansion rule; promote earlier only by
+author decision.
