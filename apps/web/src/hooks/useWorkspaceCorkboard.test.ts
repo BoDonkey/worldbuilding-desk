@@ -116,3 +116,56 @@ describe('useWorkspaceCorkboard moving a plot point to another card', () => {
     expect(saved[0]).toMatchObject({id: 'arrival', sceneIds: ['s1']});
   });
 });
+
+describe('useWorkspaceCorkboard autosave', () => {
+  const lastSaved = () => vi.mocked(saveChapterCards).mock.calls.at(-1)!;
+  const load = async () => {
+    vi.mocked(saveChapterCards).mockReset().mockResolvedValue(undefined);
+    const hook = renderHook(({projectId}) => useWorkspaceCorkboard(projectId), {initialProps: {projectId: 'p1' as string | null}});
+    await waitFor(() => expect(hook.result.current.corkboardStatus).toBe('saved'));
+    return hook;
+  };
+
+  it('keeps and saves an edit made while an earlier save is running', async () => {
+    const {result} = await load();
+    let finish = () => {};
+    vi.mocked(saveChapterCards).mockImplementationOnce(() => new Promise((resolve) => { finish = () => resolve(); }));
+    act(() => void result.current.updateCorkboardCard('arrival', {summary: 'First'}));
+    await waitFor(() => expect(saveChapterCards).toHaveBeenCalledTimes(1));
+
+    act(() => {
+      void result.current.updateCorkboardCard('arrival', {summary: 'First, then more'});
+      result.current.deleteCorkboardCard('escape');
+    });
+    await act(async () => finish());
+    expect(result.current.corkboardCards[0]!.summary).toBe('First, then more');
+
+    await waitFor(() => expect(saveChapterCards).toHaveBeenCalledTimes(2));
+    expect(lastSaved()[0].map((card) => card.id)).toEqual(['arrival', 'heist']);
+    expect(lastSaved()[0][0]!.summary).toBe('First, then more');
+    expect(lastSaved()[1]).toEqual(['escape']);
+    await waitFor(() => expect(result.current.corkboardStatus).toBe('saved'));
+  });
+
+  it('saves a waiting edit when the screen closes', async () => {
+    const {result, unmount} = await load();
+    act(() => {
+      void result.current.updateCorkboardCard('arrival', {summary: 'Last words'});
+      result.current.deleteCorkboardCard('escape');
+    });
+    unmount();
+    expect(saveChapterCards).toHaveBeenCalledTimes(1);
+    expect(lastSaved()[0][0]!.summary).toBe('Last words');
+    expect(lastSaved()[1]).toEqual(['escape']);
+  });
+
+  it('saves a waiting edit when the project changes, and nothing when there is no edit', async () => {
+    const {result, rerender, unmount} = await load();
+    act(() => void result.current.updateCorkboardCard('arrival', {summary: 'Last words'}));
+    rerender({projectId: null});
+    expect(saveChapterCards).toHaveBeenCalledTimes(1);
+    expect(lastSaved()[0][0]!.summary).toBe('Last words');
+    unmount();
+    expect(saveChapterCards).toHaveBeenCalledTimes(1);
+  });
+});

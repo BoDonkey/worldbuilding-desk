@@ -275,4 +275,23 @@ describe('Corkboard route', () => {
       expect(win.document.documentElement.scrollWidth).to.be.at.most(win.innerWidth);
     });
   });
+
+  it('keeps an edit made just before leaving the Corkboard', () => {
+    cy.visit('/corkboard');
+    cy.contains('button', 'Create first card').click();
+    cy.contains('[role="status"]', 'Corkboard saved').should('be.visible');
+    // One input event and the click run together, well inside the autosave delay.
+    cy.window().then((win) => {
+      const summary = win.document.querySelector<HTMLTextAreaElement>('textarea[placeholder*="What changes"]')!;
+      const link = Array.from(win.document.querySelectorAll<HTMLElement>('nav a, nav button'))
+        .find((element) => element.textContent?.includes('Workspace'))!;
+      // The native setter, because React ignores an input event whose value it set itself.
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(summary), 'value')!.set!.call(summary, 'The bridge falls.');
+      summary.dispatchEvent(new (win as unknown as typeof globalThis).Event('input', {bubbles: true}));
+      link.click();
+    });
+    cy.contains('h1', 'Writing Workspace').should('be.visible');
+    cy.visit('/corkboard');
+    cy.get('textarea[placeholder*="What changes"]').should('have.value', 'The bridge falls.');
+  });
 });

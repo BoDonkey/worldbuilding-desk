@@ -363,6 +363,7 @@ messages).
 | 4.107 | Tooltips for Workspace controls | 4 | S | Done `cef47b6` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.108 | Writing coach replies: readable and easy to expand | 4 | S | Done `280ea36` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.109 | Corkboard: move a beat to another card | 4 | S | WIP — built `74d4e33`, full local suite green; not pushed, CI pending; pre-beta (author decision, 2026-12-25); from 2026-12-25 dogfood |
+| 4.110 | Corkboard autosave: stop losing edits | 4 | XS | WIP — found while building 4.109 (2026-12-25) |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1775,6 +1776,18 @@ Movement checks are review findings, never blocks.
   - **Verify.** Fast battery; hook tests for the move, renumbering, Undo, and
     a failed save; a Corkboard Cypress spec that moves a beat and reloads;
     keyboard use of the control; screenshots of both surfaces.
+
+- **4.110 Corkboard autosave: stop losing edits.** Found while building 4.109
+  and reproduced in tests. Autosave waits half a second after an edit, and
+  could lose work in two ways: an edit made while a save was running was
+  overwritten when that save finished, and an edit made in the half second
+  before leaving the Corkboard (or switching project) was never saved.
+  - **Fix.** In `useWorkspaceCorkboard`, a finished save no longer replaces
+    newer edits, and a waiting edit is written when the screen closes or the
+    project changes. If that last write fails, a toast says so. Quitting the
+    app inside the half second can still lose the edit.
+  - **Verify.** Full tier; hook tests for both cases; a Cypress test that
+    edits and leaves at once.
 
 ### Phase 5 — Release engineering
 
