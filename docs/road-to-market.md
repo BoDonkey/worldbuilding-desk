@@ -367,7 +367,7 @@ messages).
 | 4.111 | Corkboard: import an outline | 4 | M | Done `fc07f01` — author decision, 2026-12-25; from 2026-12-25 dogfood |
 | 4.112 | Layout check: no control cut off, on any page | 4 | M | WIP — built `2a089d6`, CI pending; from 2026-12-25 dogfood |
 | 4.113 | World Canvas: intro width, and notes left by a deleted card | 4 | S | WIP — built `43467fd`, CI pending; from 2026-12-25 dogfood |
-| 4.114 | Reload keeps the game-system pages open | 4 | XS | WIP — started 2026-12-25; found while building 4.112 |
+| 4.114 | Reload keeps the game-system pages open | 4 | XS | WIP — built `0016864`, CI pending; found while building 4.112 |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
