@@ -12,9 +12,9 @@ const uiScopes = [
   [/^apps\/web\/src\/(components\/Settings\/|assets\/components\/(Settings\/|AISettings\.module\.css$)|styles\/SettingsRoute\.module\.css$)/,
     ['ai-provider-setup', 'consultation-budget', 'scene-drafts', 'character-lab', 'layout-check']],
   [/^apps\/web\/src\/(components\/SourceNotes\/)/,
-    ['lore-documents', 'world-bible-import', 'world-canvas', 'canon-decisions', 'ask-project', 'layout-check']],
+    ['lore-documents', 'world-bible-import', 'world-canvas', 'world-canvas-ai', 'canon-decisions', 'ask-project', 'layout-check']],
   [/^apps\/web\/src\/(components\/Corkboard\/|styles\/CorkboardRoute\.module\.css$)/,
-    ['corkboard-route', 'workspace-corkboard-links', 'post-merge-smoke', 'world-canvas', 'layout-check']],
+    ['corkboard-route', 'workspace-corkboard-links', 'post-merge-smoke', 'world-canvas', 'world-canvas-ai', 'layout-check']],
   [/^apps\/web\/src\/styles\/ProjectsRoute\.module\.css$/,
     ['project-deletion', 'portable-data', 'onboarding', 'post-merge-smoke', 'project-vault', 'encrypted-backup', 'layout-check']]
 ];

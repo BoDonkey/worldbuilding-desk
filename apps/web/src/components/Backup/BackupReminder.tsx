@@ -5,8 +5,8 @@ import styles from './BackupReminder.module.css';
 export interface BackupReminderProps {
   project: Pick<Project, 'id' | 'name' | 'lastBackupAt'>;
   now: number;
-  /** Shown when the browser has not agreed to keep SagaSpine data. */
-  storageNote?: string | null;
+  /** Why automatic backups are not running, when they are paused. */
+  pausedNote?: string | null;
   busy?: boolean;
   onBackUp: () => void;
   onSnooze: () => void;
@@ -16,12 +16,12 @@ export interface BackupReminderProps {
  * The quiet backup reminder (4.93) on Projects and at the top of the
  * Workspace. Never modal: it sits in the page and writing goes on around it.
  */
-export function BackupReminder({project, now, storageNote, busy, onBackUp, onSnooze}: BackupReminderProps) {
+export function BackupReminder({project, now, pausedNote, busy, onBackUp, onSnooze}: BackupReminderProps) {
   return (
     <section className={styles.reminder} aria-label={`Backup reminder for ${project.name}`} data-testid='backup-reminder'>
       <div className={styles.message}>
         <span>{describeBackupReminder(project, now)}</span>
-        {storageNote ? <span className={styles.note}>{storageNote}</span> : null}
+        {pausedNote ? <span className={styles.note}>{pausedNote}</span> : null}
       </div>
       <div className={styles.actions}>
         <button type='button' onClick={onBackUp} disabled={busy}>

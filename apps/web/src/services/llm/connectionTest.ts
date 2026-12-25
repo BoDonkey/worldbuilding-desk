@@ -247,11 +247,7 @@ function localServerFailure(
   return {
     tone: 'error',
     summary: unreachable
-      ? `Could not reach the local model server at ${apiBase}. Check that it is running${
-          typeof window !== 'undefined' && !window.electronAPI
-            ? ', and that it allows requests from this page (CORS) in the browser build'
-            : ''
-        }.`
+      ? `Could not reach the local model server at ${apiBase}. Check that it is running.`
       : message,
     details,
     detectedModels: listed ?? undefined

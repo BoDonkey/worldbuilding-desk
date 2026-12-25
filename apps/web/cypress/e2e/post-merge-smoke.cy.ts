@@ -908,7 +908,7 @@ describe('Post-merge smoke checklist', () => {
 
     // 3.24b: in the browser the backup came from, import makes an independent copy.
     cy.contains('h2', 'Backup Import Preview').should('be.visible');
-    cy.contains('[role="note"]', '“Cypress Smoke Project” is already in this browser.');
+    cy.contains('[role="note"]', '“Cypress Smoke Project” is already on this computer.');
     cy.contains('button', 'Apply Import').click();
     cy.contains('[role="status"]', 'Count check passed.').should('be.visible');
     cy.contains('strong', 'Cypress Smoke Project (Imported)').should('be.visible');

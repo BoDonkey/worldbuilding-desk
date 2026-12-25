@@ -178,16 +178,14 @@ exploratory Canvas content as World Bible canon.
 ## 1b. Local Model Server (slice 4.67)
 
 Automated tests stub the server; run this against a real one before relying on
-a server the author names (KoboldCPP, LM Studio, or `llama-server`), in both
-the desktop app and the browser build.
+a server the author names (KoboldCPP, LM Studio, or `llama-server`), in the
+desktop app.
 
 1. Start the server with a model loaded. In Settings → AI Settings choose
    `Local server (OpenAI-compatible)`, enter its address (KoboldCPP
    `http://localhost:5001/v1`, LM Studio `http://localhost:1234/v1`, llama.cpp
    `http://localhost:8080/v1`), and press `Test connection`. Expect success
-   and, where the server lists models, `Use <model>` buttons. In the browser
-   build a CORS refusal shows as "Could not reach…"; LM Studio needs CORS
-   turned on.
+   and, where the server lists models, `Use <model>` buttons.
 2. Talk to a character in the Character Lab. The dialog says "Runs on your
    local model server. Nothing leaves this computer." and the reply streams.
    A thinking model's reasoning shows while it runs and is not kept.

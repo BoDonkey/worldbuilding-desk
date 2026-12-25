@@ -1,5 +1,5 @@
 // Custom AI actions in the selection menu (Slice 5.19).
-const ANTHROPIC_STREAM = 'http://localhost:3001/api/anthropic/stream';
+const ANTHROPIC_STREAM = 'https://api.anthropic.com/v1/messages';
 
 const anthropicReply = (text: string) => ({
   statusCode: 200,
