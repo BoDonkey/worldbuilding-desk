@@ -4,6 +4,7 @@ import {
   getChapterCardsByProjectId,
   saveChapterCards
 } from '../services/storage';
+import {pushAppToast} from '../store/notificationStore';
 
 export type CorkboardSaveStatus = 'idle' | 'loading' | 'saving' | 'saved' | 'error';
 
@@ -32,6 +33,18 @@ export function useWorkspaceCorkboard(projectId: string | null) {
   const [isHydrated, setHydrated] = useState(false);
   const [isDirty, setDirty] = useState(false);
   const deletedIdsRef = useRef<Set<string>>(new Set());
+  /** Edits not stored yet, for writing when the screen closes or the project changes. */
+  const unsavedRef = useRef<{cards: ChapterCard[]; deletions: string[]} | null>(null);
+
+  // Declared first, so it runs before the load below resets the board.
+  useEffect(() => () => {
+    const unsaved = unsavedRef.current;
+    unsavedRef.current = null;
+    if (!unsaved) return;
+    saveChapterCards(normalizeCardOrders(unsaved.cards), unsaved.deletions).catch(() => {
+      pushAppToast({tone: 'error', message: 'Your last Corkboard changes could not be saved.'});
+    });
+  }, [projectId]);
 
   useEffect(() => {
     if (!projectId) {
@@ -78,27 +91,35 @@ export function useWorkspaceCorkboard(projectId: string | null) {
   }, [projectId]);
 
   useEffect(() => {
-    if (!projectId || !isHydrated || !isDirty) return;
+    if (!projectId || !isHydrated || !isDirty) {
+      unsavedRef.current = null;
+      return;
+    }
 
+    // Set once a newer edit replaces this one; that edit has its own save coming.
+    let superseded = false;
+    unsavedRef.current = {cards, deletions: Array.from(deletedIdsRef.current)};
     setStatus('saving');
     const timeoutId = window.setTimeout(() => {
       const cardsToSave = normalizeCardOrders(cards);
       const deletions = Array.from(deletedIdsRef.current);
       saveChapterCards(cardsToSave, deletions)
         .then(() => {
-          const now = Date.now();
+          deletions.forEach((id) => deletedIdsRef.current.delete(id));
+          if (superseded) return;
+          unsavedRef.current = null;
           setCards(cardsToSave);
-          deletedIdsRef.current = new Set();
           setDirty(false);
-          setLastSavedAt(now);
+          setLastSavedAt(Date.now());
           setStatus('saved');
         })
         .catch(() => {
-          setStatus('error');
+          if (!superseded) setStatus('error');
         });
     }, 500);
 
     return () => {
+      superseded = true;
       window.clearTimeout(timeoutId);
     };
   }, [cards, isDirty, isHydrated, projectId]);
