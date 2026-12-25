@@ -364,7 +364,7 @@ messages).
 | 4.108 | Writing coach replies: readable and easy to expand | 4 | S | Done `280ea36` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.109 | Corkboard: move a beat to another card | 4 | S | Done `74d4e33` — pre-beta (author decision, 2026-12-25); from 2026-12-25 dogfood |
 | 4.110 | Corkboard autosave: stop losing edits | 4 | XS | WIP — built `59cfabb`, CI pending; found while building 4.109 (2026-12-25) |
-| 4.111 | Corkboard: import an outline | 4 | M | WIP — author decision, 2026-12-25; from 2026-12-25 dogfood |
+| 4.111 | Corkboard: import an outline | 4 | M | WIP — built `fc07f01`, CI pending; author decision, 2026-12-25; from 2026-12-25 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
