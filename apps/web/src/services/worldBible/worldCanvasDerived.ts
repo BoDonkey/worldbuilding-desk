@@ -7,6 +7,7 @@ import type {
   WorldCanvasLensKind,
   WorldEntity
 } from '../../entityTypes';
+import {isCharacterCardNote} from '../characterCards/characterCardNotes';
 import {isLocationCategory} from './locationCategory';
 import {isSystemNegativeSpaceCategory} from './systemNegativeSpace';
 
@@ -196,7 +197,9 @@ export function deriveWorldCanvasReferencePalette(
           id: document.id,
           sourceType: 'source-note',
           lensKind,
-          origin: `Source Note kind: ${document.kind}`,
+          origin: isCharacterCardNote(document)
+            ? 'Source Note from an imported character card'
+            : `Source Note kind: ${document.kind}`,
           rule: 'Suggested because this Source Note type maps to this lens.'
         });
       }

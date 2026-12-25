@@ -1,4 +1,5 @@
 import {useRef} from 'react';
+import type {ReactNode} from 'react';
 import {useEscapeToClose} from '../../hooks/useEscapeToClose';
 import {useFocusTrap} from '../../hooks/useFocusTrap';
 import styles from '../../assets/components/common/ConfirmDialog.module.css';
@@ -16,6 +17,8 @@ export interface ConfirmDialogProps {
    * etc.). Defaults to the app's standard primary button styling.
    */
   variant?: 'default' | 'danger';
+  /** Shown between the message and the buttons. */
+  children?: ReactNode;
 }
 
 /**
@@ -32,7 +35,8 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   onConfirm,
   onCancel,
-  variant = 'default'
+  variant = 'default',
+  children
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -67,6 +71,7 @@ export function ConfirmDialog({
         <p id='confirm-dialog-message' className={styles.message}>
           {message}
         </p>
+        {children}
         <div className={styles.actions}>
           <button type='button' className={styles.cancelButton} onClick={onCancel}>
             {cancelLabel}
