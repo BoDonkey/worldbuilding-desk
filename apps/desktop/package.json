@@ -80,6 +80,8 @@
     }
   },
   "dependencies": {
-    "electron-updater": "6.8.10"
+    "dictionary-en": "4.0.0",
+    "electron-updater": "6.8.10",
+    "nspell": "2.1.5"
   }
 }

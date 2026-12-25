@@ -23,6 +23,7 @@ test('loads the bundled renderer from disk under its Content-Security-Policy', a
     'onLLMComplete',
     'onLLMError',
     'providerKeys',
+    'spellCheck',
     'updates'
   ]);
   // Scheduled backups (4.94): no method takes a folder or path.
@@ -31,6 +32,13 @@ test('loads the bundled renderer from disk under its Content-Security-Policy', a
       Object.keys((window as unknown as {electronAPI: {backups: object}}).electronAPI.backups).sort()
     )
   ).toEqual(['chooseFolder', 'closeRunFinished', 'get', 'onChange', 'onRunBeforeClose', 'recordRun', 'setPreferences', 'write']);
+
+  // Spell check (4.104): words only, never a path.
+  expect(
+    await page.evaluate(() =>
+      Object.keys((window as unknown as {electronAPI: {spellCheck: object}}).electronAPI.spellCheck).sort()
+    )
+  ).toEqual(['addWord', 'get', 'isMisspelled', 'onChange', 'removeWord', 'setEnabled', 'setProjectWords', 'suggest']);
 
   expect(desktop.rendererErrors).toEqual([]);
 });

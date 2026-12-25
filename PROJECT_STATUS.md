@@ -125,6 +125,12 @@ Under the hood, the app still includes rich systems for world data, rules, chara
   Snapshots, leaving the scene unchanged; there **Use this version** puts it
   in place in one step (4.105), or it can be reopened beside the original.
   No AI and no schema change.
+- Spell check (slice 4.104, desktop): the app's own checker and bundled
+  English dictionary; World Bible names are never underlined; suggestions and
+  **Add to dictionary** on right-click in the manuscript and in other fields;
+  added words kept for all projects in the data folder and listed in
+  **Settings → Reading & Editor**, where **Check spelling** turns it off. No
+  system dictionary and no download.
 - Full current behavior:
   [`docs/status-writing-workspace.md`](docs/status-writing-workspace.md).
   Update it, not this file, when Workspace behavior changes.

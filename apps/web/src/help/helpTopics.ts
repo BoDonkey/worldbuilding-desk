@@ -49,6 +49,10 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         kind: 'paragraph',
+        text: 'In the desktop app, misspelled words are underlined as you write. Right-click one for suggestions, or **Add to dictionary** to keep the word for every project. Names in your World Bible are never underlined. **Settings → Reading & Editor** lists the words you added and has **Check spelling** to turn it off.'
+      },
+      {
+        kind: 'paragraph',
         text: '**Focus mode** hides everything in Workspace but the scene and a word count. Use the **Focus mode** button under the editor, the command palette, or **Cmd/Ctrl+Shift+F**; press **Escape** or **Leave focus mode** to come back. Writing still saves and is still reviewed. **Settings → Reading & Editor** can start Workspace in focus mode, and turn on **Typewriter scrolling**, which keeps the line you are typing a third of the way down the editor.'
       }
     ],

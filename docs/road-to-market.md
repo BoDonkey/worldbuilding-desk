@@ -357,7 +357,7 @@ messages).
 | 4.101 | DOCX manuscript format | 4 | M | Done `bcb461b` — pre-beta (author decision, 2026-11-28); after 4.98 |
 | 4.102 | World Bible record: Images at the top | 4 | XS | Done `8de68b7` |
 | 4.103 | Find in scene: Next and Previous scroll to the match | 4 | XS | Done `3eb2725` |
-| 4.104 | Spell check in the editors | 4 | M | — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood; app-owned checker and dictionary (author decision, 2026-12-21), spike first |
+| 4.104 | Spell check in the editors | 4 | M | Done `6af72de` — pre-beta (author decision, 2026-12-05); from 2026-12-05 dogfood; app-owned checker and dictionary (author decision, 2026-12-21), spike first |
 | 4.105 | Passage alternatives: clear names and a one-step Use this version | 4 | XS | Done `22deb27` — the refusal points to Copy, not Open beside original (which would be refused too) |
 | 4.106 | World Bible small fixes: clipped section pill, onboarding copy | 4 | XS | Done `d28d9ce` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.107 | Tooltips for Workspace controls | 4 | S | Done `cef47b6` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
@@ -1656,6 +1656,30 @@ Movement checks are review findings, never blocks.
     restores it); a character's name is not underlined; Add to dictionary
     survives a restart and leaves the system dictionary unchanged; the
     setting turns underlines off. Screenshots on macOS and Windows.
+  - **Spike result (2026-12-21/22, draft PR #185, closed).** The provider
+    works in Electron 43 on macOS and Windows, packaged. The checker is
+    nspell 2.1.5 (MIT) with dictionary-en 4.0.0 (SCOWL, MIT and BSD; its
+    license file ships beside it in the app). It runs in the main process,
+    because the sandboxed preload cannot load it, and the preload's provider
+    sends words over IPC. The dictionary loads in about 35 ms (84 ms on the
+    Windows runner), a batch checks in under 0.5 ms, a suggestion takes about
+    1 ms, and the app grows by 603 KB. typo-js was rejected: suggestions took
+    up to 432 ms. Chromium fills `misspelledWord` on right-click but no
+    suggestions, so the app supplies them.
+  - **As built.** How Chromium behaves shaped three choices:
+    - It checks the whole scene when the author clicks into the editor, then
+      only text that changes, and never checks again on its own. So
+      spellcheck stays off until the open project's names reach the checker.
+      A name saved mid-session is accepted from then on; a copy already
+      underlined clears when that text is edited.
+    - Add to dictionary saves the word, then types it over itself so
+      Chromium checks it again and the underline clears.
+    - The halves of contractions Chromium sends apart (`doesn`, `ve`), a
+      possessive of a name or added word (`Sera's`), and words with digits
+      are accepted. Two swapped neighbouring letters (`teh`) are suggested
+      first, which nspell alone misses.
+    - The selection menu now refits when it grows and keeps clear of the
+      side rail, which covered its first suggestion.
 
 - **4.105 Passage alternatives: clear names and a one-step Use this
   version.** Pre-beta (author decision, 2026-12-05). From the 2026-12-05
