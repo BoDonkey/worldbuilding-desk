@@ -12,6 +12,7 @@ import {
   releasePageUrl,
   type UpdateSnapshot
 } from './updates';
+import packageJson from '../../package.json';
 
 class FakeUpdater extends EventEmitter {
   autoDownload = true;
@@ -121,6 +122,11 @@ describe('UpdateController', () => {
     await controller.check();
     updater.downloadUpdate.mockRejectedValueOnce(new Error('sha512 checksum mismatch'));
     expect((await controller.download()).status).toEqual({state: 'error', message: DOWNLOAD_FAILED_MESSAGE});
+  });
+
+  it('links to the same repository that updates are published to', () => {
+    const [{owner, repo}] = packageJson.build.publish;
+    expect(RELEASES_URL).toBe(`https://github.com/${owner}/${repo}/releases`);
   });
 
   it('rejects a malformed version instead of offering it', async () => {

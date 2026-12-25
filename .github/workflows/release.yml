@@ -2,7 +2,8 @@ name: Release
 
 # Slice 5.1: pushing a tag like v0.2.0 builds installers and the update
 # manifests electron-updater reads (latest*.yml) and uploads them to a DRAFT
-# GitHub release. Installed apps never see a draft; an update reaches authors
+# release in the public BoDonkey/sagaspine-releases repo (5.20), using the
+# RELEASES_TOKEN secret, which can write to that repo only. Installed apps never see a draft; an update reaches authors
 # only when someone reviews the draft and publishes it.
 # Builds stay unsigned through the beta (5.2); until macOS builds are signed,
 # macOS opens the release page instead of installing in place.
@@ -29,11 +30,26 @@ jobs:
             echo "Tag $GITHUB_REF_NAME does not match apps/desktop/package.json ($expected)." >&2
             exit 1
           fi
+      # One draft, made before the builds: each platform's job would otherwise
+      # create its own. electron-builder skips a published version without failing.
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_REPO: BoDonkey/sagaspine-releases
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "The RELEASES_TOKEN secret is missing. See docs/release-process.md." >&2
+            exit 1
+          fi
+          drafts="$(gh api --paginate "repos/$GH_REPO/releases" --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\") | .draft")"
+          case "$drafts" in
+            true) echo "Using the existing draft for $GITHUB_REF_NAME." ;;
+            '') gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" --notes '' ;;
+            *) echo "$GITHUB_REF_NAME is already published, or has more than one draft." >&2; exit 1 ;;
+          esac
 
   build:
     needs: version
-    permissions:
-      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -61,6 +77,6 @@ jobs:
       - name: Package and upload to the draft release
         working-directory: apps/desktop
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: pnpm exec electron-builder ${{ matrix.targets }} --publish always

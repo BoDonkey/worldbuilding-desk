@@ -393,7 +393,7 @@ messages).
 | 5.17 | Writing-flow stability + assistant continuity | 5 | L | Done `dc0460c` |
 | 5.18 | Per-project AI switches (coaching, prose) | 5 | M | Done `bee5089` |
 | 5.19 | Custom AI actions in the selection menu | 5 | M | Done `da9ed97` |
-| 5.20 | Public release host for builds and updates | 5 | S | — before 6.1 and before the repo goes private (raised 2026-11-29) |
+| 5.20 | Public release host for builds and updates | 5 | S | WIP — started 2026-12-25; before 6.1 and before the repo goes private (raised 2026-11-29) |
 | 5.21 | Trim CI for a private repo | 5 | XS | — after 5.20, before the repo goes private (raised 2026-11-29) |
 | 5.22 | SagaSpine app icon in place of Electron's | 5 | S | Done `cf2cf40` — before 6.1 (from 2026-12-05 dogfood) |
 | 3.32 | Break up the oversized route files along feature seams | 3 | L | Done `0145d97` — World Bible 2,145 → 596; Lore 1,766 → 194; Workspace 1,841 → 991 (drawer 1,284 → 567); Character Sheets 2,042 → 249; CSS as 3.32a. Workspace misses the 600 target; author accepted it (2026-11-12): line targets are aims, not hard limits |
@@ -1940,8 +1940,7 @@ Movement checks are review findings, never blocks.
   **Hosting (plan, 2026-11-23):** a plain static site on Cloudflare Pages
   (free) at `sagaspine.com`, with `saga-spine.com` redirecting to it. No
   website backend: checkout is the provider's hosted page; downloads and the
-  auto-update feed stay on GitHub Releases, which is free while the repo is
-  public; the demo video is embedded from a video host or served as a static
+  auto-update feed come from the public `sagaspine-releases` repo (5.20); the demo video is embedded from a video host or served as a static
   file. Include the public terms, privacy, and refund pages and a visible
   support address that merchant approval requires; forward the address with
   Cloudflare Email Routing. A beta signup form, if wanted, is a small Worker
@@ -2071,7 +2070,10 @@ Movement checks are review findings, never blocks.
   - **Option B:** Cloudflare R2 with electron-builder's `generic` provider.
     This fits the 2026-11-23 hosting plan (5.7, 5.9 on Cloudflare), but
     needs a bucket, a public URL, and upload credentials in CI.
-  - **Decide before building:** A or B. Either way, installs from earlier
+  - **Decided (author, 2026-12-25): A**, `BoDonkey/sagaspine-releases`. No
+    release was ever published from this repo, so no released build uses the
+    old feed.
+  - **Decide before building (done):** A or B. Either way, installs from earlier
     releases still look at the old feed; check what an installed beta build
     does after the move. Update the release-page links, the "first launch"
     steps in `docs/release-process.md`, and 5.9's download path.
