@@ -95,6 +95,22 @@ interface SeedCharacterSheet {
   updatedAt: number;
 }
 
+/** Database work can wait a long time on a busy CI machine; Cypress allows 4s by default. */
+const DATABASE_TIMEOUT_MS = 20_000;
+
+/** Runs database work, and names the step it was on if it stalls. */
+function withDatabaseSteps<T>(work: (step: (name: string) => void) => PromiseLike<T>): Promise<T> {
+  let current = 'starting';
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stalled = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`Test database work stalled while ${current}.`)),
+      DATABASE_TIMEOUT_MS - 1_000
+    );
+  });
+  return Promise.race([work((name) => { current = name; }), stalled]).finally(() => clearTimeout(timer));
+}
+
 function resetDatabase(win: Window): Promise<void> {
   return new Promise((resolve, reject) => {
     const deleteRequest = win.indexedDB.deleteDatabase(DB_NAME);
@@ -153,7 +169,7 @@ function seedRecords(params: {
 }
 
 Cypress.Commands.add('seedSmokeProjectData', () => {
-  return cy.window({log: false}).then((win) => {
+  return cy.window({log: false}).then({timeout: DATABASE_TIMEOUT_MS}, (win) => {
     const now = Date.now();
 
     const project: SeedProject = {
@@ -277,18 +293,19 @@ Cypress.Commands.add('seedSmokeProjectData', () => {
     // Seed by API shape instead of UI clicks to keep e2e flows deterministic and fast.
     win.localStorage.clear();
 
-    return resetDatabase(win)
-      .then(() => openDatabase(win))
-      .then((db) =>
-        seedRecords({
-          db,
-          project,
-          settings,
-          documents,
-          entities,
-          characterSheets
-        }).finally(() => db.close())
-      )
+    return withDatabaseSteps((step) => {
+      step('deleting the old database');
+      return resetDatabase(win)
+        .then(() => {
+          step('creating the new database');
+          return openDatabase(win);
+        })
+        .then((db) => {
+          step('writing the seed records');
+          return seedRecords({db, project, settings, documents, entities, characterSheets})
+            .finally(() => db.close());
+        });
+    })
       .then(() => {
         // App.tsx reads this key to restore active project on load.
         win.localStorage.setItem('activeProject', JSON.stringify(project));
@@ -318,11 +335,14 @@ Cypress.Commands.add('ensureSettingsSectionOpen', (sectionTitle: string) => {
 
 function patchSeededAISettings(patch: Record<string, unknown>) {
   return cy.window().then(
-    (win) =>
+    {timeout: DATABASE_TIMEOUT_MS},
+    (win) => withDatabaseSteps((step) =>
       new Cypress.Promise<void>((resolve, reject) => {
+        step('opening the database to change settings');
         const openRequest = win.indexedDB.open(DB_NAME, DB_VERSION);
         openRequest.onerror = () => reject(openRequest.error);
         openRequest.onsuccess = () => {
+          step('changing the settings');
           const db = openRequest.result;
           const tx = db.transaction(['projectSettings'], 'readwrite');
           const store = tx.objectStore('projectSettings');
@@ -349,7 +369,7 @@ function patchSeededAISettings(patch: Record<string, unknown>) {
             reject(tx.error);
           };
         };
-      })
+      }))
   );
 }
 
@@ -369,12 +389,14 @@ Cypress.Commands.add('setSeededSelectionActions', (actions: Array<Record<string,
 // behind the app's own transactions on a busy machine, so it gets a longer
 // limit than Cypress's 4s default, and a blocked open fails with a reason.
 Cypress.Commands.add('putIndexedDbRecords', (storeName: string, records: Array<{id: string}>) => {
-  return cy.window({log: false}).then({timeout: 20_000}, (win) =>
+  return cy.window({log: false}).then({timeout: DATABASE_TIMEOUT_MS}, (win) => withDatabaseSteps((step) =>
     new Cypress.Promise<void>((resolve, reject) => {
+      step(`opening the database for ${storeName}`);
       const request = win.indexedDB.open(DB_NAME, DB_VERSION);
       request.onerror = () => reject(request.error);
       request.onblocked = () => reject(new Error(`Opening ${DB_NAME} for ${storeName} was blocked.`));
       request.onsuccess = () => {
+        step(`writing to ${storeName}`);
         const db = request.result;
         const tx = db.transaction([storeName], 'readwrite');
         records.forEach((record) => tx.objectStore(storeName).put(record));
@@ -391,7 +413,7 @@ Cypress.Commands.add('putIndexedDbRecords', (storeName: string, records: Array<{
           reject(tx.error ?? new Error(`Writing to ${storeName} was aborted.`));
         };
       };
-    })
+    }))
   );
 });
 
