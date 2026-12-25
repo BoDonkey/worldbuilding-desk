@@ -30,6 +30,12 @@ h1 {
   line-height: 1.1;
 }
 
+/* "width: 100%" includes a text box's padding and border, so it cannot run past its container (4.112). */
+input,
+textarea {
+  box-sizing: border-box;
+}
+
 button {
   border-radius: 8px;
   border: 1px solid var(--color-border);

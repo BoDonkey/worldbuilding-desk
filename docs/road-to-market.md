@@ -363,9 +363,9 @@ messages).
 | 4.107 | Tooltips for Workspace controls | 4 | S | Done `cef47b6` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.108 | Writing coach replies: readable and easy to expand | 4 | S | Done `280ea36` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.109 | Corkboard: move a beat to another card | 4 | S | Done `74d4e33` — pre-beta (author decision, 2026-12-25); from 2026-12-25 dogfood |
-| 4.110 | Corkboard autosave: stop losing edits | 4 | XS | WIP — built `59cfabb`, CI pending; found while building 4.109 (2026-12-25) |
-| 4.111 | Corkboard: import an outline | 4 | M | WIP — built `fc07f01`, CI pending; author decision, 2026-12-25; from 2026-12-25 dogfood |
-| 4.112 | Layout check: no control cut off, on any page | 4 | M | — drafted; author to place (from 2026-12-25 dogfood) |
+| 4.110 | Corkboard autosave: stop losing edits | 4 | XS | Done `59cfabb` — found while building 4.109 (2026-12-25) |
+| 4.111 | Corkboard: import an outline | 4 | M | Done `fc07f01` — author decision, 2026-12-25; from 2026-12-25 dogfood |
+| 4.112 | Layout check: no control cut off, on any page | 4 | M | WIP — started 2026-12-25; from 2026-12-25 dogfood |
 | 4.113 | World Canvas: intro width, and notes left by a deleted card | 4 | S | — drafted; author to place (from 2026-12-25 dogfood) |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
@@ -394,7 +394,7 @@ messages).
 | 5.19 | Custom AI actions in the selection menu | 5 | M | Done `da9ed97` |
 | 5.20 | Public release host for builds and updates | 5 | S | — before 6.1 and before the repo goes private (raised 2026-11-29) |
 | 5.21 | Trim CI for a private repo | 5 | XS | — after 5.20, before the repo goes private (raised 2026-11-29) |
-| 5.22 | SagaSpine app icon in place of Electron's | 5 | S | WIP — built `cf2cf40`, CI pending; before 6.1 (from 2026-12-05 dogfood) |
+| 5.22 | SagaSpine app icon in place of Electron's | 5 | S | Done `cf2cf40` — before 6.1 (from 2026-12-05 dogfood) |
 | 3.32 | Break up the oversized route files along feature seams | 3 | L | Done `0145d97` — World Bible 2,145 → 596; Lore 1,766 → 194; Workspace 1,841 → 991 (drawer 1,284 → 567); Character Sheets 2,042 → 249; CSS as 3.32a. Workspace misses the 600 target; author accepted it (2026-11-12): line targets are aims, not hard limits |
 | 3.32a | Split the World Bible CSS module along component seams | 3 | M | Done `25d0b92` — 19 modules, largest 466 lines; 52 before/after screenshots pixel-identical |
 | 3.33 | Code tour for maintainers | 3 | M | Done `a068e5d` — all six sections at once (3.32 and 3.57–3.60 had finished the route splits); `pnpm check:code-tour` runs in CI |
@@ -1838,12 +1838,18 @@ Movement checks are review findings, never blocks.
   dogfood: a button in AI settings is cut off at the borders, and this kind
   of bug keeps coming back (the character section pills were another).
   - **Check.** A Cypress spec opens every route, the Settings sections, and
-    the main dialogs and drawers at three widths, in both themes. It fails
+    main dialogs and drawers at three widths, with medium and large text (the
+    themes change colors only). It fails
     when a button, link, or field is cut off on any side by its container or
     the window, when a label does not fit, or when a focus ring is clipped.
     Rows that scroll sideways on purpose are listed as exceptions.
   - **Prove it.** The check must catch the reported AI settings button before
     the fix, and the old pill bug when its fix is undone.
+  - **Found.** The reported control is the **AI Settings** section heading:
+    its focus ring was cut off by the section's own box, as on every Settings
+    section. Also the Workspace footer buttons, scene Title, and Scenes
+    drawer buttons; two Settings text areas; and the detected-model buttons.
+    The text boxes shared one cause: `width: 100%` did not include padding.
   - **Fix.** Everything it finds. Where several share a cause, fix the shared
     style or component, not each page.
   - **Out of scope.** Redesigning layouts, and pixel-by-pixel screenshots.
