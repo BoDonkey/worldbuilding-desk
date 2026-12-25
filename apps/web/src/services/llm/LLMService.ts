@@ -210,7 +210,7 @@ export class LLMService {
 
   /**
    * Desktop app: the key stays in the main process, so this only fails fast
-   * when the last known status says no key is saved. Browser build: the key
+   * when the last known status says no key is saved. Dev harness: the key
    * comes from settings (connection test) or the browser key store.
    */
   private resolveHostedKey(provider: HostedProviderId, explicitKey?: string): string | undefined {

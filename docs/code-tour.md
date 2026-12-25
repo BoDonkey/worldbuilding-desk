@@ -18,7 +18,7 @@ traced path updates this tour in the same PR (`AGENTS.md`).
 ## 1. Mental model
 
 ```
- apps/web (React, runs in the browser or in Electron's window)
+ apps/web (React, runs in Electron's window; a plain browser is for tests)
  ┌─────────────────────────────────────────────────────────────────────┐
  │ routes/            one screen each; compose hooks and components     │
  │   │                                                                  │

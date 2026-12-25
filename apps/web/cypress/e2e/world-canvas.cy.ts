@@ -317,8 +317,7 @@ describe('World Canvas', () => {
   });
 
   describe('brainstorming', () => {
-    // The web build streams Anthropic through the local proxy, not api.anthropic.com directly.
-    const ANTHROPIC_STREAM = 'http://localhost:3001/api/anthropic/stream';
+    const ANTHROPIC_STREAM = 'https://api.anthropic.com/v1/messages';
     const anthropicReply = (text: string) => ({
       statusCode: 200,
       headers: {'content-type': 'text/event-stream'},
@@ -343,7 +342,6 @@ describe('World Canvas', () => {
 
     it('explains the missing provider and links to Settings without sending anything', () => {
       cy.intercept('POST', ANTHROPIC_STREAM, cy.spy().as('providerRequest'));
-      cy.intercept('POST', 'https://api.anthropic.com/v1/messages', cy.spy().as('directRequest'));
       openFactionsLens();
 
       cy.contains('section', 'Brainstorm: Factions and institutions').within(() => {
@@ -352,7 +350,6 @@ describe('World Canvas', () => {
         cy.contains('button', 'Ask for tensions and questions').should('be.disabled');
       });
       cy.get('@providerRequest').should('not.have.been.called');
-      cy.get('@directRequest').should('not.have.been.called');
     });
 
     it('asks once, then keeps, adds, and dismisses ideas one at a time', () => {
@@ -516,7 +513,7 @@ describe('World Canvas', () => {
   });
 
   describe('craft-guided coaching', () => {
-    const ANTHROPIC_STREAM = 'http://localhost:3001/api/anthropic/stream';
+    const ANTHROPIC_STREAM = 'https://api.anthropic.com/v1/messages';
     const OLLAMA_CHAT = 'http://localhost:11434/api/chat';
     const anthropicReply = (text: string) => ({
       statusCode: 200,
