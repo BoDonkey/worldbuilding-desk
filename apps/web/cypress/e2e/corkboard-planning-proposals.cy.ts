@@ -1,7 +1,7 @@
 import {DB_NAME, DB_VERSION} from '../../src/services/storage/db';
 
 const PROJECT_ID = 'cypress-project-1';
-const ANTHROPIC_STREAM = 'http://localhost:3001/api/anthropic/stream';
+const ANTHROPIC_STREAM = 'https://api.anthropic.com/v1/messages';
 
 interface StoredPlotPoint {id: string; title: string; notes?: string; order: number}
 interface StoredCard {id: string; title: string; summary: string; order: number; sceneIds?: string[]; plotPoints: StoredPlotPoint[]}

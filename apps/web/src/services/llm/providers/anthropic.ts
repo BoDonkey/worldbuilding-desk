@@ -12,46 +12,46 @@ interface AnthropicProviderConfig {
   apiKey: string;
   model?: string;
   baseUrl?: string;
-  streamingUrl?: string;
 }
 
+/** Used by the dev and test harness only; the desktop app calls providers from its main process. */
 export class AnthropicProvider implements LLMProvider {
   id: AIProviderId = 'anthropic';
   name = 'Anthropic';
   private apiKey: string;
   private model: string;
   private baseUrl: string;
-  private streamingUrl: string;
 
   constructor(config: AnthropicProviderConfig) {
     this.apiKey = config.apiKey;
     this.model = config.model ?? PROVIDER_FALLBACK_MODELS.anthropic ?? 'claude-sonnet-4-20250514';
     this.baseUrl = config.baseUrl ?? 'https://api.anthropic.com/v1/messages';
-    this.streamingUrl = config.streamingUrl ?? 'http://localhost:3001/api/anthropic/stream';
   }
 
-  async generateCompletion(request: LLMRequest): Promise<LLMResponse> {
-    const systemPrompt = buildSystemPromptWithContext(
-      request.context,
-      request.systemPrompt
-    );
-
-    const response = await fetch(this.baseUrl, {
+  private post(request: LLMRequest, stream: boolean): Promise<Response> {
+    return fetch(this.baseUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-api-key': this.apiKey,
-        'anthropic-version': '2023-06-01'
+        'anthropic-version': '2023-06-01',
+        // Anthropic refuses requests from a browser page without this.
+        'anthropic-dangerous-direct-browser-access': 'true'
       },
       body: JSON.stringify({
         model: request.model ?? this.model,
         max_tokens: request.maxTokens || 4096,
         temperature: request.temperature || 0.7,
-        system: systemPrompt,
-        messages: request.messages.filter((m) => m.role !== 'system')
+        system: buildSystemPromptWithContext(request.context, request.systemPrompt),
+        messages: request.messages.filter((m) => m.role !== 'system'),
+        ...(stream ? {stream: true} : {})
       }),
       signal: request.signal
     });
+  }
+
+  async generateCompletion(request: LLMRequest): Promise<LLMResponse> {
+    const response = await this.post(request, false);
 
     if (!response.ok) {
       throw new Error(`Anthropic API error: ${response.statusText}`);
@@ -70,26 +70,7 @@ export class AnthropicProvider implements LLMProvider {
   }
 
   async *streamCompletion(request: LLMRequest): AsyncGenerator<string> {
-    const systemPrompt = buildSystemPromptWithContext(
-      request.context,
-      request.systemPrompt
-    );
-
-    const response = await fetch(this.streamingUrl, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        apiKey: this.apiKey,
-        request: {
-          messages: request.messages.filter((m) => m.role !== 'system'),
-          systemPrompt,
-          maxTokens: request.maxTokens,
-          temperature: request.temperature,
-          model: request.model ?? this.model
-        }
-      }),
-      signal: request.signal
-    });
+    const response = await this.post(request, true);
 
     if (!response.ok) {
       throw new Error(`Anthropic API error: ${response.statusText}`);

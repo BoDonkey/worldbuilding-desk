@@ -84,7 +84,7 @@ describe('context prompt rendering', () => {
     const ollamaBody = JSON.parse(String(ollamaCall[1]?.body));
     const anthropicBody = JSON.parse(String(anthropicCall[1]?.body));
     expect(ollamaBody.messages[0]).toEqual({role: 'system', content: expectedSystem});
-    expect(anthropicBody.request.systemPrompt).toBe(expectedSystem);
+    expect(anthropicBody.system).toBe(expectedSystem);
   });
 
   it('sends context through the desktop bridge inside the system prompt, for every provider', async () => {

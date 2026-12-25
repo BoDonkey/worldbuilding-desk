@@ -432,7 +432,7 @@ messages).
 | 3.64 | Backup store list in one place (K3) | 3 | XS | Done `50b2db9` — local Cypress: world-canvas renderer crashed after mutation edits to watched files (passed alone after a dev-server reload); second full run clean |
 | 3.65 | Cleanliness tidy-up sweep (K5, K8) | 3 | XS | Done `bf6e112` — plus one type-key rule (non-Latin names); uses link entries only on save reusable |
 | 3.66 | Scene item plans: one lookup (K4) | 3 | S | Done `440c59d` — missing character is an error for pickups too; resolver entry skipped when it belongs to another item |
-| 3.67 | Desktop is the only shipped target: drop author-facing browser paths | 3 | S | — not a beta gate; author to place (raised 2026-12-05) |
+| 3.67 | Desktop is the only shipped target: drop author-facing browser paths | 3 | S | WIP — built `78aec05`, CI pending; not a beta gate |
 | 6.1 | Beta build + cohort recruitment | 6 | M | — |
 | 6.2 | Beta feedback triage + fix slices | 6 | ? | — |
 | 6.3 | Release-readiness checklist + RC | 6 | M | — |
