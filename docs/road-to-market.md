@@ -49,7 +49,8 @@ Ollama or configured workflow is fully offline.
 Explicitly **post-v1**: AI item-authoring slices beyond the manual
 description-first path, ruleset-domain adapters, app-wide search expansion,
 Scratchpad organization, other *authored* Corkboard expansion (the *derived*
-dashboard panels of 4.19 and the 4.85/4.86 planning chat are v1), executable ruleset generation, carry
+dashboard panels of 4.19, the 4.85/4.86 planning chat, and moving beats
+between cards, 4.109, are v1), executable ruleset generation, carry
 weight/encumbrance, nonfiction product work, persona/game-engine ecosystems
 beyond the character lab,
 Zod 4 migration, and the craft library beyond tranche 1 (which continues as a
@@ -361,7 +362,7 @@ messages).
 | 4.106 | World Bible small fixes: clipped section pill, onboarding copy | 4 | XS | Done `d28d9ce` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.107 | Tooltips for Workspace controls | 4 | S | Done `cef47b6` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.108 | Writing coach replies: readable and easy to expand | 4 | S | Done `280ea36` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
-| 4.109 | Corkboard: move a beat to another card | 4 | S | — drafted from 2026-12-25 dogfood; **needs author decision:** pre-beta or post-v1 (authored Corkboard expansion is post-v1 by default) |
+| 4.109 | Corkboard: move a beat to another card | 4 | S | — pre-beta (author decision, 2026-12-25); from 2026-12-25 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1745,10 +1746,10 @@ Movement checks are review findings, never blocks.
   - **Verify.** Fast battery; extend the reader tests to the dashboard coach;
     screenshots of a long reply in the drawer and on the dashboard.
 
-- **4.109 Corkboard: move a beat to another card.** Timing not decided:
-  authored Corkboard expansion is post-v1 by default, so this needs an author
-  decision to land pre-beta. From the 2026-12-25 dogfood run: beats only move
-  up and down within one card, so splitting or regrouping chapters means
+- **4.109 Corkboard: move a beat to another card.** Pre-beta (author
+  decision, 2026-12-25), an exception to the rule that authored Corkboard
+  expansion is post-v1. From the 2026-12-25 dogfood run: beats only move up
+  and down within one card, so splitting or regrouping chapters means
   retyping them.
   - **Behavior.** A **Move to card…** control on each beat lists the other
     cards in board order, by number and title. The beat goes to the end of
