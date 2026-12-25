@@ -81,7 +81,10 @@ describe('XP and levels through the scene ledger (3.34a)', () => {
     cy.visit('/workspace');
     cy.contains('h1', 'Writing Workspace').should('be.visible');
     cy.get('body').type('{ctrl}k');
-    cy.get('input[placeholder="Type a command..."]').type('go to sheets{enter}');
+    cy.get('input[placeholder="Type a command..."]').type('go to sheets');
+    // Listed only once the project's settings have loaded.
+    cy.contains('[role="option"]', 'Go to Sheets').should('be.visible');
+    cy.get('input[placeholder="Type a command..."]').type('{enter}');
     cy.location('pathname').should('eq', '/sheets');
     cy.contains('button', 'XP, inventory, equipment, status, or location').click();
 
