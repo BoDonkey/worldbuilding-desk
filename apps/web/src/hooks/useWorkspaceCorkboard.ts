@@ -5,6 +5,7 @@ import {
   saveChapterCards
 } from '../services/storage';
 import {pushAppToast} from '../store/notificationStore';
+import type {OutlineCard} from '../services/corkboard/outlineImport';
 
 export type CorkboardSaveStatus = 'idle' | 'loading' | 'saving' | 'saved' | 'error';
 
@@ -151,6 +152,30 @@ export function useWorkspaceCorkboard(projectId: string | null) {
     return id;
   }, [projectId, updateCards]);
 
+  /** Appends the cards of an imported outline, with their beats, in one edit. Returns their ids. */
+  const importCards = useCallback((outline: OutlineCard[]): string[] => {
+    if (!projectId || outline.length === 0) return [];
+    const now = Date.now();
+    const imported = outline.map((entry): ChapterCard => {
+      const id = crypto.randomUUID();
+      return {
+        id,
+        projectId,
+        title: entry.title,
+        summary: entry.summary,
+        status: entry.status,
+        order: 0,
+        plotPoints: entry.beats.map((beat, order) => ({
+          id: crypto.randomUUID(), chapterCardId: id, title: beat.title, notes: beat.notes, order, createdAt: now, updatedAt: now
+        })),
+        createdAt: now,
+        updatedAt: now
+      };
+    });
+    updateCards((prev) => [...prev, ...imported.map((card, index) => ({...card, order: prev.length + index}))]);
+    return imported.map((card) => card.id);
+  }, [projectId, updateCards]);
+
   const updateCard = useCallback(
     async (
       cardId: string,
@@ -187,13 +212,14 @@ export function useWorkspaceCorkboard(projectId: string | null) {
     [cards, isDirty, updateCards]
   );
 
-  const deleteCard = useCallback(
-    (cardId: string) => {
-      deletedIdsRef.current.add(cardId);
-      updateCards((prev) => prev.filter((card) => card.id !== cardId));
+  const deleteCards = useCallback(
+    (cardIds: string[]) => {
+      cardIds.forEach((id) => deletedIdsRef.current.add(id));
+      updateCards((prev) => prev.filter((card) => !cardIds.includes(card.id)));
     },
     [updateCards]
   );
+  const deleteCard = useCallback((cardId: string) => deleteCards([cardId]), [deleteCards]);
 
   const moveCard = useCallback(
     (cardId: string, direction: -1 | 1) => {
@@ -354,6 +380,8 @@ export function useWorkspaceCorkboard(projectId: string | null) {
     createCorkboardCard: createCard,
     updateCorkboardCard: updateCard,
     deleteCorkboardCard: deleteCard,
+    deleteCorkboardCards: deleteCards,
+    importCorkboardCards: importCards,
     moveCorkboardCard: moveCard,
     addCorkboardPlotPoint: addPlotPoint,
     updateCorkboardPlotPoint: updatePlotPoint,

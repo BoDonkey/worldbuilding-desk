@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import type {FormEvent} from 'react';
 import {useLocation, useNavigate} from 'react-router';
 import type {ChapterCardStatus, PlotPoint, WritingDocument} from '../entityTypes';
@@ -7,6 +7,7 @@ import {useWorkspaceCorkboard} from '../hooks/useWorkspaceCorkboard';
 import {PageHeader} from '../components/PageHeader';
 import {ProjectScratchpadButton} from '../components/ProjectScratchpadButton';
 import {useBeatMove} from '../hooks/useBeatMove';
+import {useOutlineImport} from '../hooks/useOutlineImport';
 import {useConfirmDialog} from '../hooks/useConfirmDialog';
 import {useCollapsedPreference} from '../hooks/useCollapsedPreference';
 import {useStoryDashboardData} from '../hooks/useStoryDashboardData';
@@ -14,6 +15,7 @@ import {useProgressionContinuityCandidates} from '../hooks/useProgressionContinu
 import {StoryDashboard} from '../components/Corkboard/StoryDashboard';
 import {BeatMoveControl, BeatMoveNotice} from '../components/Corkboard/BeatMove';
 import {ChapterCardSceneLinks} from '../components/Corkboard/ChapterCardSceneLinks';
+import {OutlineImportDialog} from '../components/Corkboard/OutlineImportDialog';
 import {CorkboardPlanningChat} from '../components/Corkboard/CorkboardPlanningChat';
 import {removeSceneLink, toggleSceneLink} from '../services/workspace/chapterCardSceneLinks';
 import {canDraftScenes, isSceneDraftable} from '../services/sceneDraft/sceneDraft';
@@ -56,7 +58,9 @@ function CorkboardRoute() {
     updateCorkboardPlotPoint,
     deleteCorkboardPlotPoint,
     moveCorkboardPlotPoint,
-    moveCorkboardPlotPointToCard
+    moveCorkboardPlotPointToCard,
+    importCorkboardCards,
+    deleteCorkboardCards
   } = useWorkspaceCorkboard(activeProject?.id ?? null);
   const {noticeRef, moveSummary, moveBeat, undoMove, dismissMove} = useBeatMove(
     corkboardCards,
@@ -157,6 +161,19 @@ function CorkboardRoute() {
     setBeatNotes('');
   };
 
+  const showImportedCard = useCallback((cardId: string) => {
+    setSelectedCardId(cardId);
+    setEditingBeatId(null);
+    setBeatTitle('');
+    setBeatNotes('');
+    setIsChapterRailCollapsed(false);
+  }, [setIsChapterRailCollapsed]);
+  const {isOutlineImportOpen, openOutlineImport, closeOutlineImport, importOutline} = useOutlineImport(
+    activeProject?.id ?? null,
+    {importCorkboardCards, deleteCorkboardCards},
+    showImportedCard
+  );
+
   const handleEditBeat = (plotPoint: PlotPoint) => {
     setEditingBeatId(plotPoint.id);
     setBeatTitle(plotPoint.title);
@@ -254,9 +271,14 @@ function CorkboardRoute() {
             </button>
           )}
           {view === 'planning' && (
-            <button type='button' onClick={handleCreateCard} disabled={isCorkboardLoading}>
-              New Chapter Card
-            </button>
+            <>
+              <button type='button' onClick={openOutlineImport} disabled={isCorkboardLoading}>
+                Import Outline
+              </button>
+              <button type='button' onClick={handleCreateCard} disabled={isCorkboardLoading}>
+                New Chapter Card
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -286,7 +308,8 @@ function CorkboardRoute() {
       ) : corkboardCards.length === 0 ? (
         <div className={styles.panel}>
           <p className={styles.emptyState}>
-            Start with a chapter card. You can add beats after the first card exists.
+            Start with a chapter card, or import an outline you have already written. You can add beats after
+            the first card exists.
           </p>
           <button
             type='button'
@@ -535,6 +558,13 @@ function CorkboardRoute() {
         </>
       )}
 
+      {isOutlineImportOpen && (
+        <OutlineImportDialog
+          existingCards={corkboardCards}
+          onImport={importOutline}
+          onClose={closeOutlineImport}
+        />
+      )}
       {confirmDialog}
     </section>
   );

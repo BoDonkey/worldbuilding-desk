@@ -158,7 +158,7 @@ entry points. E1–E5 were not run. — author dogfood 2026-08-23
 
 The next seven were found while preparing the novel's outline for the Corkboard (19 cards, 104 beats), before entering it in the app. Confirm which ones get in the way once cards are entered by hand.
 
-- [missing capability] Corkboard/Outline import — An outline written elsewhere cannot be imported. Every card and beat is typed in, or accepted one planning proposal at a time (at most 12 per request). Not scheduled; authored Corkboard expansion is post-v1. — author dogfood 2026-12-25
+- [missing capability] Corkboard/Outline import — An outline written elsewhere cannot be imported. Every card and beat is typed in, or accepted one planning proposal at a time (at most 12 per request). Built as roadmap 4.111 (author decision, 2026-12-25). — author dogfood 2026-12-25
 - [UX friction] Corkboard/Moving beats — A beat only moves up and down within its own card. Splitting or regrouping chapters means retyping it on the other card and deleting the original. Drafted as roadmap 4.109, pre-beta (author decision, 2026-12-25). — author dogfood 2026-12-25
 - [missing capability] Corkboard/Unplaced beats — There is nowhere to keep a beat that has no chapter yet. Workaround: a card made to hold them, which then counts as a chapter on the board and in the planning chat. Not scheduled; authored Corkboard expansion is post-v1. — author dogfood 2026-12-25
 - [missing capability] Corkboard/Viewpoint — A card has no viewpoint field. Workaround: write "POV Camila" in the summary. Not scheduled; authored Corkboard expansion is post-v1. — author dogfood 2026-12-25

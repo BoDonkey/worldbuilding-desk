@@ -50,7 +50,7 @@ Explicitly **post-v1**: AI item-authoring slices beyond the manual
 description-first path, ruleset-domain adapters, app-wide search expansion,
 Scratchpad organization, other *authored* Corkboard expansion (the *derived*
 dashboard panels of 4.19, the 4.85/4.86 planning chat, and moving beats
-between cards, 4.109, are v1), executable ruleset generation, carry
+between cards, 4.109, and outline import, 4.111, are v1), executable ruleset generation, carry
 weight/encumbrance, nonfiction product work, persona/game-engine ecosystems
 beyond the character lab,
 Zod 4 migration, and the craft library beyond tranche 1 (which continues as a
@@ -362,8 +362,9 @@ messages).
 | 4.106 | World Bible small fixes: clipped section pill, onboarding copy | 4 | XS | Done `d28d9ce` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.107 | Tooltips for Workspace controls | 4 | S | Done `cef47b6` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
 | 4.108 | Writing coach replies: readable and easy to expand | 4 | S | Done `280ea36` — pre-beta (author decision, 2026-12-21); from 2026-12-21 dogfood |
-| 4.109 | Corkboard: move a beat to another card | 4 | S | WIP — built `74d4e33`, full local suite green; not pushed, CI pending; pre-beta (author decision, 2026-12-25); from 2026-12-25 dogfood |
+| 4.109 | Corkboard: move a beat to another card | 4 | S | Done `74d4e33` — pre-beta (author decision, 2026-12-25); from 2026-12-25 dogfood |
 | 4.110 | Corkboard autosave: stop losing edits | 4 | XS | WIP — built `59cfabb`, CI pending; found while building 4.109 (2026-12-25) |
+| 4.111 | Corkboard: import an outline | 4 | M | WIP — author decision, 2026-12-25; from 2026-12-25 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1788,6 +1789,24 @@ Movement checks are review findings, never blocks.
     app inside the half second can still lose the edit.
   - **Verify.** Full tier; hook tests for both cases; a Cypress test that
     edits and leaves at once.
+
+- **4.111 Corkboard: import an outline.** Author decision, 2026-12-25, an
+  exception to the rule that authored Corkboard expansion is post-v1. From
+  the 2026-12-25 dogfood run: a 19-card, 104-beat outline had to be typed in.
+  - **Behavior.** **Import Outline** on the Corkboard route takes pasted text
+    or a Word, Markdown, or text file. Headings of one level become cards
+    (the author can change which level); `Summary:` and `Status:` fill them;
+    bullets, title-and-notes pairs, and smaller headings become beats.
+    `Scene:`, `Missing:`, to-do lines, and tables are left out and listed.
+  - **Author confirms.** Every card is previewed with a checkbox. A card
+    whose title is already on the board starts unselected. Cards are appended,
+    never merged. Undo is offered while the Corkboard stays open.
+  - **Rules, not a model.** `services/corkboard/outlineImport.ts` is
+    deterministic, so nothing leaves the computer.
+  - **Out of scope.** Linking scenes named in the outline, updating existing
+    cards from a changed outline, and exporting the board.
+  - **Verify.** Full tier; parser tests; dialog tests; a Cypress spec for
+    preview, import, reload, and Undo; screenshots at two widths.
 
 ### Phase 5 — Release engineering
 
