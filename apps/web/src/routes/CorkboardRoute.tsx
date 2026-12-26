@@ -16,6 +16,7 @@ import {useProgressionContinuityCandidates} from '../hooks/useProgressionContinu
 import {StoryDashboard} from '../components/Corkboard/StoryDashboard';
 import {BeatMoveNotice} from '../components/Corkboard/BeatMove';
 import {CardBeats} from '../components/Corkboard/CardBeats';
+import {BoardGrid} from '../components/Corkboard/BoardGrid';
 import {BoardFilter} from '../components/Corkboard/BoardFilter';
 import {CardLinksField, MentionSuggestions, ViewpointField} from '../components/Corkboard/BoardLinks';
 import {ChapterCardSceneLinks} from '../components/Corkboard/ChapterCardSceneLinks';
@@ -85,7 +86,8 @@ function CorkboardRoute() {
     setCollapsed: setIsChapterRailCollapsed,
     toggle: handleToggleChapterRail
   } = useCollapsedPreference(activeProject ? getChapterRailStorageKey(activeProject.id) : null);
-  const [view, setView] = useState<'planning' | 'dashboard'>('planning');
+  const [view, setView] = useState<'planning' | 'grid' | 'dashboard'>('planning');
+  const [gridGroup, setGridGroup] = useState<string | null>(null);
   const {dashboard, documents, events, ruleset, status: dashboardStatus} = useStoryDashboardData({
     projectId: activeProject?.id ?? null,
     cards: corkboardCards,
@@ -249,6 +251,14 @@ function CorkboardRoute() {
           </button>
           <button
             type='button'
+            className={view === 'grid' ? styles.viewSwitchActive : ''}
+            aria-pressed={view === 'grid'}
+            onClick={() => guard(() => setView('grid'))}
+          >
+            Grid
+          </button>
+          <button
+            type='button'
             className={view === 'dashboard' ? styles.viewSwitchActive : ''}
             aria-pressed={view === 'dashboard'}
             onClick={() => guard(() => setView('dashboard'))}
@@ -289,7 +299,11 @@ function CorkboardRoute() {
             <span className={styles.status} role='status'>{statusLabel}</span>
           </>
         ) : (
-          <span className={styles.status} role='status'>Dashboard uses saved project data and does not edit it.</span>
+          <span className={styles.status} role='status'>
+            {view === 'grid'
+              ? 'The grid shows what is linked on your cards and does not edit it.'
+              : 'Dashboard uses saved project data and does not edit it.'}
+          </span>
         )}
       </div>
 
@@ -302,6 +316,19 @@ function CorkboardRoute() {
           aiConfig={projectSettings?.aiSettings}
           documents={documents}
           progressionContinuityCandidates={progressionContinuityCandidates}
+        />
+      ) : view === 'grid' ? (
+        <BoardGrid
+          cards={corkboardCards}
+          options={filterOptions}
+          isLoading={isCorkboardLoading || records === null}
+          group={gridGroup}
+          onGroupChange={setGridGroup}
+          onOpenCard={(cardId) => {
+            setSelectedCardId(cardId);
+            setFilterKeys([]);
+            setView('planning');
+          }}
         />
       ) : corkboardCards.length === 0 ? (
         <div className={styles.panel}>

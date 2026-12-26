@@ -373,8 +373,8 @@ messages).
 | 4.115 | Interface size: scale the whole app | 4 | S | — drafted; timing is the author's call; from 2026-12-26 dogfood |
 | 4.116 | Corkboard: when a card or beat happens | 4 | S | Done `ac60149` — author decision, 2026-12-26, pre-beta; from 2026-12-25 and 12-26 dogfood |
 | 4.117 | Corkboard: characters, places, tags, and filters | 4 | M | Done `ac051bc` — author decision, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
-| 4.118 | Corkboard: word counts and targets on cards | 4 | S | WIP — built `dc1f084`, CI pending; author decision, 2026-12-26, pre-beta; after 4.117 |
-| 4.119 | Corkboard: grid of chapters against characters or tags | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.117 |
+| 4.118 | Corkboard: word counts and targets on cards | 4 | S | Done `dc1f084` — author decision, 2026-12-26, pre-beta; after 4.117 |
+| 4.119 | Corkboard: grid of chapters against characters or tags | 4 | M | WIP — built `68354e3`, CI pending; author decision, 2026-12-26, pre-beta; needs 4.117 |
 | 4.120 | Corkboard: story days beside the board | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.116 |
 | 4.121 | Corkboard: edit a beat in its own place | 4 | XS | WIP — built `5145202`, CI pending; author request, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
@@ -1957,12 +1957,17 @@ Movement checks are review findings, never blocks.
   - **Out of scope.** Words per beat: the app does not know which paragraphs
     belong to a beat. Revisit only if the author wants to mark them.
 - **4.119 Corkboard: grid of chapters against characters or tags.**
-  - **Behavior.** A third Corkboard view, read-only: chapters down the side in
-    board order, and the chosen records, viewpoints, or tags across the top. A
-    filled cell says whether the item is on the card or its beats and opens that
-    card. It shows gaps and does not call them mistakes.
-  - **Verify.** Keyboard and screen-reader use as a table; 20 cards by 15 items
-    at both desktop widths and in a narrow window.
+  - **Behavior.** **Grid**, a third Corkboard view, read-only: chapters down the
+    side in board order, and one group across the top, such as characters,
+    places, or tags. A cell shows how many of the chapter's beats the item is in,
+    whether it is only on the card, and the viewpoint; it opens that chapter, and
+    pointing at it names the beats. Records run from the most present to the
+    least, tags in order. It shows gaps and does not call them mistakes.
+  - **Out of scope.** Choosing single columns, and editing in the grid. Add
+    either only if use shows the need.
+  - **Verify.** A real table with row and column headings; chapter names stay in
+    view while it scrolls; 23 cards by 15 characters at desktop and narrow
+    widths.
 - **4.120 Corkboard: story days beside the board.**
   - **Behavior.** A view of cards and beats grouped into story days that the
     author names and puts in order. When is shown but never parsed, so "ten years

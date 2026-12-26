@@ -1,0 +1,100 @@
+.grid {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.groups .groupChosen {
+  border-color: var(--button-primary-border);
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+}
+
+.scroller {
+  max-height: 75vh;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+}
+
+/* Separate borders, because collapsed ones do not move with sticky cells. */
+.scroller table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.88rem;
+}
+
+.scroller th,
+.scroller td {
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.3rem;
+  text-align: center;
+}
+
+.scroller thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-width: 4.5rem;
+  max-width: 8rem;
+  background: var(--color-bg-secondary);
+  padding: 0.5rem;
+  vertical-align: bottom;
+  overflow-wrap: break-word;
+}
+
+.scroller tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 15rem;
+  min-width: 15rem;
+  background: var(--color-bg-secondary);
+  text-align: left;
+}
+
+.scroller thead tr > th:first-child {
+  z-index: 2;
+}
+
+.scroller tbody button {
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.25rem 0.4rem;
+  font-size: inherit;
+  white-space: nowrap;
+}
+
+.scroller tbody th button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: left;
+  white-space: normal;
+}
+
+.scroller .viewpoint {
+  border-color: var(--button-primary-border);
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+}
+
+@media (max-width: 900px) {
+  .scroller tr > th:first-child {
+    width: 9rem;
+    min-width: 9rem;
+  }
+}

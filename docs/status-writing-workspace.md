@@ -339,6 +339,8 @@
   planning notes: they never write canon, and AI prompts do not include them.
 - Cards show the words in their linked scenes and an optional target (4.118),
   with board totals. The numbers are stated without judging them.
+- **Grid** (4.119) is a read-only view of chapters against characters, places,
+  other records, or tags. A cell opens its chapter.
 - Corkboard chapter-card records are included in project backup snapshots and restore paths.
 - Corkboard now includes a read-only Story Dashboard derived entirely from
   saved manuscript text, accepted state events, configured rules, and explicit

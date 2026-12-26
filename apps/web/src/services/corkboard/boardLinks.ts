@@ -179,7 +179,7 @@ export interface BoardFilterOption {
 export const VIEWPOINT_GROUP = 'Viewpoint';
 export const TAG_GROUP = 'Tags';
 
-const itemKeys = (item: ChapterCard | PlotPoint): string[] => [
+export const itemKeys = (item: ChapterCard | PlotPoint): string[] => [
   ...(item.entityIds ?? []).map((id) => `record:${id}`),
   ...(item.tags ?? []).map((tag) => `tag:${fold(tag)}`),
   ...('viewpointEntityId' in item && item.viewpointEntityId
