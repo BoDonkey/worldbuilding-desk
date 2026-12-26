@@ -212,7 +212,7 @@ describe('Corkboard route', () => {
     cy.contains('button', 'Save as Source Note').should('not.exist');
   });
 
-  it('moves a beat to another card, keeps an open edit, undoes, and survives reload', () => {
+  it('moves a beat to another card, keeps another open edit, undoes, and survives reload', () => {
     const beat = (cardId: string, title: string, order: number) => ({
       id: `beat-${title.toLowerCase()}`, chapterCardId: cardId, title, notes: `${title} notes`,
       order, createdAt: 1, updatedAt: 1
@@ -227,9 +227,9 @@ describe('Corkboard route', () => {
     ]);
     cy.visit('/corkboard');
 
-    // The beat is open in the edit form when it moves.
-    cy.contains('li', 'Betrayal notes').contains('button', 'Edit').click();
-    cy.contains('label', 'Beat title').find('input').clear().type('Betrayal at dawn');
+    // Another beat is open in its edit form while this one moves.
+    cy.contains('li', 'Escape notes').contains('button', 'Edit').click();
+    cy.focused().should('have.value', 'Escape').clear().type('Escape at dawn');
     cy.contains('li', 'Betrayal notes').contains('button', 'Move to card…').click();
     cy.focused().should('match', 'select').select('2. The Tower');
     cy.screenshot('beat-move-route-chooser', {capture: 'viewport'});
@@ -237,12 +237,13 @@ describe('Corkboard route', () => {
     cy.contains('li', 'Betrayal notes').should('not.exist');
     cy.contains('[role="status"]', '“Betrayal” moved to card 2, The Tower.').should('be.visible');
     cy.focused().should('have.text', 'Undo');
+    cy.get('form[aria-label="Edit Escape"]').find('input').first().should('have.value', 'Escape at dawn');
     cy.contains('button', 'Save Beat').click();
-    cy.contains('[role="status"]', '“Betrayal at dawn” moved to card 2').should('be.visible');
+    cy.contains('li', 'Escape at dawn').should('contain.text', 'Beat 2');
     cy.screenshot('beat-move-route-notice', {capture: 'viewport'});
 
     cy.contains('button', 'Undo').click();
-    cy.contains('[role="status"]', '“Betrayal at dawn” is back on card 1').should('be.visible');
+    cy.contains('[role="status"]', '“Betrayal” is back on card 1').should('be.visible');
     cy.contains('li', 'Betrayal notes').should('contain.text', 'Beat 2');
     cy.contains('li', 'Betrayal notes').contains('button', 'Move to card…').click();
     cy.focused().select('2. The Tower');
@@ -254,7 +255,7 @@ describe('Corkboard route', () => {
     cy.contains('li', 'Ambush notes').should('be.visible');
     cy.contains('li', 'Betrayal notes').should('not.exist');
     cy.contains('aside button', 'The Tower').click();
-    cy.contains('li', 'Betrayal notes').should('contain.text', 'Beat 2').and('contain.text', 'Betrayal at dawn');
+    cy.contains('li', 'Betrayal notes').should('contain.text', 'Beat 2');
 
     cy.visit('/workspace');
     cy.get('button[aria-label="Open quick Corkboard"]').click();
@@ -268,7 +269,7 @@ describe('Corkboard route', () => {
       cy.screenshot('beat-move-modal-notice', {capture: 'viewport'});
       cy.viewport(780, 900);
       cy.contains('button', 'Undo').should('be.visible');
-      cy.get('input[value="Escape"]').parent().contains('button', 'Move to card…').click();
+      cy.get('input[value="Escape at dawn"]').parent().contains('button', 'Move to card…').click();
       cy.screenshot('beat-move-modal-narrow', {capture: 'viewport'});
     });
     cy.window().then((win) => {
@@ -310,7 +311,7 @@ describe('Corkboard route', () => {
     cy.contains('li', 'The lock is open').contains('button', 'Edit').click();
     field(/^When \(optional\)/).type('that night');
     cy.contains('button', 'Save Beat').click();
-    field(/^When \(optional\)/).should('have.value', '');
+    cy.contains('button', 'Save Beat').should('not.exist');
     cy.contains('[role="status"]', 'Corkboard saved').should('be.visible');
 
     cy.reload();
@@ -360,5 +361,92 @@ describe('Corkboard route', () => {
     cy.contains('aside button', 'The Salt Door').contains(/^[\d,]+ words?$/);
     cy.viewport(780, 900);
     cy.screenshot('corkboard-words-narrow', {capture: 'viewport'});
+  });
+
+  it('edits a beat in its own place, and opens the new-beat form only when asked (4.121)', () => {
+    const beat = (title: string, order: number) => ({
+      id: `place-${order}`, chapterCardId: 'place-card', title, notes: `${title} notes`, order, createdAt: 1, updatedAt: 1
+    });
+    cy.putIndexedDbRecords('corkboard_chapter_cards', [
+      {id: 'place-card', projectId: 'cypress-project-1', title: 'River Crossing', summary: '', status: 'planned', order: 0,
+        plotPoints: [beat('Ambush', 0), beat('Betrayal', 1), beat('Escape', 2)], createdAt: 1, updatedAt: 1}
+    ]);
+    cy.visit('/corkboard');
+    cy.contains('li', 'Betrayal notes').should('be.visible');
+    cy.contains('label', 'Beat title').should('not.exist');
+
+    cy.contains('li', 'Betrayal notes').contains('button', 'Edit').click();
+    cy.focused().should('have.value', 'Betrayal').closest('li').should('contain.text', 'Beat 2');
+    cy.screenshot('beat-edit-in-place', {capture: 'viewport'});
+    // A second beat can be open too; closing one leaves the other as typed.
+    cy.focused().clear().type('Betrayal at dawn');
+    cy.contains('li', 'Escape notes').contains('button', 'Edit').click();
+    cy.get('form[aria-label="Edit Escape"]').contains('button', 'Cancel').click();
+    cy.focused().should('have.text', 'Edit').closest('li').should('contain.text', 'Escape notes');
+    cy.get('form[aria-label="Edit Betrayal"]').contains('button', 'Save Beat').click();
+    cy.focused().should('have.text', 'Edit').closest('li').should('contain.text', 'Betrayal at dawn');
+
+    // New beats land at the end, and the form stays ready for the next.
+    cy.contains('button', 'New Beat').click();
+    cy.focused().type('The raft sinks');
+    cy.contains('button', 'Add Beat').click();
+    cy.contains('li', 'The raft sinks').should('contain.text', 'Beat 4');
+    cy.focused().should('have.value', '').type('Nobody speaks{enter}');
+    cy.contains('li', 'Nobody speaks').should('contain.text', 'Beat 5');
+    cy.screenshot('beat-new', {capture: 'viewport'});
+    cy.get('form[aria-label="New beat"]').contains('button', 'Close').click();
+    cy.focused().should('have.text', 'New Beat');
+    cy.contains('[role="status"]', 'Corkboard saved').should('exist');
+    cy.reload();
+    cy.contains('li', 'Nobody speaks').should('exist');
+  });
+
+  it('asks before leaving a card with an unsaved beat (4.121)', () => {
+    const card = (id: string, title: string, order: number, plotPoints: unknown[]) => ({
+      id, projectId: 'cypress-project-1', title, summary: '', status: 'planned', order, plotPoints, createdAt: 1, updatedAt: 1
+    });
+    cy.putIndexedDbRecords('corkboard_chapter_cards', [
+      card('unsaved-one', 'River Crossing', 0, [
+        {id: 'unsaved-beat', chapterCardId: 'unsaved-one', title: 'Ambush', order: 0, createdAt: 1, updatedAt: 1}
+      ]),
+      card('unsaved-two', 'The Tower', 1, [])
+    ]);
+    cy.visit('/corkboard');
+    const cardTitle = () => cy.get('input[placeholder="Chapter or sequence title"]');
+    const keepEditing = () => {
+      cy.contains('Leave without saving?').should('be.visible');
+      cy.contains('button', 'Keep editing').click();
+      cy.get('form[aria-label="Edit Ambush"] input').first().should('have.value', 'Ambush at dawn');
+    };
+
+    // An open form with nothing changed does not ask.
+    cy.contains('li', 'Ambush').contains('button', 'Edit').click();
+    cy.contains('aside button', 'The Tower').click();
+    cardTitle().should('have.value', 'The Tower');
+    cy.contains('aside button', 'River Crossing').click();
+
+    cy.contains('li', 'Ambush').contains('button', 'Edit').click();
+    cy.focused().type(' at dawn');
+    cy.contains('aside button', 'The Tower').click();
+    cy.contains('Leave without saving?').should('be.visible');
+    cy.screenshot('beat-unsaved', {capture: 'viewport'});
+    keepEditing();
+    cardTitle().should('have.value', 'River Crossing');
+    cy.contains('button', 'Story Dashboard').click();
+    keepEditing();
+    cy.get('nav a[href="/workspace"]').first().click();
+    keepEditing();
+    cy.location('pathname').should('eq', '/corkboard');
+
+    cy.contains('aside button', 'The Tower').click();
+    cy.contains('button', 'Leave without saving').click();
+    cardTitle().should('have.value', 'The Tower');
+
+    // A new beat counts too, and leaving by a link goes where the link goes.
+    cy.contains('button', 'New Beat').click();
+    cy.focused().type('The stairs');
+    cy.get('nav a[href="/workspace"]').first().click();
+    cy.contains('button', 'Leave without saving').click();
+    cy.location('pathname').should('eq', '/workspace');
   });
 });

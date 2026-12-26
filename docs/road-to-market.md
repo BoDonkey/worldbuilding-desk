@@ -376,6 +376,7 @@ messages).
 | 4.118 | Corkboard: word counts and targets on cards | 4 | S | WIP — built `dc1f084`, CI pending; author decision, 2026-12-26, pre-beta; after 4.117 |
 | 4.119 | Corkboard: grid of chapters against characters or tags | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.117 |
 | 4.120 | Corkboard: story days beside the board | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.116 |
+| 4.121 | Corkboard: edit a beat in its own place | 4 | XS | WIP — author request, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1969,6 +1970,18 @@ Movement checks are review findings, never blocks.
     told order and story order can be read side by side.
   - **Rule.** As in 4.116: it never reorders the board or remarks on a mismatch.
   - **Open.** Whether days are made by hand or offered from matching When text.
+- **4.121 Corkboard: edit a beat in its own place.** Author request,
+  2026-12-26. **Edit** loaded the beat into the new-beat form at the top of the
+  list, so nothing seemed to happen where the author clicked.
+  - **Behavior.** Edit opens the form inside that beat, with the cursor in the
+    title. Several beats can be open at once. The new-beat form appears only
+    from **New Beat**, at the end of the list where the beat will land, and
+    stays open for the next one. Closing a form returns focus to its button.
+  - **Unsaved text (author, 2026-12-26).** Choosing another card, the Story
+    Dashboard, a scene, or a page in the navigation asks first when an open form
+    has changes. Before this the text was lost without a word.
+  - **Known limit.** Quitting the app, reloading, and going somewhere from quick
+    search do not ask.
 
 ### Phase 5 — Release engineering
 

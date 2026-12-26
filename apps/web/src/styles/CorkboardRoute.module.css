@@ -511,6 +511,17 @@
   padding: 0.75rem;
 }
 
+.beatItemEditing {
+  display: grid;
+  gap: 0.6rem;
+  border-color: var(--color-accent);
+}
+
+.beatItemEditing .beatEditor {
+  border: 0;
+  padding: 0;
+}
+
 .beatTop {
   display: flex;
   justify-content: space-between;

@@ -1,28 +1,28 @@
 import {useCallback, useEffect, useMemo, useState} from 'react';
-import type {FormEvent} from 'react';
 import {useLocation, useNavigate} from 'react-router';
 import type {ChapterCardStatus, WritingDocument} from '../entityTypes';
 import {useAppStore} from '../store/appStore';
 import {useWorkspaceCorkboard} from '../hooks/useWorkspaceCorkboard';
 import {PageHeader} from '../components/PageHeader';
 import {ProjectScratchpadButton} from '../components/ProjectScratchpadButton';
-import {beatFromForm, useBeatForm} from '../hooks/useBeatForm';
 import {useBeatMove} from '../hooks/useBeatMove';
 import {useOutlineImport} from '../hooks/useOutlineImport';
 import {useConfirmDialog} from '../hooks/useConfirmDialog';
+import {useUnsavedBeats} from '../hooks/useUnsavedBeats';
 import {useCorkboardRecords} from '../hooks/useCorkboardRecords';
 import {useCollapsedPreference} from '../hooks/useCollapsedPreference';
 import {useStoryDashboardData} from '../hooks/useStoryDashboardData';
 import {useProgressionContinuityCandidates} from '../hooks/useProgressionContinuityCandidates';
 import {StoryDashboard} from '../components/Corkboard/StoryDashboard';
-import {BeatMoveControl, BeatMoveNotice} from '../components/Corkboard/BeatMove';
+import {BeatMoveNotice} from '../components/Corkboard/BeatMove';
+import {CardBeats} from '../components/Corkboard/CardBeats';
 import {BoardFilter} from '../components/Corkboard/BoardFilter';
-import {CardLinksField, LinkChips, LinksField, MentionSuggestions, ViewpointField} from '../components/Corkboard/BoardLinks';
+import {CardLinksField, MentionSuggestions, ViewpointField} from '../components/Corkboard/BoardLinks';
 import {ChapterCardSceneLinks} from '../components/Corkboard/ChapterCardSceneLinks';
 import {OutlineImportDialog} from '../components/Corkboard/OutlineImportDialog';
 import {CorkboardPlanningChat} from '../components/Corkboard/CorkboardPlanningChat';
 import {
-  beatMatchesFilter, boardTags, buildFilterOptions, filterCards, linksOf, type UnlinkedMention
+  boardTags, buildFilterOptions, filterCards, type UnlinkedMention
 } from '../services/corkboard/boardLinks';
 import {boardWordsLines, cardWordsDetail, cardWordsLine, parseTarget} from '../services/corkboard/wordCounts';
 import {WHEN_MAX_CHARS} from '../services/corkboard/storyTime';
@@ -76,8 +76,8 @@ function CorkboardRoute() {
     moveCorkboardPlotPointToCard
   );
   const {requestConfirm, confirmDialog} = useConfirmDialog();
+  const {reportUnsaved, hasUnsaved, guard} = useUnsavedBeats(requestConfirm);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
-  const {values: beatValues, editingBeatId, change: changeBeat, reset: resetBeatForm, edit: handleEditBeat} = useBeatForm();
   const records = useCorkboardRecords(activeProject?.id ?? null);
   const [filterKeys, setFilterKeys] = useState<string[]>([]);
   const {
@@ -145,11 +145,6 @@ function CorkboardRoute() {
       if (onBeat.length === 0) continue;
       const entityIds = [...(point.entityIds ?? []), ...onBeat];
       updateCorkboardPlotPoint(selectedCard.id, point.id, {entityIds});
-      // The beat may be open in the form, which would save its older links over these.
-      if (point.id === editingBeatId) {
-        const {links} = beatValues;
-        changeBeat({links: {...links, entityIds: [...new Set([...links.entityIds, ...onBeat])]}});
-      }
     }
   };
 
@@ -195,48 +190,28 @@ function CorkboardRoute() {
   };
 
   const handleSelectCard = (cardId: string) => {
-    setSelectedCardId(cardId);
-    resetBeatForm();
+    if (cardId !== selectedCard?.id) guard(() => setSelectedCardId(cardId));
   };
 
   const showImportedCard = useCallback((cardId: string) => {
-    setSelectedCardId(cardId);
-    resetBeatForm();
+    // Stay on this card while it has an unsaved beat; the import is listed either way.
+    if (!hasUnsaved()) setSelectedCardId(cardId);
     setIsChapterRailCollapsed(false);
     setFilterKeys([]);
-  }, [resetBeatForm, setIsChapterRailCollapsed]);
+  }, [hasUnsaved, setIsChapterRailCollapsed]);
   const {isOutlineImportOpen, openOutlineImport, closeOutlineImport, importOutline} = useOutlineImport(
     activeProject?.id ?? null,
     {importCorkboardCards, deleteCorkboardCards},
     showImportedCard
   );
 
-  const handleSaveBeat = (event: FormEvent) => {
-    event.preventDefault();
-    const beat = beatFromForm(beatValues, records, knownTags);
-    if (!selectedCard || !beat) {
-      return;
-    }
-    if (editingBeatId) {
-      // The beat may have moved to another card while it was open here.
-      const owner = corkboardCards.find((card) =>
-        card.plotPoints.some((point) => point.id === editingBeatId)
-      );
-      updateCorkboardPlotPoint((owner ?? selectedCard).id, editingBeatId, beat);
-    } else {
-      addCorkboardPlotPoint(selectedCard.id, beat);
-    }
-    resetBeatForm();
-  };
-
-  const handleOpenScene = (sceneId: string) => {
-    navigate('/workspace', {state: {focusDocumentId: sceneId}});
-  };
+  const openScene = (sceneId: string) => navigate('/workspace', {state: {focusDocumentId: sceneId}});
+  const handleOpenScene = (sceneId: string) => guard(() => openScene(sceneId));
   const requestSceneDraft = useWorkspaceUiStore((state) => state.requestSceneDraft);
-  const handleDraftScene = (sceneId: string) => {
+  const handleDraftScene = (sceneId: string) => guard(() => {
     requestSceneDraft(sceneId);
-    handleOpenScene(sceneId);
-  };
+    openScene(sceneId);
+  });
   const canDraftScene = canDraftScenes(projectSettings?.aiSettings)
     ? (document: WritingDocument) => isSceneDraftable(document.content)
     : undefined;
@@ -276,7 +251,7 @@ function CorkboardRoute() {
             type='button'
             className={view === 'dashboard' ? styles.viewSwitchActive : ''}
             aria-pressed={view === 'dashboard'}
-            onClick={() => setView('dashboard')}
+            onClick={() => guard(() => setView('dashboard'))}
           >
             Story Dashboard
           </button>
@@ -519,117 +494,25 @@ function CorkboardRoute() {
                 onOpenScene={handleOpenScene}
                 onDraftScene={canDraftScene ? handleDraftScene : undefined}
                 canDraftScene={canDraftScene}
-                onCreateLinkedScene={() => navigate('/workspace', {
+                onCreateLinkedScene={() => guard(() => navigate('/workspace', {
                   state: {createLinkedSceneCardId: selectedCard.id}
-                })}
+                }))}
               />
 
-              <section className={styles.beatSection}>
-                <div className={styles.panelHeader}>
-                  <h2 className={styles.panelTitle}>Beats</h2>
-                  <span className={styles.countChip}>{selectedCard.plotPoints.length}</span>
-                </div>
-                <form className={styles.beatEditor} onSubmit={handleSaveBeat}>
-                  <label className={styles.field}>
-                    Beat title
-                    <input
-                      type='text'
-                      value={beatValues.title}
-                      onChange={(event) => changeBeat({title: event.target.value})}
-                      placeholder='Turning point, reveal, reversal...'
-                    />
-                  </label>
-                  <label className={styles.field}>
-                    When (optional)
-                    <input
-                      type='text'
-                      value={beatValues.when}
-                      maxLength={WHEN_MAX_CHARS}
-                      onChange={(event) => changeBeat({when: event.target.value})}
-                      placeholder='5 p.m., that night, ten years earlier...'
-                    />
-                  </label>
-                  <label className={styles.field}>
-                    Notes
-                    <textarea
-                      value={beatValues.notes}
-                      onChange={(event) => changeBeat({notes: event.target.value})}
-                      placeholder='What happens, why it matters, or what to remember while drafting.'
-                    />
-                  </label>
-                  <LinksField
-                    label='Characters, places, and tags (optional)'
-                    links={beatValues.links}
-                    records={records}
-                    knownTags={knownTags}
-                    draft={beatValues.linkDraft}
-                    onDraftChange={(linkDraft) => changeBeat({linkDraft})}
-                    onChange={(links) => changeBeat({links})}
-                  />
-                  <div className={styles.actionRow}>
-                    <button type='submit' disabled={!beatValues.title.trim()}>
-                      {editingBeatId ? 'Save Beat' : 'Add Beat'}
-                    </button>
-                    {editingBeatId && (
-                      <button type='button' onClick={resetBeatForm}>
-                        Cancel
-                      </button>
-                    )}
-                  </div>
-                </form>
-
-                {selectedCard.plotPoints.length === 0 ? (
-                  <p className={styles.emptyState}>No beats yet.</p>
-                ) : (
-                  <ul className={styles.beatList}>
-                    {selectedCard.plotPoints.map((point, index) => (
-                      <li key={point.id} className={styles.beatItem}>
-                        <div className={styles.beatTop}>
-                          <div>
-                            <span className={styles.orderChip}>Beat {index + 1}</span>
-                            {beatMatchesFilter(point, activeFilter) && <span className={styles.status}> Matches the filter</span>}
-                            <div className={styles.beatTitle}>{point.title || 'Untitled beat'}</div>
-                            {point.when?.trim() && <div className={styles.when}>{point.when}</div>}
-                            {point.notes && <div className={styles.beatNotes}>{point.notes}</div>}
-                            <LinkChips links={linksOf(point)} records={records} />
-                          </div>
-                          <div className={styles.beatActions}>
-                            <button
-                              type='button'
-                              onClick={() => moveCorkboardPlotPoint(selectedCard.id, point.id, -1)}
-                              disabled={index === 0}
-                            >
-                              Up
-                            </button>
-                            <button
-                              type='button'
-                              onClick={() => moveCorkboardPlotPoint(selectedCard.id, point.id, 1)}
-                              disabled={index === selectedCard.plotPoints.length - 1}
-                            >
-                              Down
-                            </button>
-                            <BeatMoveControl
-                              cards={corkboardCards}
-                              currentCardId={selectedCard.id}
-                              onMove={(toCardId) => moveBeat(selectedCard.id, point.id, toCardId)}
-                            />
-                            <button type='button' onClick={() => handleEditBeat(point)}>
-                              Edit
-                            </button>
-                            <button
-                              type='button'
-                              onClick={() =>
-                                handleDeleteBeat(selectedCard.id, point.id, point.title)
-                              }
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+              <CardBeats
+                key={selectedCard.id}
+                card={selectedCard}
+                cards={corkboardCards}
+                records={records}
+                knownTags={knownTags}
+                filterKeys={activeFilter}
+                onAdd={(beat) => addCorkboardPlotPoint(selectedCard.id, beat)}
+                onUpdate={(beatId, beat) => updateCorkboardPlotPoint(selectedCard.id, beatId, beat)}
+                onMove={(beatId, direction) => moveCorkboardPlotPoint(selectedCard.id, beatId, direction)}
+                onMoveToCard={(beatId, toCardId) => moveBeat(selectedCard.id, beatId, toCardId)}
+                onDelete={(point) => handleDeleteBeat(selectedCard.id, point.id, point.title)}
+                onUnsavedChange={reportUnsaved}
+              >
                 <BeatMoveNotice
                   regionRef={noticeRef}
                   summary={moveSummary}
@@ -637,7 +520,7 @@ function CorkboardRoute() {
                   onUndo={undoMove}
                   onDismiss={dismissMove}
                 />
-              </section>
+              </CardBeats>
             </div>
           )}
         </div>
