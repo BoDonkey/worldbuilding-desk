@@ -85,4 +85,49 @@ describe('Corkboard characters, places, and tags (4.117)', () => {
     cy.contains('Deleted record').should('not.exist');
     saved();
   });
+
+  it('shows chapters against characters and tags, and opens one from a cell (4.119)', () => {
+    cy.putIndexedDbRecords('entities', [
+      ...Array.from({length: 15}, (_, index) => entity(`grid-c${index}`, `Character ${index + 1}`, 'links-characters'))
+    ]);
+    cy.putIndexedDbRecords('corkboard_chapter_cards', Array.from({length: 20}, (_, index) => ({
+      id: `grid-${index}`, projectId, title: `Chapter number ${index + 1} of a long story`, summary: '', status: 'planned', order: 10 + index,
+      viewpointEntityId: index % 2 ? 'grid-c0' : 'grid-c1',
+      plotPoints: [
+        beat(`grid-b${index}`, `grid-${index}`, 0, `Beat of ${index + 1}`, {entityIds: [`grid-c${index % 15}`], tags: [`clue ${(index % 11) + 1}`]})
+      ],
+      ...times
+    })));
+    cy.visit('/corkboard');
+    cy.contains('button', /^Grid$/).click();
+    const table = () => cy.get('[role="region"][aria-label="Chapters and characters"]');
+    table().find('tbody tr').should('have.length', 23);
+    table().find('thead th').should('have.length', 16).eq(1).should('have.text', 'Character 1');
+    table().find('thead th').last().should('have.text', 'Character 15');
+    table().contains('tbody tr', '1. The Salt Door').find('td button').should('not.exist');
+    table().contains('tbody tr', '4. Chapter number 1 of').find('td button').should('have.length', 2);
+    cy.screenshot('corkboard-grid', {capture: 'viewport'});
+
+    // The chapter names stay in view when the grid is scrolled sideways, and the page itself does not scroll.
+    table().scrollTo('topRight');
+    table().contains('tbody th', '4. Chapter number 1 of').should('be.visible');
+    cy.viewport(780, 900);
+    cy.document().then((page) => expect(page.documentElement.scrollWidth).to.be.at.most(780));
+    cy.screenshot('corkboard-grid-narrow', {capture: 'viewport'});
+    cy.viewport(1400, 1000);
+
+    cy.get('[role="group"][aria-label="Columns"]').contains('button', 'Tags').click();
+    cy.get('thead th').then((heads) => {
+      expect([...heads].slice(1, 4).map((head) => head.textContent)).to.deep.equal(['#clue 1', '#clue 2', '#clue 3']);
+    });
+    cy.contains('thead th', '#clue 1').should('be.visible');
+    cy.get('[role="region"][aria-label="Chapters and tags"]').its('0.scrollLeft').should('eq', 0);
+    cy.screenshot('corkboard-grid-tags', {capture: 'viewport'});
+    cy.get('button[aria-label="Open chapter 4, Chapter number 1 of a long story: clue 1, in 1 beat"]')
+      .should('have.attr', 'title', 'Beat of 1').click();
+    cy.get('input[placeholder="Chapter or sequence title"]').should('have.value', 'Chapter number 1 of a long story');
+    // The chosen columns are kept for the next look.
+    cy.contains('button', /^Grid$/).click();
+    cy.get('[role="group"][aria-label="Columns"]').contains('button', 'Tags').should('have.attr', 'aria-pressed', 'true');
+  });
 });
