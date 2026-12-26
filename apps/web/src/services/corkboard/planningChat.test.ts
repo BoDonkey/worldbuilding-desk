@@ -204,4 +204,17 @@ describe('planning chat prompt', () => {
     expect(describePlanningMaterial('board', false)).not.toContain('opening');
     expect(describePlanningMaterial('card', true)).toContain('the opening of each linked scene');
   });
+
+  it('sends when things happen, in board order, and says the order may differ on purpose', () => {
+    const cards = [
+      card('now', 0, {when: 'Tue Dec 8', plotPoints: [{...point('now', 0, 'The door is open'), when: '5 p.m.'}]}),
+      card('then', 1, {when: 'ten years earlier'})
+    ];
+    const {content} = buildPlanningContext({scope: 'board', cards, documents: []});
+    expect(content).toContain('Chapter 1: Card now [planned] (when: Tue Dec 8)');
+    expect(content).toContain('1. The door is open (when: 5 p.m.)');
+    expect(content.indexOf('Card now')).toBeLessThan(content.indexOf('Card then [planned] (when: ten years earlier)'));
+    expect(buildPlanningContext({scope: 'card', cards, cardId: 'now', documents: []}).content).toContain('(when: ten years earlier)');
+    expect(buildPlanningChatSystemPrompt()).toContain('never treat that as a mistake');
+  });
 });

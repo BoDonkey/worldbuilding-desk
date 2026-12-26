@@ -144,6 +144,21 @@
   box-sizing: border-box;
 }
 
+.corkboardFieldStack {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.corkboardWhenInput {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+}
+
 .corkboardSummaryTextarea {
   width: 100%;
   max-width: 100%;

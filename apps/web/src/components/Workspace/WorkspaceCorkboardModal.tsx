@@ -4,6 +4,7 @@ import {useEscapeToClose} from '../../hooks/useEscapeToClose';
 import {useFocusTrap} from '../../hooks/useFocusTrap';
 import type {ChapterCard, WritingDocument} from '../../entityTypes';
 import type {useWorkspaceCorkboard} from '../../hooks/useWorkspaceCorkboard';
+import {WHEN_MAX_CHARS} from '../../services/corkboard/storyTime';
 import {removeSceneLink, toggleSceneLink} from '../../services/workspace/chapterCardSceneLinks';
 import {BeatMoveControl, BeatMoveNotice} from '../Corkboard/BeatMove';
 import {ChapterCardSceneLinks} from '../Corkboard/ChapterCardSceneLinks';
@@ -142,16 +143,24 @@ export const WorkspaceCorkboardModal = ({
                   </div>
                 </div>
                 <div className={styles.corkboardCardFields}>
-                  <label className={styles.corkboardField}>
-                    <span>Status</span>
-                    <select value={card.status} onChange={(event) => updateCorkboardCard(card.id, {
-                      status: event.target.value as 'planned' | 'draft' | 'written'
-                    })}>
-                      <option value='planned'>Planned</option>
-                      <option value='draft'>Draft</option>
-                      <option value='written'>Written</option>
-                    </select>
-                  </label>
+                  <div className={styles.corkboardFieldStack}>
+                    <label className={styles.corkboardField}>
+                      <span>Status</span>
+                      <select value={card.status} onChange={(event) => updateCorkboardCard(card.id, {
+                        status: event.target.value as 'planned' | 'draft' | 'written'
+                      })}>
+                        <option value='planned'>Planned</option>
+                        <option value='draft'>Draft</option>
+                        <option value='written'>Written</option>
+                      </select>
+                    </label>
+                    <label className={styles.corkboardField}>
+                      <span>When</span>
+                      <input type='text' value={card.when ?? ''} maxLength={WHEN_MAX_CHARS}
+                        onChange={(event) => updateCorkboardCard(card.id, {when: event.target.value})}
+                        placeholder='Tue Dec 8, 5 p.m.' className={styles.corkboardWhenInput} />
+                    </label>
+                  </div>
                   <label className={styles.corkboardField}>
                     <span>Summary</span>
                     <textarea value={card.summary}
@@ -206,6 +215,10 @@ export const WorkspaceCorkboardModal = ({
                                 onClick={() => deleteCorkboardPlotPoint(card.id, plotPoint.id)}>Delete</button>
                             </div>
                           </div>
+                          <input type='text' value={plotPoint.when ?? ''} maxLength={WHEN_MAX_CHARS}
+                            onChange={(event) => updateCorkboardPlotPoint(card.id, plotPoint.id, {when: event.target.value})}
+                            aria-label={`When, plot point ${plotIndex + 1}`} placeholder='When it happens (optional)'
+                            className={styles.corkboardWhenInput} />
                           <textarea value={plotPoint.notes ?? ''}
                             onChange={(event) => updateCorkboardPlotPoint(card.id, plotPoint.id, {notes: event.target.value})}
                             placeholder='Optional note or reminder' className={styles.corkboardPlotNotes} />

@@ -3,12 +3,15 @@ const OUTLINE = `# The plan
 ## Card 1. The Salt Door
 **Status:** Draft. **Scene:** 01 - The Salt Door
 
+**When:** Tue Dec 8, after 5 p.m.
+
 **Summary:** Sera reaches the vault too late.
 
 [PLANT 1] The door is open
 Someone has been here first.
 
 A second key
+When: that night
 She doesn't tell Tam.
 
 **Missing:** Who has the key.
@@ -48,7 +51,7 @@ describe('Corkboard outline import', () => {
       .find('input[type="checkbox"]').should('not.be.checked');
     cy.contains('[aria-label="Cards to import"] li', 'The Salt Door').find('summary').click();
     cy.contains('Someone has been here first.').should('be.visible');
-    cy.contains('Missing: Who has the key.').should('be.visible');
+    cy.contains('Missing: Who has the key.').scrollIntoView().should('be.visible');
     cy.screenshot('outline-import-preview', {capture: 'viewport'});
     cy.viewport(780, 900);
     cy.contains('button', 'Add 1 card').should('be.visible');
@@ -63,7 +66,8 @@ describe('Corkboard outline import', () => {
     cy.get('aside[aria-label="Chapter cards"] button').should('have.length', 2);
     cy.contains('aside button', 'The Salt Door').should('contain.text', 'Draft').click();
     cy.contains('li', '[PLANT 1] The door is open').should('contain.text', 'Someone has been here first.');
-    cy.contains('li', 'A second key').should('be.visible');
+    cy.contains('li', 'A second key').should('contain.text', 'that night');
+    cy.contains('aside button', 'The Salt Door').should('contain.text', 'Tue Dec 8, after 5 p.m.');
   });
 
   it('undoes an import', () => {

@@ -294,4 +294,43 @@ describe('Corkboard route', () => {
     cy.visit('/corkboard');
     cy.get('textarea[placeholder*="What changes"]').should('have.value', 'The bridge falls.');
   });
+
+  it('records when cards and beats happen without comparing it to the board order (4.116)', () => {
+    const field = (label: RegExp) => cy.contains('label', label).find('input');
+    cy.putIndexedDbRecords('corkboard_chapter_cards', [
+      {id: 'when-now', projectId: 'cypress-project-1', title: 'The Salt Door', summary: '', status: 'planned', order: 0,
+        plotPoints: [{id: 'when-beat', chapterCardId: 'when-now', title: 'The lock is open', order: 0, createdAt: 1, updatedAt: 1}],
+        createdAt: 1, updatedAt: 1},
+      {id: 'when-then', projectId: 'cypress-project-1', title: 'The First Key', when: 'Ten years earlier', summary: '',
+        status: 'planned', order: 1, plotPoints: [], createdAt: 1, updatedAt: 1}
+    ]);
+    cy.visit('/corkboard');
+    cy.contains('aside button', 'The Salt Door').click();
+    field(/^When$/).type('Tue Dec 8, 5 p.m.');
+    cy.contains('li', 'The lock is open').contains('button', 'Edit').click();
+    field(/^When \(optional\)/).type('that night');
+    cy.contains('button', 'Save Beat').click();
+    field(/^When \(optional\)/).should('have.value', '');
+    cy.contains('[role="status"]', 'Corkboard saved').should('be.visible');
+
+    cy.reload();
+    // Told in this order: the flashback stays second, and nothing remarks on it.
+    cy.get('aside[aria-label="Chapter cards"] li').eq(0).should('contain.text', 'Tue Dec 8, 5 p.m.');
+    cy.get('aside[aria-label="Chapter cards"] li').eq(1).should('contain.text', 'Ten years earlier');
+    cy.contains('aside button', 'The Salt Door').click();
+    cy.contains('li', 'The lock is open').should('contain.text', 'that night');
+    cy.screenshot('corkboard-when', {capture: 'viewport'});
+
+    cy.visit('/workspace');
+    cy.get('button[aria-label="Open quick Corkboard"]').click();
+    cy.get('[role="dialog"][aria-label="Project corkboard"]').within(() => {
+      cy.get('input[aria-label="When, plot point 1"]').should('have.value', 'that night').clear().type('before dawn');
+      field(/^When$/).should('have.value', 'Tue Dec 8, 5 p.m.');
+      cy.contains('Corkboard saved').should('be.visible');
+      cy.screenshot('corkboard-when-dialog', {capture: 'viewport'});
+    });
+    cy.visit('/corkboard');
+    cy.contains('aside button', 'The Salt Door').click();
+    cy.contains('li', 'The lock is open').should('contain.text', 'before dawn');
+  });
 });

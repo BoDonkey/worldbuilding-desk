@@ -329,6 +329,9 @@
   card, including lines that are left out; a card whose title is already on
   the board starts unselected. Cards are appended, never merged, and a notice
   offers Undo while the Corkboard stays open.
+- Cards and beats have an optional **When**, in the author's own words (4.116).
+  The app never sorts by it or compares it with the board order, so flashbacks
+  are fine. The planning chat sees it, and outline import reads `When:` lines.
 - Corkboard chapter-card records are included in project backup snapshots and restore paths.
 - Corkboard now includes a read-only Story Dashboard derived entirely from
   saved manuscript text, accepted state events, configured rules, and explicit

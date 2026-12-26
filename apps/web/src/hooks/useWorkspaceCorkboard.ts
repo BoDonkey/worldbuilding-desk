@@ -162,11 +162,12 @@ export function useWorkspaceCorkboard(projectId: string | null) {
         id,
         projectId,
         title: entry.title,
+        when: entry.when,
         summary: entry.summary,
         status: entry.status,
         order: 0,
         plotPoints: entry.beats.map((beat, order) => ({
-          id: crypto.randomUUID(), chapterCardId: id, title: beat.title, notes: beat.notes, order, createdAt: now, updatedAt: now
+          id: crypto.randomUUID(), chapterCardId: id, title: beat.title, when: beat.when, notes: beat.notes, order, createdAt: now, updatedAt: now
         })),
         createdAt: now,
         updatedAt: now
@@ -179,7 +180,7 @@ export function useWorkspaceCorkboard(projectId: string | null) {
   const updateCard = useCallback(
     async (
       cardId: string,
-      patch: Partial<Pick<ChapterCard, 'title' | 'summary' | 'status' | 'sceneIds'>>,
+      patch: Partial<Pick<ChapterCard, 'title' | 'when' | 'summary' | 'status' | 'sceneIds'>>,
       options?: {persistImmediately?: boolean}
     ) => {
       if (options?.persistImmediately) {
@@ -242,7 +243,7 @@ export function useWorkspaceCorkboard(projectId: string | null) {
   const addPlotPoint = useCallback(
     (
       cardId: string,
-      initial?: Partial<Pick<PlotPoint, 'title' | 'notes'>>
+      initial?: Partial<Pick<PlotPoint, 'title' | 'when' | 'notes'>>
     ) => {
       const now = Date.now();
       updateCards((prev) =>
@@ -257,6 +258,7 @@ export function useWorkspaceCorkboard(projectId: string | null) {
                     id: crypto.randomUUID(),
                     chapterCardId: cardId,
                     title: initial?.title ?? '',
+                    when: initial?.when,
                     notes: initial?.notes ?? '',
                     order: card.plotPoints.length,
                     createdAt: now,
@@ -275,7 +277,7 @@ export function useWorkspaceCorkboard(projectId: string | null) {
     (
       cardId: string,
       plotPointId: string,
-      patch: Partial<Pick<PlotPoint, 'title' | 'notes'>>
+      patch: Partial<Pick<PlotPoint, 'title' | 'when' | 'notes'>>
     ) => {
       updateCards((prev) =>
         prev.map((card) =>

@@ -169,3 +169,12 @@ The next seven were found while preparing the novel's outline for the Corkboard 
 - [UI polish] World Canvas/Intro — The second paragraph of the intro seems to have unnecessary line breaks. Cause from the code: there are no breaks in the text; that paragraph alone is limited to 76 characters a line, so it wraps early beside the full-width one above it. Drafted as roadmap 4.113. — author dogfood 2026-12-25
 - [UX friction; trust] World Canvas/References — After imported character cards were deleted from the World Bible, the characters are still listed in the Canvas references. Likely cause from the code: importing a card also saves a Source Note, "Character card: <name>", and any lorebook notes; deleting the record leaves them, and the delete message does not say so. The Canvas suggests those notes under Inhabitants. Drafted as roadmap 4.113. — author dogfood 2026-12-25
 - [bug] Navigation/Reload — Reloading the app on Character Sheets, Ruleset, or Compendium opens the Workspace instead, even with game systems on. Cause: `OptionalSystemsGate` in `App.tsx` treats project settings that have not loaded yet as switched off. Found while building 4.112. Built as roadmap 4.114. — 2026-12-25
+
+
+## Run of 2026-12-26
+
+First run on a desktop monitor (3840 × 2160 shown as 1920 × 1080), after a laptop screen.
+
+- [UX friction] Settings/Font size — Everything feels large on a desktop monitor; the author asks about an extra-small setting. Cause from the code: Font Size changes the manuscript text and the shared text sizes only. Most labels, and all spacing and control sizes, are fixed, so Small shrinks little and an extra-small step would too. Drafted as roadmap 4.115: scale the whole window. — author dogfood 2026-12-26
+- [UX friction] Workspace/Writing width — The writing area could be a little wider. Settings → Editor Appearance → Reading width has Narrow (640px), Focused (760px, the default), and Wide (980px); nothing sits between Focused and Wide. The author tried Wide and it is better; no slice. — author dogfood 2026-12-26
+- [missing capability] Corkboard/Story dates — The author expected cards and beats to have a date or time. They did not (logged 2026-12-25). Any order check must allow flashbacks and nonlinear stories, so there is none. Built as roadmap 4.116, pre-beta (author decision, 2026-12-26). — author dogfood 2026-12-26

@@ -5,18 +5,22 @@ import type {ChapterCardStatus} from '../../entityTypes';
  * 4.111). Plain rules, no model: the author sees every card before any is
  * added, and whatever is not used is listed rather than dropped silently.
  *
- * Headings of one level are the cards. Inside a card, `Summary:` and
- * `Status:` fill those fields. A beat is a bullet ("Title: notes"), a title
+ * Headings of one level are the cards. Inside a card, `Summary:`, `Status:`,
+ * and `When:` (or `Date:`) fill those fields; a `When:` line inside a beat is
+ * that beat's. A beat is a bullet ("Title: notes"), a title
  * line with its notes on the lines below, or a deeper heading.
  */
 
 export interface OutlineBeat {
   title: string;
+  /** When it happens, in the outline's words (4.116). */
+  when?: string;
   notes: string;
 }
 
 export interface OutlineCard {
   title: string;
+  when?: string;
   summary: string;
   status: ChapterCardStatus;
   beats: OutlineBeat[];
@@ -44,6 +48,8 @@ const DIVISION = /^(?:act|part|book|volume|section)\b/i;
 /** Fields of a card this import does not fill, and notes the author keeps to themselves. */
 const LEFT_OUT_LABEL = /^(?:scenes?|missing|to ?do|open questions?)\s*:/i;
 const LABEL = /^(summary|status)\s*:\s*/i;
+/** Alone on a line, or after a status: "Status: Draft. When: Tue Dec 8. Scene: ...". */
+const WHEN = /^(status\s*:.*?\s)?(?:when|date)\s*:\s*(.+?)(\s+(?:scenes?|missing|summary)\s*:.*)?$/i;
 
 interface Heading {
   level: number;
@@ -115,6 +121,19 @@ const joinNotes = (...parts: string[]) => parts.filter(Boolean).join('\n');
 
 const BULLET = /^(\s*)(?:[-*+•]|\d+[.)])\s+(.*)$/;
 
+/** Takes the first `When:` out of a block, leaving the rest as it was. */
+function takeWhen(block: string[]): {when?: string; rest: string[]} {
+  for (const [index, line] of block.entries()) {
+    const match = WHEN.exec(plain(BULLET.exec(line)?.[2] ?? line));
+    if (!match) continue;
+    // A closing full stop is the sentence's, except in "5 p.m."
+    const when = match[2]!.replace(/[\s;,|]+$/, '').replace(/(?<!\b[ap]\.m)\.$/i, '');
+    const others = [match[1], match[3]].map((part) => part?.trim()).filter(Boolean).join(' ');
+    return {when, rest: [...block.slice(0, index), ...(others ? [others] : []), ...block.slice(index + 1)]};
+  }
+  return {rest: block};
+}
+
 /** Runs of lines with no blank line between them. */
 function blocksOf(lines: string[]): string[][] {
   const blocks: string[][] = [[]];
@@ -137,6 +156,8 @@ function readBullets(block: string[], beats: OutlineBeat[]): void {
     if (match && match[1]!.length <= indent + 1) {
       current = splitTitle(match[2]!);
       beats.push(current);
+    } else if (current && !current.when && takeWhen([line]).when) {
+      current.when = takeWhen([line]).when;
     } else if (current) {
       current.notes = match ? joinNotes(current.notes, `- ${plain(match[2]!)}`) : `${current.notes} ${plain(line)}`.trim();
     } else {
@@ -153,11 +174,24 @@ function readCard(title: string, lines: string[]): OutlineCard {
   let body: string[] = [];
 
   const readBody = () => {
-    for (const block of blocksOf(body)) {
-      if (block.every((line) => line.trim().startsWith('|'))) {
-        card.leftOut.push(...block.map((line) => line.trim()));
+    for (const written of blocksOf(body)) {
+      if (written.every((line) => line.trim().startsWith('|'))) {
+        card.leftOut.push(...written.map((line) => line.trim()));
         continue;
       }
+      // Beats in a list keep their own `When:` lines; `readBullets` reads those.
+      const isList = !section && written.some((line) => BULLET.test(line));
+      const {when, rest: block} = isList ? {rest: written, when: undefined} : takeWhen(written);
+      const isTitledBeat = !section && written.length > 1 && block.length > 0 && !LABEL.test(plain(block[0]!)) &&
+        !LEFT_OUT_LABEL.test(plain(block[0]!)) && (hasSummaryLabel || Boolean(card.summary) || card.beats.length > 0);
+      if (when && !isTitledBeat && !(section && !section.when)) {
+        // On its own after a beat, it belongs to that beat; otherwise to the card.
+        const owner = block.length === 0 && card.beats.length > 0 ? card.beats.at(-1)! : card;
+        if (owner.when) card.leftOut.push(`When: ${when}`);
+        else owner.when = when;
+      }
+      if (section && when && !section.when) section.when = when;
+      if (block.length === 0) continue;
       if (section) {
         // Under a deeper heading, everything is that beat's notes.
         section.notes = joinNotes(section.notes, ...block.map((line) => {
@@ -183,9 +217,9 @@ function readCard(title: string, lines: string[]): OutlineCard {
       } else if (!hasSummaryLabel && !card.summary && card.beats.length === 0) {
         card.summary = plain(block.join(' '));
       } else if (rest.length > 0) {
-        card.beats.push({title: plain(first).replace(/:$/, ''), notes: plain(rest.join(' '))});
+        card.beats.push({title: plain(first).replace(/:$/, ''), notes: plain(rest.join(' ')), ...(when ? {when} : {})});
       } else {
-        card.beats.push(splitTitle(block[0]!));
+        card.beats.push({...splitTitle(block[0]!), ...(when && isTitledBeat ? {when} : {})});
       }
     }
     body = [];
