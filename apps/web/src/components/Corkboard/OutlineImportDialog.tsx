@@ -97,8 +97,8 @@ export const OutlineImportDialog = ({existingCards, onImport, onClose}: OutlineI
           <details className={styles.help}>
             <summary>How the outline is read</summary>
             <ul>
-              <li><strong>Summary:</strong>, <strong>Status:</strong>, and <strong>When:</strong> fill the card. Without a Summary, the first paragraph is used.</li>
-              <li>A beat is a bullet (“Title: notes”), a title with its notes on the next line, or a smaller heading. A <strong>When:</strong> line inside a beat says when it happens.</li>
+              <li><strong>Summary:</strong>, <strong>Status:</strong>, <strong>When:</strong>, and <strong>Tags:</strong> fill the card. Without a Summary, the first paragraph is used.</li>
+              <li>A beat is a bullet (“Title: notes”), a title with its notes on the next line, or a smaller heading. A <strong>When:</strong> line inside a beat says when it happens, and <strong>Tags:</strong> takes a list with commas.</li>
               <li>Lines starting <strong>Scene:</strong>, <strong>Missing:</strong>, <strong>To do:</strong>, or <strong>Open question:</strong>, and tables, are left out and listed.</li>
             </ul>
           </details>
@@ -151,6 +151,7 @@ export const OutlineImportDialog = ({existingCards, onImport, onClose}: OutlineI
                   <details className={styles.preview}>
                     <summary>Preview<span className={styles.srOnly}> {card.title}</span></summary>
                     {card.when && <p>When: {card.when}</p>}
+                    {card.tags && <p>Tags: {card.tags.join(', ')}</p>}
                     <p>{card.summary || 'No summary.'}</p>
                     {card.beats.length > 0 && (
                       <ol>
@@ -158,6 +159,7 @@ export const OutlineImportDialog = ({existingCards, onImport, onClose}: OutlineI
                           <li key={beatIndex}>
                             <strong>{beat.title || 'Untitled beat'}</strong>
                             {beat.when && <span className={styles.notes}>When: {beat.when}</span>}
+                            {beat.tags && <span className={styles.notes}>Tags: {beat.tags.join(', ')}</span>}
                             {beat.notes && <span className={styles.notes}>{beat.notes}</span>}
                           </li>
                         ))}

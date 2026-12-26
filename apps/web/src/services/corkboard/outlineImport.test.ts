@@ -181,4 +181,35 @@ When: midnight
       ['Tue', 'She is late.', []]
     ]);
   });
+
+  it('reads Tags for cards and for each way of writing a beat', () => {
+    const {cards} = parseOutline(`## Card 1. A
+Tags: Debt, #the key
+
+Summary: It rains.
+
+The lamp goes out
+Tags: plant 1
+When: midnight
+
+The door is open
+Someone was here.
+Tags: plant 2; Debt.
+
+- **A second key:** Hidden.
+  - Tags: payoff 1
+
+### Ambush
+Tags: riders
+Three of them.
+`);
+    expect(cards[0]!.tags).toEqual(['Debt', 'the key']);
+    expect(cards[0]!.beats).toEqual([
+      {title: 'The lamp goes out', when: 'midnight', notes: '', tags: ['plant 1']},
+      {title: 'The door is open', notes: 'Someone was here.', tags: ['plant 2', 'Debt']},
+      {title: 'A second key', notes: 'Hidden.', tags: ['payoff 1']},
+      {title: 'Ambush', notes: 'Three of them.', tags: ['riders']}
+    ]);
+    expect(cards[0]!.leftOut).toEqual([]);
+  });
 });

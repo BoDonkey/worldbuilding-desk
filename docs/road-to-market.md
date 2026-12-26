@@ -50,7 +50,7 @@ Explicitly **post-v1**: AI item-authoring slices beyond the manual
 description-first path, ruleset-domain adapters, app-wide search expansion,
 Scratchpad organization, other *authored* Corkboard expansion (the *derived*
 dashboard panels of 4.19, the 4.85/4.86 planning chat, and moving beats
-between cards, 4.109, and outline import, 4.111, are v1), executable ruleset generation, carry
+between cards, 4.109, and outline import, 4.111, and 4.116–4.120, are v1), executable ruleset generation, carry
 weight/encumbrance, nonfiction product work, persona/game-engine ecosystems
 beyond the character lab,
 Zod 4 migration, and the craft library beyond tranche 1 (which continues as a
@@ -372,6 +372,10 @@ messages).
 | 4.114 | Reload keeps the game-system pages open | 4 | XS | Done `0016864` — found while building 4.112 |
 | 4.115 | Interface size: scale the whole app | 4 | S | — drafted; timing is the author's call; from 2026-12-26 dogfood |
 | 4.116 | Corkboard: when a card or beat happens | 4 | S | WIP — built `ac60149`, CI pending; author decision, 2026-12-26, pre-beta; from 2026-12-25 and 12-26 dogfood |
+| 4.117 | Corkboard: characters, places, tags, and filters | 4 | M | WIP — built `ac051bc`, CI pending; author decision, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
+| 4.118 | Corkboard: word counts and targets on cards | 4 | S | — author decision, 2026-12-26, pre-beta; after 4.117 |
+| 4.119 | Corkboard: grid of chapters against characters or tags | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.117 |
+| 4.120 | Corkboard: story days beside the board | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.116 |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1917,6 +1921,52 @@ Movement checks are review findings, never blocks.
   - **Verify.** Full tier; parser and prompt tests; Cypress for edit, reload, a
     flashback out of order, the dialog, and import. No database version change:
     the fields are optional.
+- **4.117–4.120: the Corkboard as a whole-story view.** Author decision,
+  2026-12-26: four more exceptions to the rule that authored Corkboard
+  expansion is post-v1. With 19 cards and 104 beats, the author found no way to
+  see where a character, place, or clue runs through the story. Plot templates
+  and free card arrangement were considered and are not wanted.
+- **4.117 Corkboard: characters, places, tags, and filters.**
+  - **Links and tags.** A card or beat can link to any World Bible record and
+    carry tags in the author's own words. One box adds both: a record's name or
+    alias links it, anything else becomes a tag, and `#name` is always a tag. Two
+    records with one name are never guessed between. A card also has an optional
+    **Viewpoint** character. Subplots and clues are tags, not a separate feature.
+  - **Names already written.** The card lists records named in its text or its
+    beats but not linked there. The author links them one at a time or together;
+    nothing is linked without that. Matching is by rule, not a model.
+  - **Filter.** Above the chapter list, by viewpoint, record, or tag, each with
+    the number of cards it is on. Several choices narrow the list to cards that
+    have all of them, on the card or its beats. Cards keep their board number.
+  - **Deleted records.** The link stays as "Deleted record" until removed.
+  - **Outline import** reads `Tags:` lines for cards and beats.
+  - **Out of scope.** Sending links or tags to the planning chat or to Draft
+    this scene, editing them in the Workspace corkboard dialog, and showing
+    Corkboard use on a World Bible record. Links never write canon.
+  - **Verify.** Full tier; unit tests for matching, mentions, filters, import,
+    and backup copies; Cypress for link, tag, filter, reload, and a deleted
+    record. No database version change: the fields are optional.
+- **4.118 Corkboard: word counts and targets on cards.**
+  - **Behavior.** A card shows the words in its linked scenes, using the Story
+    Dashboard's count, and an optional target: "1,850 of 3,000". The board shows
+    the total. A card with no linked scene says so rather than showing 0.
+  - **Tone.** No streaks, colors for being behind, or advice about length.
+  - **Out of scope.** Words per beat: the app does not know which paragraphs
+    belong to a beat. Revisit only if the author wants to mark them.
+- **4.119 Corkboard: grid of chapters against characters or tags.**
+  - **Behavior.** A third Corkboard view, read-only: chapters down the side in
+    board order, and the chosen records, viewpoints, or tags across the top. A
+    filled cell says whether the item is on the card or its beats and opens that
+    card. It shows gaps and does not call them mistakes.
+  - **Verify.** Keyboard and screen-reader use as a table; 20 cards by 15 items
+    at both desktop widths and in a narrow window.
+- **4.120 Corkboard: story days beside the board.**
+  - **Behavior.** A view of cards and beats grouped into story days that the
+    author names and puts in order. When is shown but never parsed, so "ten years
+    earlier" and invented calendars work. Each entry keeps its chapter number, so
+    told order and story order can be read side by side.
+  - **Rule.** As in 4.116: it never reorders the board or remarks on a mismatch.
+  - **Open.** Whether days are made by hand or offered from matching When text.
 
 ### Phase 5 — Release engineering
 
@@ -2256,7 +2306,5 @@ import card (author still confirms). **Plural matching in project review** —
 unknown-name detection only if dogfood shows `Dhemon` being flagged as
 unknown while `Dhemons` is a record.
 
-From 2026-12-25 dogfooding: **Story dates on chapter cards**. The field itself
-is 4.116. Still an idea: a read-only view of the board by story day. Open
-questions: invented calendars, relative time, and cards that span days. It must
-show story order beside told order, never correct one with the other.
+From 2026-12-25 dogfooding: **Story dates on chapter cards** became 4.116 (the
+field) and 4.120 (the view by story day).
