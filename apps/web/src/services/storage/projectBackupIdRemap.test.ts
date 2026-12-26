@@ -55,7 +55,7 @@ async function seedLinkedProject(name: string) {
     [ENTITY_STORE_NAME, {id: ids.sera, projectId, categoryId: ids.category, name: 'Sera', fields: {}, links: [], systemNegativeSpace: {status: 'open', sceneIds: [ids.scene2]}, place: {parentId: ids.mira, connections: [{id: uuid(), toId: ids.mira, kind: 'road', distance: {words: 'two days'}}], placements: [{mapId: ids.city, x: 1, y: 2}]}, createdAt: 1, updatedAt: 1}],
     [WRITING_STORE_NAME, {id: ids.scene1, projectId, title: 'One', content: `<p>Mira (${ids.mira}) waits.</p>`, order: 1, createdAt: 1, updatedAt: 1}],
     [WRITING_STORE_NAME, {id: ids.scene2, projectId, title: 'Two', content: '<p>Rain.</p>', order: 2, createdAt: 1, updatedAt: 1}],
-    [CORKBOARD_CHAPTER_CARD_STORE_NAME, {id: ids.card, projectId, title: 'Act I', summary: '', status: 'planned', order: 1, sceneIds: [ids.scene1, ids.scene2], plotPoints: [], createdAt: 1, updatedAt: 1}],
+    [CORKBOARD_CHAPTER_CARD_STORE_NAME, {id: ids.card, projectId, title: 'Act I', summary: '', status: 'planned', order: 1, sceneIds: [ids.scene1, ids.scene2], viewpointEntityId: ids.mira, entityIds: [ids.sera], plotPoints: [{id: uuid(), chapterCardId: ids.card, title: 'Beat', order: 0, entityIds: [ids.mira], tags: ['key'], createdAt: 1, updatedAt: 1}], createdAt: 1, updatedAt: 1}],
     [CHARACTER_STORE_NAME, {id: ids.character, projectId, entityId: ids.mira, name: 'Mira', fields: {}, createdAt: 1, updatedAt: 1}],
     [CHARACTER_SHEET_STORE_NAME, {id: ids.sheet, projectId, characterEntityId: ids.mira, characterId: ids.character, name: 'Mira', level: 1, experience: 0, stats: [{definitionId: ids.stat, value: 5}], resources: [], inventory: [], createdAt: 1, updatedAt: 1}],
     [LORE_DOCUMENT_STORE_NAME, {id: ids.lore, projectId, title: 'Notes', kind: 'note', format: 'markdown', content: '', source: {type: 'manual'}, status: 'active', createdAt: 1, updatedAt: 1}],
@@ -113,6 +113,10 @@ function expectIndependentCopy(copy: ProjectSnapshot, source: ProjectSnapshot) {
   expect(region.image).toEqual(MAP_IMAGE);
   expect(sera.place?.placements).toEqual([{mapId: city.id, x: 1, y: 2}]);
   expect(data.corkboardChapterCards[0].sceneIds?.every((id) => scenes.has(id))).toBe(true);
+  // Corkboard links follow their records (4.117).
+  expect(data.corkboardChapterCards[0]).toMatchObject({
+    viewpointEntityId: mira.id, entityIds: [sera.id], plotPoints: [{entityIds: [mira.id], tags: ['key']}]
+  });
   expect(scenes.has(data.sceneSnapshots[0].sceneId)).toBe(true);
   // Record images follow their record, and the portrait points at the copy (4.100).
   expect(data.entityImages[0]).toMatchObject({entityId: mira.id, dataUrl: 'data:image/png;base64,iVBORw0KGgo=', fileName: 'mira.png'});

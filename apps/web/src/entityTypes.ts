@@ -170,6 +170,10 @@ export interface PlotPoint {
   /** When it happens in the story, in the author's words. Never parsed or compared with `order` (4.116). */
   when?: string;
   notes?: string;
+  /** World Bible records in this beat, chosen by the author (4.117). May outlive the record. */
+  entityIds?: string[];
+  /** The author's own labels, such as a subplot or a clue. */
+  tags?: string[];
   order: number;
   createdAt: number;
   updatedAt: number;
@@ -186,6 +190,11 @@ export interface ChapterCard {
   order: number;
   /** Explicit planning-to-draft links. Never inferred from title or order. */
   sceneIds?: string[];
+  /** The character whose viewpoint the chapter is in. */
+  viewpointEntityId?: string;
+  /** As on `PlotPoint`. */
+  entityIds?: string[];
+  tags?: string[];
   plotPoints: PlotPoint[];
   createdAt: number;
   updatedAt: number;

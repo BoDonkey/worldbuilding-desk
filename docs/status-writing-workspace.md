@@ -332,6 +332,11 @@
 - Cards and beats have an optional **When**, in the author's own words (4.116).
   The app never sorts by it or compares it with the board order, so flashbacks
   are fine. The planning chat sees it, and outline import reads `When:` lines.
+- Cards and beats can link to World Bible records and carry the author's tags,
+  and a card can have a viewpoint character (4.117, `services/corkboard/boardLinks.ts`).
+  Names already in the text are offered as links, never linked automatically.
+  **Filter** narrows the chapter list by viewpoint, record, or tag. Links are
+  planning notes: they never write canon, and AI prompts do not include them.
 - Corkboard chapter-card records are included in project backup snapshots and restore paths.
 - Corkboard now includes a read-only Story Dashboard derived entirely from
   saved manuscript text, accepted state events, configured rules, and explicit

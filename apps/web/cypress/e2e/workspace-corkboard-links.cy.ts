@@ -20,6 +20,8 @@ describe('Workspace Corkboard scene links', () => {
       cy.get('input[placeholder="Chapter or sequence title"]').last().type('Linked Chapter');
       cy.get('input[value="Linked Chapter"]').closest('section').within(() => {
         cy.contains('button', 'Link current scene').click();
+        // Checked at once: the message closes by itself, and it is outside this dialog.
+        cy.root().closest('body').contains('[role="status"]', 'Linked Delta Scene to Linked Chapter.').should('be.visible');
         cy.contains('summary', 'Manage links').click();
         cy.contains('label', 'Alpha Scene').find('input').check();
         cy.contains('label', 'Beta Scene').find('input').check();
@@ -39,7 +41,6 @@ describe('Workspace Corkboard scene links', () => {
       cy.viewport(1400, 1000);
       cy.contains('Corkboard saved').should('be.visible');
     });
-    cy.contains('[role="status"]', 'Linked Delta Scene to Linked Chapter.').should('be.visible');
 
     cy.reload();
     cy.get('button[aria-label="Open quick Corkboard"]').click();

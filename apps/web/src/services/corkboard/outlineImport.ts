@@ -1,4 +1,5 @@
 import type {ChapterCardStatus} from '../../entityTypes';
+import {mergeTags} from './boardLinks';
 
 /**
  * Reads an outline written elsewhere into chapter cards and beats (slice
@@ -7,7 +8,7 @@ import type {ChapterCardStatus} from '../../entityTypes';
  *
  * Headings of one level are the cards. Inside a card, `Summary:`, `Status:`,
  * and `When:` (or `Date:`) fill those fields; a `When:` line inside a beat is
- * that beat's. A beat is a bullet ("Title: notes"), a title
+ * that beat's, and `Tags:` works the same way. A beat is a bullet ("Title: notes"), a title
  * line with its notes on the lines below, or a deeper heading.
  */
 
@@ -15,12 +16,15 @@ export interface OutlineBeat {
   title: string;
   /** When it happens, in the outline's words (4.116). */
   when?: string;
+  /** From a `Tags:` line, separated by commas (4.117). */
+  tags?: string[];
   notes: string;
 }
 
 export interface OutlineCard {
   title: string;
   when?: string;
+  tags?: string[];
   summary: string;
   status: ChapterCardStatus;
   beats: OutlineBeat[];
@@ -134,6 +138,21 @@ function takeWhen(block: string[]): {when?: string; rest: string[]} {
   return {rest: block};
 }
 
+/** Takes the `Tags:` lines out of a block. */
+function takeTags(block: string[]): {tags: string[]; rest: string[]} {
+  const tags: string[] = [];
+  const rest = block.filter((line) => {
+    const match = /^tags?\s*:\s*(.+)$/i.exec(plain(BULLET.exec(line)?.[2] ?? line));
+    if (match) tags.push(...match[1]!.replace(/\.$/, '').split(/[,;]/));
+    return !match;
+  });
+  return {tags: mergeTags([], tags), rest};
+}
+
+const addTags = (owner: {tags?: string[]}, tags: string[]) => {
+  if (tags.length > 0) owner.tags = mergeTags(owner.tags ?? [], tags);
+};
+
 /** Runs of lines with no blank line between them. */
 function blocksOf(lines: string[]): string[][] {
   const blocks: string[][] = [[]];
@@ -156,6 +175,8 @@ function readBullets(block: string[], beats: OutlineBeat[]): void {
     if (match && match[1]!.length <= indent + 1) {
       current = splitTitle(match[2]!);
       beats.push(current);
+    } else if (current && takeTags([line]).tags.length > 0) {
+      addTags(current, takeTags([line]).tags);
     } else if (current && !current.when && takeWhen([line]).when) {
       current.when = takeWhen([line]).when;
     } else if (current) {
@@ -181,7 +202,8 @@ function readCard(title: string, lines: string[]): OutlineCard {
       }
       // Beats in a list keep their own `When:` lines; `readBullets` reads those.
       const isList = !section && written.some((line) => BULLET.test(line));
-      const {when, rest: block} = isList ? {rest: written, when: undefined} : takeWhen(written);
+      const {tags, rest: untagged} = isList ? {tags: [], rest: written} : takeTags(written);
+      const {when, rest: block} = isList ? {rest: written, when: undefined} : takeWhen(untagged);
       const isTitledBeat = !section && written.length > 1 && block.length > 0 && !LABEL.test(plain(block[0]!)) &&
         !LEFT_OUT_LABEL.test(plain(block[0]!)) && (hasSummaryLabel || Boolean(card.summary) || card.beats.length > 0);
       if (when && !isTitledBeat && !(section && !section.when)) {
@@ -191,6 +213,7 @@ function readCard(title: string, lines: string[]): OutlineCard {
         else owner.when = when;
       }
       if (section && when && !section.when) section.when = when;
+      if (!isTitledBeat) addTags(section ?? (block.length === 0 && card.beats.length > 0 ? card.beats.at(-1)! : card), tags);
       if (block.length === 0) continue;
       if (section) {
         // Under a deeper heading, everything is that beat's notes.
@@ -221,6 +244,7 @@ function readCard(title: string, lines: string[]): OutlineCard {
       } else {
         card.beats.push({...splitTitle(block[0]!), ...(when && isTitledBeat ? {when} : {})});
       }
+      if (isTitledBeat) addTags(card.beats.at(-1)!, tags);
     }
     body = [];
   };

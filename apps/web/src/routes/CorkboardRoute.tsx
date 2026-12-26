@@ -1,22 +1,29 @@
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import type {FormEvent} from 'react';
 import {useLocation, useNavigate} from 'react-router';
-import type {ChapterCardStatus, PlotPoint, WritingDocument} from '../entityTypes';
+import type {ChapterCardStatus, WritingDocument} from '../entityTypes';
 import {useAppStore} from '../store/appStore';
 import {useWorkspaceCorkboard} from '../hooks/useWorkspaceCorkboard';
 import {PageHeader} from '../components/PageHeader';
 import {ProjectScratchpadButton} from '../components/ProjectScratchpadButton';
+import {beatFromForm, useBeatForm} from '../hooks/useBeatForm';
 import {useBeatMove} from '../hooks/useBeatMove';
 import {useOutlineImport} from '../hooks/useOutlineImport';
 import {useConfirmDialog} from '../hooks/useConfirmDialog';
+import {useCorkboardRecords} from '../hooks/useCorkboardRecords';
 import {useCollapsedPreference} from '../hooks/useCollapsedPreference';
 import {useStoryDashboardData} from '../hooks/useStoryDashboardData';
 import {useProgressionContinuityCandidates} from '../hooks/useProgressionContinuityCandidates';
 import {StoryDashboard} from '../components/Corkboard/StoryDashboard';
 import {BeatMoveControl, BeatMoveNotice} from '../components/Corkboard/BeatMove';
+import {BoardFilter} from '../components/Corkboard/BoardFilter';
+import {CardLinksField, LinkChips, LinksField, MentionSuggestions, ViewpointField} from '../components/Corkboard/BoardLinks';
 import {ChapterCardSceneLinks} from '../components/Corkboard/ChapterCardSceneLinks';
 import {OutlineImportDialog} from '../components/Corkboard/OutlineImportDialog';
 import {CorkboardPlanningChat} from '../components/Corkboard/CorkboardPlanningChat';
+import {
+  beatMatchesFilter, boardTags, buildFilterOptions, filterCards, linksOf, type UnlinkedMention
+} from '../services/corkboard/boardLinks';
 import {WHEN_MAX_CHARS} from '../services/corkboard/storyTime';
 import {removeSceneLink, toggleSceneLink} from '../services/workspace/chapterCardSceneLinks';
 import {canDraftScenes, isSceneDraftable} from '../services/sceneDraft/sceneDraft';
@@ -69,10 +76,9 @@ function CorkboardRoute() {
   );
   const {requestConfirm, confirmDialog} = useConfirmDialog();
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
-  const [editingBeatId, setEditingBeatId] = useState<string | null>(null);
-  const [beatTitle, setBeatTitle] = useState('');
-  const [beatWhen, setBeatWhen] = useState('');
-  const [beatNotes, setBeatNotes] = useState('');
+  const {values: beatValues, editingBeatId, change: changeBeat, reset: resetBeatForm, edit: handleEditBeat} = useBeatForm();
+  const records = useCorkboardRecords(activeProject?.id ?? null);
+  const [filterKeys, setFilterKeys] = useState<string[]>([]);
   const {
     collapsed: isChapterRailCollapsed,
     setCollapsed: setIsChapterRailCollapsed,
@@ -112,6 +118,7 @@ function CorkboardRoute() {
     setView('planning');
     setIsChapterRailCollapsed(false);
     setSelectedCardId(card.id);
+    setFilterKeys([]);
     navigate(location.pathname, {replace: true, state: {}});
   }, [corkboardCards, corkboardStatus, location.pathname, location.state, navigate, setIsChapterRailCollapsed]);
 
@@ -119,6 +126,31 @@ function CorkboardRoute() {
     () => corkboardCards.find((card) => card.id === selectedCardId) ?? null,
     [corkboardCards, selectedCardId]
   );
+
+  const knownTags = useMemo(() => boardTags(corkboardCards), [corkboardCards]);
+  const filterOptions = useMemo(() => buildFilterOptions(corkboardCards, records ?? []), [corkboardCards, records]);
+  // An item removed from its last card can no longer be chosen, so it stops filtering.
+  const activeFilter = filterKeys.filter((key) => filterOptions.some((option) => option.key === key));
+  const shownCards = filterCards(corkboardCards, activeFilter);
+
+  const handleLinkMentions = (mentions: UnlinkedMention[]) => {
+    if (!selectedCard) return;
+    const onCard = mentions.filter((mention) => mention.onCard).map((mention) => mention.record.id);
+    if (onCard.length > 0) {
+      updateCorkboardCard(selectedCard.id, {entityIds: [...(selectedCard.entityIds ?? []), ...onCard]});
+    }
+    for (const point of selectedCard.plotPoints) {
+      const onBeat = mentions.filter((mention) => mention.beatIds.includes(point.id)).map((mention) => mention.record.id);
+      if (onBeat.length === 0) continue;
+      const entityIds = [...(point.entityIds ?? []), ...onBeat];
+      updateCorkboardPlotPoint(selectedCard.id, point.id, {entityIds});
+      // The beat may be open in the form, which would save its older links over these.
+      if (point.id === editingBeatId) {
+        const {links} = beatValues;
+        changeBeat({links: {...links, entityIds: [...new Set([...links.entityIds, ...onBeat])]}});
+      }
+    }
+  };
 
   const statusLabel =
     corkboardStatus === 'loading'
@@ -133,6 +165,8 @@ function CorkboardRoute() {
   const isCorkboardLoading = corkboardStatus === 'loading';
 
   const handleCreateCard = () => {
+    // A new card has no links yet, so a filter would hide it.
+    setFilterKeys([]);
     createCorkboardCard();
   };
 
@@ -158,43 +192,25 @@ function CorkboardRoute() {
 
   const handleSelectCard = (cardId: string) => {
     setSelectedCardId(cardId);
-    setEditingBeatId(null);
-    setBeatTitle('');
-    setBeatWhen('');
-    setBeatNotes('');
+    resetBeatForm();
   };
 
   const showImportedCard = useCallback((cardId: string) => {
     setSelectedCardId(cardId);
-    setEditingBeatId(null);
-    setBeatTitle('');
-    setBeatWhen('');
-    setBeatNotes('');
+    resetBeatForm();
     setIsChapterRailCollapsed(false);
-  }, [setIsChapterRailCollapsed]);
+    setFilterKeys([]);
+  }, [resetBeatForm, setIsChapterRailCollapsed]);
   const {isOutlineImportOpen, openOutlineImport, closeOutlineImport, importOutline} = useOutlineImport(
     activeProject?.id ?? null,
     {importCorkboardCards, deleteCorkboardCards},
     showImportedCard
   );
 
-  const handleEditBeat = (plotPoint: PlotPoint) => {
-    setEditingBeatId(plotPoint.id);
-    setBeatTitle(plotPoint.title);
-    setBeatWhen(plotPoint.when ?? '');
-    setBeatNotes(plotPoint.notes ?? '');
-  };
-
-  const resetBeatForm = () => {
-    setEditingBeatId(null);
-    setBeatTitle('');
-    setBeatWhen('');
-    setBeatNotes('');
-  };
-
   const handleSaveBeat = (event: FormEvent) => {
     event.preventDefault();
-    if (!selectedCard || !beatTitle.trim()) {
+    const beat = beatFromForm(beatValues, records, knownTags);
+    if (!selectedCard || !beat) {
       return;
     }
     if (editingBeatId) {
@@ -202,17 +218,9 @@ function CorkboardRoute() {
       const owner = corkboardCards.find((card) =>
         card.plotPoints.some((point) => point.id === editingBeatId)
       );
-      updateCorkboardPlotPoint((owner ?? selectedCard).id, editingBeatId, {
-        title: beatTitle.trim(),
-        when: beatWhen.trim(),
-        notes: beatNotes.trim()
-      });
+      updateCorkboardPlotPoint((owner ?? selectedCard).id, editingBeatId, beat);
     } else {
-      addCorkboardPlotPoint(selectedCard.id, {
-        title: beatTitle.trim(),
-        when: beatWhen.trim(),
-        notes: beatNotes.trim()
-      });
+      addCorkboardPlotPoint(selectedCard.id, beat);
     }
     resetBeatForm();
   };
@@ -341,8 +349,15 @@ function CorkboardRoute() {
                 <h2 className={styles.panelTitle}>Chapters</h2>
                 <span className={styles.countChip}>{corkboardCards.length}</span>
               </div>
+              <BoardFilter
+                options={filterOptions}
+                chosen={activeFilter}
+                shownCount={shownCards.length}
+                totalCount={corkboardCards.length}
+                onChange={setFilterKeys}
+              />
               <ul className={styles.chapterList}>
-                {corkboardCards.map((card, index) => (
+                {shownCards.map((card) => (
                   <li key={card.id}>
                     <button
                       type='button'
@@ -352,7 +367,7 @@ function CorkboardRoute() {
                       onClick={() => handleSelectCard(card.id)}
                     >
                       <div className={styles.chapterButtonTop}>
-                        <span className={styles.orderChip}>Ch {index + 1}</span>
+                        <span className={styles.orderChip}>Ch {corkboardCards.indexOf(card) + 1}</span>
                         <span className={styles.status}>{STATUS_LABELS[card.status]}</span>
                       </div>
                       <span className={styles.chapterTitle}>
@@ -424,7 +439,7 @@ function CorkboardRoute() {
                     <option value='written'>Written</option>
                   </select>
                 </label>
-                <label className={`${styles.field} ${styles.whenField}`}>
+                <label className={styles.field}>
                   When
                   <input
                     type='text'
@@ -436,6 +451,12 @@ function CorkboardRoute() {
                     placeholder='When it happens in the story: Tue Dec 8, 5 p.m., or three days later'
                   />
                 </label>
+                <ViewpointField
+                  className={styles.field}
+                  value={selectedCard.viewpointEntityId}
+                  records={records}
+                  onChange={(viewpointEntityId) => updateCorkboardCard(selectedCard.id, {viewpointEntityId})}
+                />
               </div>
 
               <label className={styles.field}>
@@ -448,6 +469,15 @@ function CorkboardRoute() {
                   placeholder='What changes in this chapter? What pressure does it add to the arc?'
                 />
               </label>
+
+              <CardLinksField
+                key={selectedCard.id}
+                card={selectedCard}
+                records={records}
+                knownTags={knownTags}
+                onChange={(links) => updateCorkboardCard(selectedCard.id, links)}
+              />
+              <MentionSuggestions card={selectedCard} records={records} onLink={handleLinkMentions} />
 
               <ChapterCardSceneLinks
                 card={selectedCard}
@@ -476,8 +506,8 @@ function CorkboardRoute() {
                     Beat title
                     <input
                       type='text'
-                      value={beatTitle}
-                      onChange={(event) => setBeatTitle(event.target.value)}
+                      value={beatValues.title}
+                      onChange={(event) => changeBeat({title: event.target.value})}
                       placeholder='Turning point, reveal, reversal...'
                     />
                   </label>
@@ -485,22 +515,31 @@ function CorkboardRoute() {
                     When (optional)
                     <input
                       type='text'
-                      value={beatWhen}
+                      value={beatValues.when}
                       maxLength={WHEN_MAX_CHARS}
-                      onChange={(event) => setBeatWhen(event.target.value)}
+                      onChange={(event) => changeBeat({when: event.target.value})}
                       placeholder='5 p.m., that night, ten years earlier...'
                     />
                   </label>
                   <label className={styles.field}>
                     Notes
                     <textarea
-                      value={beatNotes}
-                      onChange={(event) => setBeatNotes(event.target.value)}
+                      value={beatValues.notes}
+                      onChange={(event) => changeBeat({notes: event.target.value})}
                       placeholder='What happens, why it matters, or what to remember while drafting.'
                     />
                   </label>
+                  <LinksField
+                    label='Characters, places, and tags (optional)'
+                    links={beatValues.links}
+                    records={records}
+                    knownTags={knownTags}
+                    draft={beatValues.linkDraft}
+                    onDraftChange={(linkDraft) => changeBeat({linkDraft})}
+                    onChange={(links) => changeBeat({links})}
+                  />
                   <div className={styles.actionRow}>
-                    <button type='submit' disabled={!beatTitle.trim()}>
+                    <button type='submit' disabled={!beatValues.title.trim()}>
                       {editingBeatId ? 'Save Beat' : 'Add Beat'}
                     </button>
                     {editingBeatId && (
@@ -520,9 +559,11 @@ function CorkboardRoute() {
                         <div className={styles.beatTop}>
                           <div>
                             <span className={styles.orderChip}>Beat {index + 1}</span>
+                            {beatMatchesFilter(point, activeFilter) && <span className={styles.status}> Matches the filter</span>}
                             <div className={styles.beatTitle}>{point.title || 'Untitled beat'}</div>
                             {point.when?.trim() && <div className={styles.when}>{point.when}</div>}
                             {point.notes && <div className={styles.beatNotes}>{point.notes}</div>}
+                            <LinkChips links={linksOf(point)} records={records} />
                           </div>
                           <div className={styles.beatActions}>
                             <button
