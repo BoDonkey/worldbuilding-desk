@@ -1014,8 +1014,8 @@ Under the hood, the app still includes rich systems for world data, rules, chara
   renderer keys and remote addresses, the external-link and navigation
   guards, and a backup zip exported to disk and imported back. Runs block
   the embedding-model hosts, so they also show the assistant works offline.
-  The `Desktop E2E` CI job runs it on macOS and Windows for every
-  application change.
+  The `Desktop E2E` CI job runs it on Windows for every application change;
+  macOS runs locally (5.21).
 
 ### Current Assessment
 - The completed grade-A fitness plan reduced the five targeted files from

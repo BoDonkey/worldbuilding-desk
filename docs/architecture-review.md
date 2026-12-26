@@ -497,8 +497,7 @@ application tests, explicit local UI scopes select related browser workflows,
 and shared, high-risk, CI-policy, or unmapped changes select full coverage.
 Full browser coverage is partitioned into three disjoint groups. Superseded PR
 runs are cancelled; a final aggregate check fails on planning failures or
-unexpectedly skipped selected jobs. Main integration and manual release
-coverage remain available.
+unexpectedly skipped selected jobs. Full release coverage is started by hand.
 
 Test-result reuse requires an identical application/test/dependency/CI tree
 and coverage fingerprint, a successful source workflow, and a successful

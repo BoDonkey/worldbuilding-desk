@@ -2,11 +2,11 @@ name: Web CI
 
 # Always create checks, including for documentation updates. Job-level selection
 # avoids required checks being left pending by workflow path filters.
+# Runs on pull requests only (5.21), because a private repo pays per minute.
+# Start it by hand (Run workflow) for full coverage of main before a release.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -157,16 +157,13 @@ jobs:
         run: pnpm --filter desktop build
 
   # Packaged-app validation (slice 5.3): drives the electron-builder --dir
-  # output on both release platforms with Playwright.
+  # output with Playwright. macOS runs locally instead (5.21): its runners cost
+  # about ten times as much as Linux.
   desktop-e2e:
     needs: changes
     if: ${{ always() && (needs.changes.result != 'success' || (needs.changes.outputs.application == 'true' && needs.changes.outputs.verified != 'true')) }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    name: Desktop E2E (${{ matrix.os }})
+    runs-on: windows-latest
+    name: Desktop E2E (windows-latest)
     steps:
       - name: Reject failed planning
         if: ${{ needs.changes.result != 'success' }}
@@ -197,7 +194,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: desktop-e2e-${{ matrix.os }}
+          name: desktop-e2e-windows
           path: apps/desktop/e2e-results
           if-no-files-found: ignore
       # Spell check underlines and menus differ by platform (slice 4.104).
@@ -205,7 +202,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: desktop-spelling-${{ matrix.os }}
+          name: desktop-spelling-windows
           path: apps/desktop/e2e-results/**/spelling-*.png
           if-no-files-found: ignore
           retention-days: 14

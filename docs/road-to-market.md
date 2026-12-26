@@ -121,10 +121,11 @@ with `CI_BASE_SHA=origin/main node scripts/ci/detect.mjs`:
   validation and the relevant manual smoke procedures in `docs/smoke-tests.md`.
 - **Packaged desktop app:** every application change also runs the `Desktop
   E2E` job, the Playwright Electron suite in `apps/desktop/e2e` against the
-  unsigned `electron-builder --dir` app on macOS and Windows. Run it locally
-  with `pnpm package:desktop:dir` then `E2E_APP=packaged pnpm --filter
-  desktop e2e` when changing the main process, preload, IPC, packaging, or
-  routing.
+  unsigned `electron-builder --dir` app on Windows. CI does not test macOS
+  (5.21), so the local run is the only macOS check: `pnpm
+  package:desktop:dir` then `E2E_APP=packaged pnpm --filter desktop e2e`. Run
+  it on a Mac before each release, and when changing the main process,
+  preload, IPC, packaging, or routing.
 
 Web CI always publishes check results rather than skipping the entire
 workflow by path. Full/focused browser selections run in up to three disjoint
@@ -142,9 +143,10 @@ repository/branch must both have succeeded. Missing, expired, corrupt,
 failed, cancelled, pending, or unavailable evidence causes fresh verification.
 Production dependency advisories are audited again even when tests are reused.
 
-Superseded runs are cancelled on the same PR. Main-branch runs are serialized
-and select full integration coverage unless an identical verified tree and
-coverage can be reused. Documentation-only close-out does not require waiting
+Superseded runs are cancelled on the same PR. Web CI does not run on pushes to
+`main` (5.21). A PR is tested merged with `main` as it was at its last push, so
+if `main` has since gained related changes, update the branch before merging.
+Before a release, start Web CI on `main` by hand for full coverage. Documentation-only close-out does not require waiting
 for unrelated browser work: successful reuse or an intentional policy skip is
 valid, but a missing/failed selected check is not. Do not claim a full browser
 run when a result was reused or coverage was focused.
@@ -394,7 +396,7 @@ messages).
 | 5.18 | Per-project AI switches (coaching, prose) | 5 | M | Done `bee5089` |
 | 5.19 | Custom AI actions in the selection menu | 5 | M | Done `da9ed97` |
 | 5.20 | Public release host for builds and updates | 5 | S | WIP — built `ea983f2`, merged; test release waits for the author's `RELEASES_TOKEN` secret; before 6.1 and before the repo goes private (raised 2026-11-29) |
-| 5.21 | Trim CI for a private repo | 5 | XS | — after 5.20, before the repo goes private (raised 2026-11-29) |
+| 5.21 | Trim CI for a private repo | 5 | XS | WIP — started 2026-12-26; before the repo goes private (raised 2026-11-29) |
 | 5.22 | SagaSpine app icon in place of Electron's | 5 | S | Done `cf2cf40` — before 6.1 (from 2026-12-05 dogfood) |
 | 3.32 | Break up the oversized route files along feature seams | 3 | L | Done `0145d97` — World Bible 2,145 → 596; Lore 1,766 → 194; Workspace 1,841 → 991 (drawer 1,284 → 567); Character Sheets 2,042 → 249; CSS as 3.32a. Workspace misses the 600 target; author accepted it (2026-11-12): line targets are aims, not hard limits |
 | 3.32a | Split the World Bible CSS module along component seams | 3 | M | Done `25d0b92` — 19 modules, largest 466 lines; 52 before/after screenshots pixel-identical |
@@ -2098,6 +2100,15 @@ Movement checks are review findings, never blocks.
     the shards and the Windows jobs; release builds are unaffected; check
     GitHub's current Actions allowance and per-minute rates before the repo
     goes private, and note the expected monthly use here.
+  - **Expected cost (checked 2026-12-26).** GitHub now counts the allowance in
+    dollars: $12 a month on Free, $18 on Pro. Rates per minute are $0.006
+    Linux, $0.010 Windows, and $0.062 macOS. The 30 days to 2026-12-26 (45 PR
+    runs, 29 `main` runs) would have cost about $39 before the allowance. PR
+    runs alone, without macOS, come to about $20. Shorter Cypress runs are the
+    next saving: Linux is about $16 of that.
+  - **Trade-off.** Nothing tests `main` after a merge. PRs also lose the
+    download caches that `main` runs shared with them, so a PR's first run may
+    take a little longer.
   - Making the repo private is the author's own setting, after 5.20 and
     5.21. Not done by an agent.
 

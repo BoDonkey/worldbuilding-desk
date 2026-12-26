@@ -27,8 +27,10 @@ update. Keep it out of files and messages, and replace it before it expires.
 ## Steps
 
 1. Set the release version in `apps/desktop/package.json` (`"version"`), merge
-   it to `main`, and confirm Web CI is green, including the Desktop E2E and
-   Desktop update jobs.
+   it to `main`, start **Web CI** on `main` by hand (**Actions → Web CI → Run
+   workflow**), and confirm it is green. CI does not test macOS, so also run
+   the packaged desktop tests on a Mac: `pnpm package:desktop:dir`, then
+   `E2E_APP=packaged pnpm --filter desktop e2e`.
 2. Tag that commit `v<version>` (for example `v0.2.0`) and push the tag. The
    **Release** workflow refuses a tag that does not match the version.
 3. The workflow builds macOS (Intel and Apple silicon), Windows, and Linux,
