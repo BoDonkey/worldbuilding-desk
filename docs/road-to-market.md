@@ -376,7 +376,7 @@ messages).
 | 4.118 | Corkboard: word counts and targets on cards | 4 | S | WIP — built `dc1f084`, CI pending; author decision, 2026-12-26, pre-beta; after 4.117 |
 | 4.119 | Corkboard: grid of chapters against characters or tags | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.117 |
 | 4.120 | Corkboard: story days beside the board | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.116 |
-| 4.121 | Corkboard: edit a beat in its own place | 4 | XS | WIP — author request, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
+| 4.121 | Corkboard: edit a beat in its own place | 4 | XS | WIP — built `5145202`, CI pending; author request, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
