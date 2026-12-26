@@ -181,7 +181,7 @@ export function useWorkspaceCorkboard(projectId: string | null) {
   const updateCard = useCallback(
     async (
       cardId: string,
-      patch: Partial<Pick<ChapterCard, 'title' | 'when' | 'summary' | 'status' | 'sceneIds' | 'viewpointEntityId' | 'entityIds' | 'tags'>>,
+      patch: Partial<Pick<ChapterCard, 'title' | 'when' | 'summary' | 'status' | 'sceneIds' | 'targetWords' | 'viewpointEntityId' | 'entityIds' | 'tags'>>,
       options?: {persistImmediately?: boolean}
     ) => {
       if (options?.persistImmediately) {

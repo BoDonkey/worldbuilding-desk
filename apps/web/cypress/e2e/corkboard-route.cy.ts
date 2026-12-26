@@ -333,4 +333,32 @@ describe('Corkboard route', () => {
     cy.contains('aside button', 'The Salt Door').click();
     cy.contains('li', 'The lock is open').should('contain.text', 'before dawn');
   });
+
+  it('shows words in linked scenes against an optional target (4.118)', () => {
+    cy.putIndexedDbRecords('corkboard_chapter_cards', [
+      {id: 'words-one', projectId: 'cypress-project-1', title: 'The Salt Door', summary: '', status: 'planned', order: 0,
+        plotPoints: [], createdAt: 1, updatedAt: 1},
+      {id: 'words-two', projectId: 'cypress-project-1', title: 'River Crossing', summary: '', status: 'planned', order: 1,
+        targetWords: 1500, plotPoints: [], createdAt: 1, updatedAt: 1}
+    ]);
+    cy.visit('/corkboard');
+    cy.contains('aside button', 'River Crossing').should('contain.text', 'No linked scene · target 1,500');
+    cy.contains('aside button', 'The Salt Door').should('not.contain.text', 'linked').click();
+    cy.contains('No linked scene to count yet.').should('be.visible');
+
+    cy.contains('label', 'Alpha Scene').find('input[type="checkbox"]').check();
+    cy.contains('label', 'Word target').find('input').type('3,000').should('have.value', '3000');
+    cy.contains('aside button', 'The Salt Door').contains(/^[\d,]+ of 3,000 words$/);
+    cy.contains(/of 3,000 words, in 1 linked scene$/).scrollIntoView().should('be.visible');
+    cy.contains('Targets add up to 4,500, on 2 of 2 cards').should('exist');
+    cy.contains('[role="status"]', 'Corkboard saved').should('exist');
+    cy.screenshot('corkboard-words', {capture: 'viewport'});
+
+    cy.reload();
+    cy.contains('aside button', 'The Salt Door').contains(/of 3,000 words$/);
+    cy.contains('label', 'Word target').find('input').clear();
+    cy.contains('aside button', 'The Salt Door').contains(/^[\d,]+ words?$/);
+    cy.viewport(780, 900);
+    cy.screenshot('corkboard-words-narrow', {capture: 'viewport'});
+  });
 });

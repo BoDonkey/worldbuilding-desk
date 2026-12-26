@@ -159,6 +159,18 @@
   overflow-wrap: anywhere;
 }
 
+.cardWords {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
+  color: var(--color-text-secondary);
+}
+
+.wordsReadout {
+  padding: 0.55rem 0;
+  color: var(--color-text-secondary);
+}
+
 .emptyState {
   margin: 0;
   color: var(--color-text-secondary);

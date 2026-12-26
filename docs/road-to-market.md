@@ -371,9 +371,9 @@ messages).
 | 4.113 | World Canvas: intro width, and notes left by a deleted card | 4 | S | Done `43467fd` — from 2026-12-25 dogfood |
 | 4.114 | Reload keeps the game-system pages open | 4 | XS | Done `0016864` — found while building 4.112 |
 | 4.115 | Interface size: scale the whole app | 4 | S | — drafted; timing is the author's call; from 2026-12-26 dogfood |
-| 4.116 | Corkboard: when a card or beat happens | 4 | S | WIP — built `ac60149`, CI pending; author decision, 2026-12-26, pre-beta; from 2026-12-25 and 12-26 dogfood |
-| 4.117 | Corkboard: characters, places, tags, and filters | 4 | M | WIP — built `ac051bc`, CI pending; author decision, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
-| 4.118 | Corkboard: word counts and targets on cards | 4 | S | — author decision, 2026-12-26, pre-beta; after 4.117 |
+| 4.116 | Corkboard: when a card or beat happens | 4 | S | Done `ac60149` — author decision, 2026-12-26, pre-beta; from 2026-12-25 and 12-26 dogfood |
+| 4.117 | Corkboard: characters, places, tags, and filters | 4 | M | Done `ac051bc` — author decision, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
+| 4.118 | Corkboard: word counts and targets on cards | 4 | S | WIP — author decision, 2026-12-26, pre-beta; after 4.117 |
 | 4.119 | Corkboard: grid of chapters against characters or tags | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.117 |
 | 4.120 | Corkboard: story days beside the board | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.116 |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
@@ -402,7 +402,7 @@ messages).
 | 5.18 | Per-project AI switches (coaching, prose) | 5 | M | Done `bee5089` |
 | 5.19 | Custom AI actions in the selection menu | 5 | M | Done `da9ed97` |
 | 5.20 | Public release host for builds and updates | 5 | S | WIP — built `ea983f2`, merged; test release waits for the author's `RELEASES_TOKEN` secret; before 6.1 and before the repo goes private (raised 2026-11-29) |
-| 5.21 | Trim CI for a private repo | 5 | XS | WIP — built `5920a82`, CI pending; before the repo goes private (raised 2026-11-29) |
+| 5.21 | Trim CI for a private repo | 5 | XS | Done `5920a82` — before the repo goes private (raised 2026-11-29) |
 | 5.22 | SagaSpine app icon in place of Electron's | 5 | S | Done `cf2cf40` — before 6.1 (from 2026-12-05 dogfood) |
 | 3.32 | Break up the oversized route files along feature seams | 3 | L | Done `0145d97` — World Bible 2,145 → 596; Lore 1,766 → 194; Workspace 1,841 → 991 (drawer 1,284 → 567); Character Sheets 2,042 → 249; CSS as 3.32a. Workspace misses the 600 target; author accepted it (2026-11-12): line targets are aims, not hard limits |
 | 3.32a | Split the World Bible CSS module along component seams | 3 | M | Done `25d0b92` — 19 modules, largest 466 lines; 52 before/after screenshots pixel-identical |
@@ -1948,8 +1948,10 @@ Movement checks are review findings, never blocks.
     record. No database version change: the fields are optional.
 - **4.118 Corkboard: word counts and targets on cards.**
   - **Behavior.** A card shows the words in its linked scenes, using the Story
-    Dashboard's count, and an optional target: "1,850 of 3,000". The board shows
-    the total. A card with no linked scene says so rather than showing 0.
+    Dashboard's count, and an optional target: "1,850 of 3,000 words". The board
+    shows the total, counting a scene on two cards once, and what the targets
+    add up to. The open card says when it has no linked scene; the chapter list
+    says so only when the card has a target.
   - **Tone.** No streaks, colors for being behind, or advice about length.
   - **Out of scope.** Words per beat: the app does not know which paragraphs
     belong to a beat. Revisit only if the author wants to mark them.

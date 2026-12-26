@@ -337,6 +337,8 @@
   Names already in the text are offered as links, never linked automatically.
   **Filter** narrows the chapter list by viewpoint, record, or tag. Links are
   planning notes: they never write canon, and AI prompts do not include them.
+- Cards show the words in their linked scenes and an optional target (4.118),
+  with board totals. The numbers are stated without judging them.
 - Corkboard chapter-card records are included in project backup snapshots and restore paths.
 - Corkboard now includes a read-only Story Dashboard derived entirely from
   saved manuscript text, accepted state events, configured rules, and explicit
