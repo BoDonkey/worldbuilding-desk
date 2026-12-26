@@ -167,6 +167,8 @@ export interface PlotPoint {
   id: string;
   chapterCardId: string;
   title: string;
+  /** When it happens in the story, in the author's words. Never parsed or compared with `order` (4.116). */
+  when?: string;
   notes?: string;
   order: number;
   createdAt: number;
@@ -177,6 +179,8 @@ export interface ChapterCard {
   id: string;
   projectId: string;
   title: string;
+  /** When it happens in the story, as on `PlotPoint`. */
+  when?: string;
   summary: string;
   status: ChapterCardStatus;
   order: number;

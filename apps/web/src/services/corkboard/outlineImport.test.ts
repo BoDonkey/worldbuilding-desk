@@ -119,4 +119,58 @@ describe('parseOutline', () => {
     expect(['Planned', 'Revision draft', 'Written', 'Done', 'Not written', ''].map(status))
       .toEqual(['planned', 'draft', 'written', 'written', 'planned', 'planned']);
   });
+
+  it('reads When for cards and beats, in the outline\'s own words', () => {
+    const {cards} = parseOutline(`## Card 1. The Door
+**Status:** Draft. **When:** Tue Dec 8, after 5 p.m. **Scene:** 01 - The Door
+
+**Summary:** She is late.
+
+The lock is open
+**When:** that night.
+Someone has been here.
+
+- **A second key:** Hidden.
+  - When: ten years earlier
+  - Tam knows.
+- The date is wrong
+
+## Card 2. The Ford
+When: Wed Dec 9
+
+Summary: They cross.
+
+### Ambush
+Date: dawn
+Three riders.
+
+## Card 3. After
+Summary: It ends.
+
+The lamp goes out
+
+When: midnight
+`);
+    expect(cards[0]).toEqual({
+      title: 'The Door', when: 'Tue Dec 8, after 5 p.m.', summary: 'She is late.', status: 'draft',
+      beats: [
+        {title: 'The lock is open', when: 'that night', notes: 'Someone has been here.'},
+        {title: 'A second key', when: 'ten years earlier', notes: 'Hidden.\n- Tam knows.'},
+        {title: 'The date is wrong', notes: ''}
+      ],
+      leftOut: ['Scene: 01 - The Door']
+    });
+    expect(cards[1]).toMatchObject({
+      when: 'Wed Dec 9', summary: 'They cross.', beats: [{title: 'Ambush', when: 'dawn', notes: 'Three riders.'}]
+    });
+    expect(cards[2]!.when).toBeUndefined();
+    expect(cards[2]!.beats).toEqual([{title: 'The lamp goes out', when: 'midnight', notes: ''}]);
+  });
+
+  it('reads When in the same block as the status and summary', () => {
+    const {cards} = parseOutline('## Card 1. A\nStatus: Planned\nWhen: Mon\nScene: 02\n\n## Card 2. B\nSummary: It rains.\nWhen: Tue\n');
+    expect(cards.map((card) => [card.when, card.summary, card.beats, card.leftOut])).toEqual([
+      ['Mon', '', [], ['Scene: 02']], ['Tue', 'It rains.', [], []]
+    ]);
+  });
 });

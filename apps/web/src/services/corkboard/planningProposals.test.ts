@@ -6,6 +6,7 @@ import {
   adjacentMoves,
   applyPlanningProposal,
   buildProposalOutline,
+  buildProposalSystemPrompt,
   parsePlanningProposals,
   staleProposalMessage,
   type ProposalActions
@@ -53,6 +54,16 @@ describe('buildProposalOutline', () => {
     expect(outline.content).toContain('[C2.P2] Chase');
     expect(outline.content).toContain('Notes: Over rooftops');
     expect(outline.keys['C2.P1']).toEqual({cardId: 'b', plotPointId: 'b1'});
+  });
+
+  it('shows when things happen, and tells the model not to reorder by it', () => {
+    const cards = board();
+    cards[0]!.when = 'Tue Dec 8';
+    cards[1]!.plotPoints[0]!.when = 'the night before';
+    const {content} = buildProposalOutline(cards);
+    expect(content).toContain('[C1] Chapter 1: Arrival (planned) (when: Tue Dec 8)');
+    expect(content).toContain('[C2.P1] Robbed (when: the night before)');
+    expect(buildProposalSystemPrompt()).toContain('never suggest reordering only to make the times run in sequence');
   });
 
   it('stays within its bound and does not key plot points it left out', () => {

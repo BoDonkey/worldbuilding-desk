@@ -1,6 +1,7 @@
 import type {ChapterCard, ChapterCardStatus, WritingDocument} from '../../entityTypes';
 import {appendContextTrustInstructions} from '../llm/contextProvenance';
 import type {LLMContextChunk} from '../llm/types';
+import {STORY_TIME_RULE, whenNote} from './storyTime';
 import {countWords, htmlToPlainText} from '../../utils/textHelpers';
 
 /*
@@ -120,7 +121,7 @@ function plotPointLines(card: ChapterCard, withNotes: boolean, budgetChars = Inf
   let used = lines[0]!.length;
   let shown = 0;
   for (const [index, point] of points.slice(0, PLANNING_LIMITS.plotPointsPerCard).entries()) {
-    const entry = [`  ${index + 1}. ${clip(point.title, PLANNING_LIMITS.plotPointTitleChars) || 'Untitled plot point'}`];
+    const entry = [`  ${index + 1}. ${clip(point.title, PLANNING_LIMITS.plotPointTitleChars) || 'Untitled plot point'}${whenNote(point.when)}`];
     const notes = withNotes ? clip(point.notes ?? '', PLANNING_LIMITS.plotPointNotesChars) : '';
     if (notes) entry.push(`     Notes: ${notes}`);
     const size = entry.reduce((sum, line) => sum + line.length + 1, 0);
@@ -147,7 +148,7 @@ function cardBlock(
 ): string {
   const summary = clip(card.summary, summaryChars);
   const head = [
-    `Chapter ${position}: ${cardTitle(card)} [${STATUS_LABELS[card.status]}]`,
+    titleLine(card, position),
     `  Summary: ${summary || '(no summary yet)'}`
   ];
   const scenes = linkedSceneLines(card, documentsById, excerpts);
@@ -156,7 +157,7 @@ function cardBlock(
 }
 
 const titleLine = (card: ChapterCard, position: number): string =>
-  `Chapter ${position}: ${cardTitle(card)} [${STATUS_LABELS[card.status]}]`;
+  `Chapter ${position}: ${cardTitle(card)} [${STATUS_LABELS[card.status]}]${whenNote(card.when)}`;
 
 /** The outline for one scope, ordered as the board is, within `PLANNING_LIMITS`. */
 export function buildPlanningContext(input: PlanningContextInput): PlanningContext {
@@ -246,7 +247,8 @@ const PLANNING_CHAT_INSTRUCTIONS = `You are a story-planning partner for a ficti
 - Ask a clarifying question when the plan is too thin to answer well.
 - You cannot change the corkboard, the World Bible, or the manuscript. Offer ideas as suggestions the author may adopt; never say you have made a change.
 - Do not write finished manuscript prose. A sentence or two to illustrate a scene idea is fine.
-- The corkboard is the author's plan, not established canon. Treat accepted canon from the World Bible as the strongest source when the two disagree, and point the disagreement out.`;
+- The corkboard is the author's plan, not established canon. Treat accepted canon from the World Bible as the strongest source when the two disagree, and point the disagreement out.
+- ${STORY_TIME_RULE}`;
 
 /** System prompt for one planning-chat request. */
 export function buildPlanningChatSystemPrompt(): string {
@@ -261,8 +263,8 @@ export function planningContextChunk(context: PlanningContext): LLMContextChunk 
 /** What the planning chat sends, for the route disclosure beside the input. */
 export function describePlanningMaterial(scope: PlanningChatScope, includeSceneExcerpts: boolean): string {
   const plan = scope === 'board'
-    ? 'your message, every chapter card (titles, summaries, plot points, linked scene titles and word counts)'
-    : 'your message, this chapter card in full, its neighbours\' titles and summaries';
+    ? 'your message, every chapter card (titles, when they happen, summaries, plot points, linked scene titles and word counts)'
+    : 'your message, this chapter card in full, its neighbours\' titles, when they happen, and summaries';
   const excerpts = includeSceneExcerpts ? ', the opening of each linked scene' : '';
   return `${plan}${excerpts}, and related World Bible records`;
 }

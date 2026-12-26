@@ -17,6 +17,7 @@ import {BeatMoveControl, BeatMoveNotice} from '../components/Corkboard/BeatMove'
 import {ChapterCardSceneLinks} from '../components/Corkboard/ChapterCardSceneLinks';
 import {OutlineImportDialog} from '../components/Corkboard/OutlineImportDialog';
 import {CorkboardPlanningChat} from '../components/Corkboard/CorkboardPlanningChat';
+import {WHEN_MAX_CHARS} from '../services/corkboard/storyTime';
 import {removeSceneLink, toggleSceneLink} from '../services/workspace/chapterCardSceneLinks';
 import {canDraftScenes, isSceneDraftable} from '../services/sceneDraft/sceneDraft';
 import {getProjectCapabilities} from '../projectMode';
@@ -70,6 +71,7 @@ function CorkboardRoute() {
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [editingBeatId, setEditingBeatId] = useState<string | null>(null);
   const [beatTitle, setBeatTitle] = useState('');
+  const [beatWhen, setBeatWhen] = useState('');
   const [beatNotes, setBeatNotes] = useState('');
   const {
     collapsed: isChapterRailCollapsed,
@@ -158,6 +160,7 @@ function CorkboardRoute() {
     setSelectedCardId(cardId);
     setEditingBeatId(null);
     setBeatTitle('');
+    setBeatWhen('');
     setBeatNotes('');
   };
 
@@ -165,6 +168,7 @@ function CorkboardRoute() {
     setSelectedCardId(cardId);
     setEditingBeatId(null);
     setBeatTitle('');
+    setBeatWhen('');
     setBeatNotes('');
     setIsChapterRailCollapsed(false);
   }, [setIsChapterRailCollapsed]);
@@ -177,12 +181,14 @@ function CorkboardRoute() {
   const handleEditBeat = (plotPoint: PlotPoint) => {
     setEditingBeatId(plotPoint.id);
     setBeatTitle(plotPoint.title);
+    setBeatWhen(plotPoint.when ?? '');
     setBeatNotes(plotPoint.notes ?? '');
   };
 
   const resetBeatForm = () => {
     setEditingBeatId(null);
     setBeatTitle('');
+    setBeatWhen('');
     setBeatNotes('');
   };
 
@@ -198,11 +204,13 @@ function CorkboardRoute() {
       );
       updateCorkboardPlotPoint((owner ?? selectedCard).id, editingBeatId, {
         title: beatTitle.trim(),
+        when: beatWhen.trim(),
         notes: beatNotes.trim()
       });
     } else {
       addCorkboardPlotPoint(selectedCard.id, {
         title: beatTitle.trim(),
+        when: beatWhen.trim(),
         notes: beatNotes.trim()
       });
     }
@@ -350,6 +358,7 @@ function CorkboardRoute() {
                       <span className={styles.chapterTitle}>
                         {card.title.trim() || 'Untitled chapter'}
                       </span>
+                      {card.when?.trim() && <span className={styles.when}>{card.when}</span>}
                       {card.summary.trim() && (
                         <span className={styles.chapterSummary}>{summarize(card.summary)}</span>
                       )}
@@ -415,6 +424,18 @@ function CorkboardRoute() {
                     <option value='written'>Written</option>
                   </select>
                 </label>
+                <label className={`${styles.field} ${styles.whenField}`}>
+                  When
+                  <input
+                    type='text'
+                    value={selectedCard.when ?? ''}
+                    maxLength={WHEN_MAX_CHARS}
+                    onChange={(event) =>
+                      updateCorkboardCard(selectedCard.id, {when: event.target.value})
+                    }
+                    placeholder='When it happens in the story: Tue Dec 8, 5 p.m., or three days later'
+                  />
+                </label>
               </div>
 
               <label className={styles.field}>
@@ -461,6 +482,16 @@ function CorkboardRoute() {
                     />
                   </label>
                   <label className={styles.field}>
+                    When (optional)
+                    <input
+                      type='text'
+                      value={beatWhen}
+                      maxLength={WHEN_MAX_CHARS}
+                      onChange={(event) => setBeatWhen(event.target.value)}
+                      placeholder='5 p.m., that night, ten years earlier...'
+                    />
+                  </label>
+                  <label className={styles.field}>
                     Notes
                     <textarea
                       value={beatNotes}
@@ -490,6 +521,7 @@ function CorkboardRoute() {
                           <div>
                             <span className={styles.orderChip}>Beat {index + 1}</span>
                             <div className={styles.beatTitle}>{point.title || 'Untitled beat'}</div>
+                            {point.when?.trim() && <div className={styles.when}>{point.when}</div>}
                             {point.notes && <div className={styles.beatNotes}>{point.notes}</div>}
                           </div>
                           <div className={styles.beatActions}>

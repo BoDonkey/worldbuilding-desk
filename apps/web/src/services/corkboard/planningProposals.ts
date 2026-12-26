@@ -1,5 +1,6 @@
 import {z} from 'zod';
 import type {ChapterCard, ChapterCardStatus, PlotPoint} from '../../entityTypes';
+import {STORY_TIME_RULE, whenNote} from './storyTime';
 import {appendContextTrustInstructions} from '../llm/contextProvenance';
 
 /*
@@ -122,7 +123,7 @@ export function buildProposalOutline(cards: ChapterCard[]): ProposalOutline {
       return;
     }
     const key = `C${index + 1}`;
-    const titleLine = `[${key}] Chapter ${index + 1}: ${cardTitle(card)} (${STATUS_LABELS[card.status]})`;
+    const titleLine = `[${key}] Chapter ${index + 1}: ${cardTitle(card)} (${STATUS_LABELS[card.status]})${whenNote(card.when)}`;
     const pointKeys: Record<string, OutlineKey> = {};
     const lines = [
       titleLine,
@@ -133,7 +134,7 @@ export function buildProposalOutline(cards: ChapterCard[]): ProposalOutline {
     points.forEach((point, pointIndex) => {
       const pointKey = `${key}.P${pointIndex + 1}`;
       pointKeys[pointKey] = {cardId: card.id, plotPointId: point.id};
-      lines.push(`  [${pointKey}] ${clip(point.title, PROPOSAL_LIMITS.plotPointTitleChars) || 'Untitled plot point'}`);
+      lines.push(`  [${pointKey}] ${clip(point.title, PROPOSAL_LIMITS.plotPointTitleChars) || 'Untitled plot point'}${whenNote(point.when)}`);
       const notes = clip(point.notes ?? '', PROPOSAL_LIMITS.outlineNotesChars);
       if (notes) lines.push(`     Notes: ${notes}`);
     });
@@ -178,6 +179,7 @@ Rules:
 - Use only the keys shown in brackets in the corkboard. Never invent a key.
 - Propose only what the suggestion supports, at most ${PROPOSAL_LIMITS.proposals} proposals. Return {"proposals":[]} when it suggests no concrete change.
 - Never delete cards or plot points, and never write manuscript prose. Titles are short; summaries, notes, and goals are plans, not prose.
+- ${STORY_TIME_RULE}
 - Keep each reason to one sentence.`;
 
 /** System prompt for one proposal request. */
@@ -193,7 +195,7 @@ export function buildProposalRequest(reply: string, question: string | null): st
 
 /** What a proposal request sends, for the route disclosure. */
 export const PROPOSAL_MATERIAL =
-  'the reply and your question, every chapter card (titles, summaries, plot points with notes, linked scene counts)';
+  'the reply and your question, every chapter card (titles, when they happen, summaries, plot points with notes, linked scene counts)';
 
 const text = (limit: number) => z.string().trim().max(limit);
 const reason = z.string().trim().max(PROPOSAL_LIMITS.reasonChars).optional().default('');

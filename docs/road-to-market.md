@@ -369,6 +369,7 @@ messages).
 | 4.113 | World Canvas: intro width, and notes left by a deleted card | 4 | S | Done `43467fd` — from 2026-12-25 dogfood |
 | 4.114 | Reload keeps the game-system pages open | 4 | XS | Done `0016864` — found while building 4.112 |
 | 4.115 | Interface size: scale the whole app | 4 | S | — drafted; timing is the author's call; from 2026-12-26 dogfood |
+| 4.116 | Corkboard: when a card or beat happens | 4 | S | WIP — author decision, 2026-12-26, pre-beta; from 2026-12-25 and 12-26 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1898,6 +1899,22 @@ Movement checks are review findings, never blocks.
   - **Verify.** Desktop unit tests for the steps and stored value; a packaged
     test that the size survives a restart; the layout check at 125% in the
     smallest window (1024 × 640).
+- **4.116 Corkboard: when a card or beat happens.** Author decision,
+  2026-12-26, an exception to the rule that authored Corkboard expansion is
+  post-v1. The author had nowhere to put the novel's day-by-day calendar.
+  - **Behavior.** An optional **When** on each chapter card and beat, in the
+    author's own words: a date and time, "three days later", or an invented
+    calendar. It shows on the board and in the Workspace corkboard dialog.
+  - **Told order is not story order (author, 2026-12-26).** The board is the
+    order the story is told. Flashbacks and nonlinear stories make When differ
+    on purpose, so the app never sorts by it, compares it, or warns about it.
+    The planning chat and its proposals are told the same.
+  - **Outline import** reads `When:` or `Date:` lines for cards and beats.
+  - **Out of scope.** A board view by day, parsing dates, and sending When to
+    Draft this scene. No model proposes a When.
+  - **Verify.** Full tier; parser and prompt tests; Cypress for edit, reload, a
+    flashback out of order, the dialog, and import. No database version change:
+    the fields are optional.
 
 ### Phase 5 — Release engineering
 
@@ -2228,12 +2245,7 @@ import card (author still confirms). **Plural matching in project review** —
 unknown-name detection only if dogfood shows `Dhemon` being flagged as
 unknown while `Dhemons` is a record.
 
-From 2026-12-25 dogfooding: **Story dates on chapter cards** — an author with
-a day-by-day story calendar can only keep it in a Source Note and repeat each
-date in the card summary by hand. Likely shape: an optional story date on each
-chapter card, typed by the author and never inferred, plus a read-only view of
-the board grouped by day. Open questions: invented calendars and undated or
-relative time ("three days later"), cards that span several days, whether
-beats need their own dates, and whether the planning chat sees the field.
-Post-v1 under the authored Corkboard expansion rule; promote earlier only by
-author decision.
+From 2026-12-25 dogfooding: **Story dates on chapter cards**. The field itself
+is 4.116. Still an idea: a read-only view of the board by story day. Open
+questions: invented calendars, relative time, and cards that span days. It must
+show story order beside told order, never correct one with the other.
