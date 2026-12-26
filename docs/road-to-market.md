@@ -1892,8 +1892,9 @@ Movement checks are review findings, never blocks.
     together, and it is remembered on this computer and applied before the
     window shows. The menu's Zoom In, Zoom Out, and Actual Size use the same
     steps and saved value. Font Size stays, relabelled to say what it changes.
-  - **Decide before building.** Whether Reading width needs a step between
-    Focused (760px) and Wide (980px), about 860px. The author tries Wide first.
+  - **Decided (author, 2026-12-26).** Wide (980px) suits the monitor, so
+    Reading width gets no new step. Zoom Out twice, about 83%, feels right for
+    the whole app, so the steps need one close to that.
   - **Verify.** Desktop unit tests for the steps and stored value; a packaged
     test that the size survives a restart; the layout check at 125% in the
     smallest window (1024 × 640).
