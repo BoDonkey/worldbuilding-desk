@@ -179,6 +179,14 @@ export interface PlotPoint {
   updatedAt: number;
 }
 
+/** A day, or any stretch of story time the author names. Never compared with the board's order. */
+export interface StoryDay {
+  id: string;
+  name: string;
+  /** Ids of chapter cards and plot points. May outlive them, and may be on several days. */
+  itemIds: string[];
+}
+
 export interface ChapterCard {
   id: string;
   projectId: string;
@@ -380,6 +388,8 @@ export interface ProjectSettings {
   placeNamesKeptAsText?: string[];
   /** Author-set conversions between distance units, used to add up routes (slice 4.79). */
   unitConversions?: UnitConversion[];
+  /** When Corkboard cards and beats happen, in the author's order (slice 4.120). */
+  storyDays?: StoryDay[];
   activeSkills: string[];
   projectMode: ProjectMode;
   featureToggles: ProjectFeatureToggles;

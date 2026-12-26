@@ -374,9 +374,9 @@ messages).
 | 4.116 | Corkboard: when a card or beat happens | 4 | S | Done `ac60149` — author decision, 2026-12-26, pre-beta; from 2026-12-25 and 12-26 dogfood |
 | 4.117 | Corkboard: characters, places, tags, and filters | 4 | M | Done `ac051bc` — author decision, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
 | 4.118 | Corkboard: word counts and targets on cards | 4 | S | Done `dc1f084` — author decision, 2026-12-26, pre-beta; after 4.117 |
-| 4.119 | Corkboard: grid of chapters against characters or tags | 4 | M | WIP — built `68354e3`, CI pending; author decision, 2026-12-26, pre-beta; needs 4.117 |
-| 4.120 | Corkboard: story days beside the board | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.116 |
-| 4.121 | Corkboard: edit a beat in its own place | 4 | XS | WIP — built `5145202`, CI pending; author request, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
+| 4.119 | Corkboard: grid of chapters against characters or tags | 4 | M | Done `68354e3` — author decision, 2026-12-26, pre-beta; needs 4.117 |
+| 4.120 | Corkboard: story days beside the board | 4 | M | WIP — author decision, 2026-12-26, pre-beta; needs 4.116 |
+| 4.121 | Corkboard: edit a beat in its own place | 4 | XS | Done `5145202` — author request, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1974,7 +1974,14 @@ Movement checks are review findings, never blocks.
     earlier" and invented calendars work. Each entry keeps its chapter number, so
     told order and story order can be read side by side.
   - **Rule.** As in 4.116: it never reorders the board or remarks on a mismatch.
-  - **Open.** Whether days are made by hand or offered from matching When text.
+  - **Suggestions** (author decision, 2026-12-26). The app offers days from the
+    words before the first comma of each card's When. Nothing is stored until the
+    author keeps them, and later suggestions only add what is on no day. A beat
+    joins a day only when its own When names it.
+  - **Several days.** A chapter or beat may be on more than one day; only the
+    first is suggested.
+  - **Storage.** The days are kept with the project's settings, so backups and
+    copies carry them without a database change.
 - **4.121 Corkboard: edit a beat in its own place.** Author request,
   2026-12-26. **Edit** loaded the beat into the new-beat form at the top of the
   list, so nothing seemed to happen where the author clicked.

@@ -8,6 +8,7 @@ import {ProjectScratchpadButton} from '../components/ProjectScratchpadButton';
 import {useBeatMove} from '../hooks/useBeatMove';
 import {useOutlineImport} from '../hooks/useOutlineImport';
 import {useConfirmDialog} from '../hooks/useConfirmDialog';
+import {useStoryDays} from '../hooks/useStoryDays';
 import {useUnsavedBeats} from '../hooks/useUnsavedBeats';
 import {useCorkboardRecords} from '../hooks/useCorkboardRecords';
 import {useCollapsedPreference} from '../hooks/useCollapsedPreference';
@@ -20,6 +21,7 @@ import {BoardGrid} from '../components/Corkboard/BoardGrid';
 import {BoardFilter} from '../components/Corkboard/BoardFilter';
 import {CardLinksField, MentionSuggestions, ViewpointField} from '../components/Corkboard/BoardLinks';
 import {ChapterCardSceneLinks} from '../components/Corkboard/ChapterCardSceneLinks';
+import {StoryDays} from '../components/Corkboard/StoryDays';
 import {OutlineImportDialog} from '../components/Corkboard/OutlineImportDialog';
 import {CorkboardPlanningChat} from '../components/Corkboard/CorkboardPlanningChat';
 import {
@@ -86,7 +88,8 @@ function CorkboardRoute() {
     setCollapsed: setIsChapterRailCollapsed,
     toggle: handleToggleChapterRail
   } = useCollapsedPreference(activeProject ? getChapterRailStorageKey(activeProject.id) : null);
-  const [view, setView] = useState<'planning' | 'grid' | 'dashboard'>('planning');
+  const [view, setView] = useState<'planning' | 'grid' | 'days' | 'dashboard'>('planning');
+  const {days: storyDays, saveDays} = useStoryDays(activeProject?.id ?? null);
   const [gridGroup, setGridGroup] = useState<string | null>(null);
   const {dashboard, documents, events, ruleset, status: dashboardStatus} = useStoryDashboardData({
     projectId: activeProject?.id ?? null,
@@ -191,6 +194,15 @@ function CorkboardRoute() {
     });
   };
 
+  const guardView = (next: typeof view) => {
+    if (next !== view) guard(() => setView(next));
+  };
+  const openCardFromView = (cardId: string) => guard(() => {
+    setSelectedCardId(cardId);
+    setFilterKeys([]);
+    setView('planning');
+  });
+
   const handleSelectCard = (cardId: string) => {
     if (cardId !== selectedCard?.id) guard(() => setSelectedCardId(cardId));
   };
@@ -245,7 +257,7 @@ function CorkboardRoute() {
             type='button'
             className={view === 'planning' ? styles.viewSwitchActive : ''}
             aria-pressed={view === 'planning'}
-            onClick={() => setView('planning')}
+            onClick={() => guardView('planning')}
           >
             Planning
           </button>
@@ -253,15 +265,23 @@ function CorkboardRoute() {
             type='button'
             className={view === 'grid' ? styles.viewSwitchActive : ''}
             aria-pressed={view === 'grid'}
-            onClick={() => guard(() => setView('grid'))}
+            onClick={() => guardView('grid')}
           >
             Grid
           </button>
           <button
             type='button'
+            className={view === 'days' ? styles.viewSwitchActive : ''}
+            aria-pressed={view === 'days'}
+            onClick={() => guardView('days')}
+          >
+            Story Days
+          </button>
+          <button
+            type='button'
             className={view === 'dashboard' ? styles.viewSwitchActive : ''}
             aria-pressed={view === 'dashboard'}
-            onClick={() => guard(() => setView('dashboard'))}
+            onClick={() => guardView('dashboard')}
           >
             Story Dashboard
           </button>
@@ -302,7 +322,9 @@ function CorkboardRoute() {
           <span className={styles.status} role='status'>
             {view === 'grid'
               ? 'The grid shows what is linked on your cards and does not edit it.'
-              : 'Dashboard uses saved project data and does not edit it.'}
+              : view === 'days'
+                ? 'Story days are kept with this project and never move your chapters.'
+                : 'Dashboard uses saved project data and does not edit it.'}
           </span>
         )}
       </div>
@@ -324,11 +346,15 @@ function CorkboardRoute() {
           isLoading={isCorkboardLoading || records === null}
           group={gridGroup}
           onGroupChange={setGridGroup}
-          onOpenCard={(cardId) => {
-            setSelectedCardId(cardId);
-            setFilterKeys([]);
-            setView('planning');
-          }}
+          onOpenCard={openCardFromView}
+        />
+      ) : view === 'days' ? (
+        <StoryDays
+          cards={corkboardCards}
+          days={isCorkboardLoading ? null : storyDays}
+          onSave={saveDays}
+          onOpenCard={openCardFromView}
+          onUnsavedChange={reportUnsaved}
         />
       ) : corkboardCards.length === 0 ? (
         <div className={styles.panel}>
