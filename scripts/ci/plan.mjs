@@ -19,13 +19,13 @@ const uiScopes = [
     ['project-deletion', 'portable-data', 'onboarding', 'post-merge-smoke', 'project-vault', 'encrypted-backup', 'layout-check']]
 ];
 
-export function createPlan(files, allSpecs, {forceFull = false, main = false} = {}) {
+export function createPlan(files, allSpecs, {forceFull = false} = {}) {
   const specs = [...new Set(allSpecs)].sort();
   if (!specs.length || specs.some((spec) => !/^cypress\/e2e\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.cy\.ts$/.test(spec))) {
     throw new Error('Expected a nonempty list of supported Cypress spec paths.');
   }
-  let application = main || forceFull;
-  let full = main || forceFull;
+  let application = forceFull;
+  let full = forceFull;
   const selected = new Set();
   for (const file of files) {
     if (isDocumentation(file) || isTooling(file)) continue;

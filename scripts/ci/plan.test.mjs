@@ -60,13 +60,11 @@ test('every full-suite spec appears once across at most three nonempty groups', 
   assert.throws(() => createPlan([], ['cypress/e2e/bad;name.cy.ts']));
 });
 
-test('main and explicit full requests cannot narrow coverage to a documentation diff', () => {
-  for (const options of [{main: true}, {forceFull: true}]) {
-    const plan = createPlan(['docs/road-to-market.md'], specs, options);
-    assert.equal(plan.application, true);
-    assert.equal(plan.mode, 'full');
-    assert.equal(plan.specs.length, specs.length);
-  }
+test('explicit full requests cannot narrow coverage to a documentation diff', () => {
+  const plan = createPlan(['docs/road-to-market.md'], specs, {forceFull: true});
+  assert.equal(plan.application, true);
+  assert.equal(plan.mode, 'full');
+  assert.equal(plan.specs.length, specs.length);
 });
 
 test('fingerprints ignore only approved docs/tooling; include base changes, modes, policy and coverage', () => {
