@@ -370,7 +370,7 @@ messages).
 | 4.114 | Reload keeps the game-system pages open | 4 | XS | Done `0016864` — found while building 4.112 |
 | 4.115 | Interface size: scale the whole app | 4 | S | — drafted; timing is the author's call; from 2026-12-26 dogfood |
 | 4.116 | Corkboard: when a card or beat happens | 4 | S | WIP — built `ac60149`, CI pending; author decision, 2026-12-26, pre-beta; from 2026-12-25 and 12-26 dogfood |
-| 4.117 | Corkboard: characters, places, tags, and filters | 4 | M | WIP — author decision, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
+| 4.117 | Corkboard: characters, places, tags, and filters | 4 | M | WIP — built `ac051bc`, CI pending; author decision, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
 | 4.118 | Corkboard: word counts and targets on cards | 4 | S | — author decision, 2026-12-26, pre-beta; after 4.117 |
 | 4.119 | Corkboard: grid of chapters against characters or tags | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.117 |
 | 4.120 | Corkboard: story days beside the board | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.116 |
