@@ -3,10 +3,10 @@ import {useNavigate} from 'react-router';
 import type {ConfirmRequest} from './useConfirmDialog';
 
 /**
- * Asks before leaving a Corkboard card while a beat form has unsaved text
- * (Slice 4.121). `guard` wraps the board's own ways off the card. Links to
- * other pages are caught here, because the app's router cannot block a page
- * change itself.
+ * Asks before leaving while a beat form has unsaved text (Slice 4.121) or
+ * suggested story days are not kept (4.120). `guard` wraps the board's own
+ * ways off the card. Links to other pages are caught here, because the app's
+ * router cannot block a page change itself.
  */
 export function useUnsavedBeats(requestConfirm: (request: ConfirmRequest) => void) {
   const navigate = useNavigate();
@@ -23,12 +23,13 @@ export function useUnsavedBeats(requestConfirm: (request: ConfirmRequest) => voi
       leave();
       return;
     }
-    const count = unsavedRef.current.size;
     requestConfirm({
       title: 'Leave without saving?',
-      message: count === 1
-        ? 'You have an open beat with changes that are not saved. They will be lost.'
-        : `You have ${count} open beats with changes that are not saved. They will be lost.`,
+      message: unsavedRef.current.has('story-days')
+        ? 'The suggested story days are not saved. They will be lost.'
+        : unsavedRef.current.size === 1
+          ? 'You have an open beat with changes that are not saved. They will be lost.'
+          : `You have ${unsavedRef.current.size} open beats with changes that are not saved. They will be lost.`,
       confirmLabel: 'Leave without saving',
       cancelLabel: 'Keep editing',
       variant: 'danger',

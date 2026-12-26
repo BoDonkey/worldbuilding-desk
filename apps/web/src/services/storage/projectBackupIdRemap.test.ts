@@ -38,7 +38,7 @@ const MAP_IMAGE = {dataUrl: 'data:image/png;base64,iVBORw0KGgo=', mimeType: 'ima
 async function seedLinkedProject(name: string) {
   const projectId = uuid();
   const ids = {
-    category: uuid(), mira: uuid(), sera: uuid(), scene1: uuid(), scene2: uuid(), card: uuid(),
+    category: uuid(), mira: uuid(), sera: uuid(), scene1: uuid(), scene2: uuid(), card: uuid(), beat: uuid(),
     character: uuid(), sheet: uuid(), lore: uuid(), loreLink: uuid(), fact: uuid(), event: uuid(),
     settings: uuid(), stat: uuid(), region: uuid(), city: uuid(), snapshot: uuid(), image: uuid(), settlement: `settlement:${projectId}:global`, ruleset: `ruleset:${projectId}`
   };
@@ -49,13 +49,13 @@ async function seedLinkedProject(name: string) {
     resourceDefinitions: [], rules: [], itemTemplates: [], statusTemplates: [], createdAt: 1, updatedAt: 1
   } as never);
   const records: Array<[string, Record<string, unknown>]> = [
-    [SETTINGS_STORE_NAME, {id: ids.settings, projectId, characterStyles: [], activeSkills: [], featureToggles: {}, createdAt: 1, updatedAt: 1}],
+    [SETTINGS_STORE_NAME, {id: ids.settings, projectId, storyDays: [{id: uuid(), name: 'Tue Dec 8', itemIds: [ids.card, ids.beat]}], characterStyles: [], activeSkills: [], featureToggles: {}, createdAt: 1, updatedAt: 1}],
     [CATEGORY_STORE_NAME, {id: ids.category, projectId, kind: 'character', name: 'Characters', slug: 'characters', fieldSchema: [], createdAt: 1}],
     [ENTITY_STORE_NAME, {id: ids.mira, projectId, categoryId: ids.category, name: 'Mira', fields: {rival: ids.sera}, links: [ids.sera], portrait: {imageId: ids.image, thumbnailDataUrl: 'data:image/webp;base64,UklGRg=='}, createdAt: 1, updatedAt: 1}],
     [ENTITY_STORE_NAME, {id: ids.sera, projectId, categoryId: ids.category, name: 'Sera', fields: {}, links: [], systemNegativeSpace: {status: 'open', sceneIds: [ids.scene2]}, place: {parentId: ids.mira, connections: [{id: uuid(), toId: ids.mira, kind: 'road', distance: {words: 'two days'}}], placements: [{mapId: ids.city, x: 1, y: 2}]}, createdAt: 1, updatedAt: 1}],
     [WRITING_STORE_NAME, {id: ids.scene1, projectId, title: 'One', content: `<p>Mira (${ids.mira}) waits.</p>`, order: 1, createdAt: 1, updatedAt: 1}],
     [WRITING_STORE_NAME, {id: ids.scene2, projectId, title: 'Two', content: '<p>Rain.</p>', order: 2, createdAt: 1, updatedAt: 1}],
-    [CORKBOARD_CHAPTER_CARD_STORE_NAME, {id: ids.card, projectId, title: 'Act I', summary: '', status: 'planned', order: 1, sceneIds: [ids.scene1, ids.scene2], viewpointEntityId: ids.mira, entityIds: [ids.sera], plotPoints: [{id: uuid(), chapterCardId: ids.card, title: 'Beat', order: 0, entityIds: [ids.mira], tags: ['key'], createdAt: 1, updatedAt: 1}], createdAt: 1, updatedAt: 1}],
+    [CORKBOARD_CHAPTER_CARD_STORE_NAME, {id: ids.card, projectId, title: 'Act I', summary: '', status: 'planned', order: 1, sceneIds: [ids.scene1, ids.scene2], viewpointEntityId: ids.mira, entityIds: [ids.sera], plotPoints: [{id: ids.beat, chapterCardId: ids.card, title: 'Beat', order: 0, entityIds: [ids.mira], tags: ['key'], createdAt: 1, updatedAt: 1}], createdAt: 1, updatedAt: 1}],
     [CHARACTER_STORE_NAME, {id: ids.character, projectId, entityId: ids.mira, name: 'Mira', fields: {}, createdAt: 1, updatedAt: 1}],
     [CHARACTER_SHEET_STORE_NAME, {id: ids.sheet, projectId, characterEntityId: ids.mira, characterId: ids.character, name: 'Mira', level: 1, experience: 0, stats: [{definitionId: ids.stat, value: 5}], resources: [], inventory: [], createdAt: 1, updatedAt: 1}],
     [LORE_DOCUMENT_STORE_NAME, {id: ids.lore, projectId, title: 'Notes', kind: 'note', format: 'markdown', content: '', source: {type: 'manual'}, status: 'active', createdAt: 1, updatedAt: 1}],
@@ -117,6 +117,9 @@ function expectIndependentCopy(copy: ProjectSnapshot, source: ProjectSnapshot) {
   expect(data.corkboardChapterCards[0]).toMatchObject({
     viewpointEntityId: mira.id, entityIds: [sera.id], plotPoints: [{entityIds: [mira.id], tags: ['key']}]
   });
+  // Story days follow the copied card and its beat (4.120).
+  const copiedCard = data.corkboardChapterCards[0]!;
+  expect(data.settings?.storyDays).toMatchObject([{name: 'Tue Dec 8', itemIds: [copiedCard.id, copiedCard.plotPoints[0]!.id]}]);
   expect(scenes.has(data.sceneSnapshots[0].sceneId)).toBe(true);
   // Record images follow their record, and the portrait points at the copy (4.100).
   expect(data.entityImages[0]).toMatchObject({entityId: mira.id, dataUrl: 'data:image/png;base64,iVBORw0KGgo=', fileName: 'mira.png'});

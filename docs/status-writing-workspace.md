@@ -341,6 +341,10 @@
   with board totals. The numbers are stated without judging them.
 - **Grid** (4.119) is a read-only view of chapters against characters, places,
   other records, or tags. A cell opens its chapter.
+- **Story Days** (4.120, `services/corkboard/storyDays.ts`) groups cards and
+  beats by when they happen, in the author's order. Days can be suggested from
+  the words before each When's first comma and are stored, in project settings,
+  only once kept. They never move the board or remark on its order.
 - Corkboard chapter-card records are included in project backup snapshots and restore paths.
 - Corkboard now includes a read-only Story Dashboard derived entirely from
   saved manuscript text, accepted state events, configured rules, and explicit
