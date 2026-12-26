@@ -369,7 +369,7 @@ messages).
 | 4.113 | World Canvas: intro width, and notes left by a deleted card | 4 | S | Done `43467fd` — from 2026-12-25 dogfood |
 | 4.114 | Reload keeps the game-system pages open | 4 | XS | Done `0016864` — found while building 4.112 |
 | 4.115 | Interface size: scale the whole app | 4 | S | — drafted; timing is the author's call; from 2026-12-26 dogfood |
-| 4.116 | Corkboard: when a card or beat happens | 4 | S | WIP — author decision, 2026-12-26, pre-beta; from 2026-12-25 and 12-26 dogfood |
+| 4.116 | Corkboard: when a card or beat happens | 4 | S | WIP — built `ac60149`, CI pending; author decision, 2026-12-26, pre-beta; from 2026-12-25 and 12-26 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
