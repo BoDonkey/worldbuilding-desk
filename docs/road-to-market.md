@@ -368,6 +368,7 @@ messages).
 | 4.112 | Layout check: no control cut off, on any page | 4 | M | Done `2a089d6` — from 2026-12-25 dogfood |
 | 4.113 | World Canvas: intro width, and notes left by a deleted card | 4 | S | Done `43467fd` — from 2026-12-25 dogfood |
 | 4.114 | Reload keeps the game-system pages open | 4 | XS | Done `0016864` — found while building 4.112 |
+| 4.115 | Interface size: scale the whole app | 4 | S | — drafted; timing is the author's call; from 2026-12-26 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1881,6 +1882,21 @@ Movement checks are review findings, never blocks.
     systems off still goes to the Workspace.
   - **Verify.** Full tier; a Cypress spec that reloads each page, with game
     systems on and off.
+- **4.115 Interface size: scale the whole app.** From the 2026-12-26 dogfood
+  run: everything feels large on a desktop monitor.
+  - **Cause.** Font Size changes only the manuscript text and the shared text
+    sizes. Most labels have a fixed size, and spacing and controls never
+    change, so a smaller step would not make the app feel smaller.
+  - **Build.** Settings gets **Interface size**: 80%, 90%, 100%, 110%, 125%.
+    It sets the desktop window's zoom, so text, spacing, and controls scale
+    together, and it is remembered on this computer and applied before the
+    window shows. The menu's Zoom In, Zoom Out, and Actual Size use the same
+    steps and saved value. Font Size stays, relabelled to say what it changes.
+  - **Decide before building.** Whether Reading width needs a step between
+    Focused (760px) and Wide (980px), about 860px. The author tries Wide first.
+  - **Verify.** Desktop unit tests for the steps and stored value; a packaged
+    test that the size survives a restart; the layout check at 125% in the
+    smallest window (1024 × 640).
 
 ### Phase 5 — Release engineering
 
