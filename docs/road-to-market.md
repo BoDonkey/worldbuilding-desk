@@ -373,7 +373,7 @@ messages).
 | 4.115 | Interface size: scale the whole app | 4 | S | — drafted; timing is the author's call; from 2026-12-26 dogfood |
 | 4.116 | Corkboard: when a card or beat happens | 4 | S | Done `ac60149` — author decision, 2026-12-26, pre-beta; from 2026-12-25 and 12-26 dogfood |
 | 4.117 | Corkboard: characters, places, tags, and filters | 4 | M | Done `ac051bc` — author decision, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
-| 4.118 | Corkboard: word counts and targets on cards | 4 | S | WIP — author decision, 2026-12-26, pre-beta; after 4.117 |
+| 4.118 | Corkboard: word counts and targets on cards | 4 | S | WIP — built `dc1f084`, CI pending; author decision, 2026-12-26, pre-beta; after 4.117 |
 | 4.119 | Corkboard: grid of chapters against characters or tags | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.117 |
 | 4.120 | Corkboard: story days beside the board | 4 | M | — author decision, 2026-12-26, pre-beta; needs 4.116 |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
