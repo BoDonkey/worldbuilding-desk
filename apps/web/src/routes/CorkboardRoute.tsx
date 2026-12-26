@@ -24,6 +24,7 @@ import {CorkboardPlanningChat} from '../components/Corkboard/CorkboardPlanningCh
 import {
   beatMatchesFilter, boardTags, buildFilterOptions, filterCards, linksOf, type UnlinkedMention
 } from '../services/corkboard/boardLinks';
+import {boardWordsLines, cardWordsDetail, cardWordsLine, parseTarget} from '../services/corkboard/wordCounts';
 import {WHEN_MAX_CHARS} from '../services/corkboard/storyTime';
 import {removeSceneLink, toggleSceneLink} from '../services/workspace/chapterCardSceneLinks';
 import {canDraftScenes, isSceneDraftable} from '../services/sceneDraft/sceneDraft';
@@ -151,6 +152,9 @@ function CorkboardRoute() {
       }
     }
   };
+
+  // Scenes load after the cards; until then a linked card would look unlinked.
+  const areWordsReady = dashboardStatus === 'ready';
 
   const statusLabel =
     corkboardStatus === 'loading'
@@ -304,6 +308,9 @@ function CorkboardRoute() {
           <>
             <span className={styles.countChip}>{corkboardCards.length} card{corkboardCards.length === 1 ? '' : 's'}</span>
             <span className={styles.countChip}>{corkboardPlotPointCount} beat{corkboardPlotPointCount === 1 ? '' : 's'}</span>
+            {areWordsReady && boardWordsLines(corkboardCards, dashboard).map((line) => (
+              <span key={line} className={styles.countChip}>{line}</span>
+            ))}
             <span className={styles.status} role='status'>{statusLabel}</span>
           </>
         ) : (
@@ -374,6 +381,9 @@ function CorkboardRoute() {
                         {card.title.trim() || 'Untitled chapter'}
                       </span>
                       {card.when?.trim() && <span className={styles.when}>{card.when}</span>}
+                      {areWordsReady && cardWordsLine(card, dashboard.chapters) && (
+                        <span className={styles.cardWords}>{cardWordsLine(card, dashboard.chapters)}</span>
+                      )}
                       {card.summary.trim() && (
                         <span className={styles.chapterSummary}>{summarize(card.summary)}</span>
                       )}
@@ -457,6 +467,24 @@ function CorkboardRoute() {
                   records={records}
                   onChange={(viewpointEntityId) => updateCorkboardCard(selectedCard.id, {viewpointEntityId})}
                 />
+                <div className={styles.field}>
+                  <span>Words</span>
+                  <span className={styles.wordsReadout}>
+                    {areWordsReady ? cardWordsDetail(selectedCard, dashboard.chapters) : 'Counting...'}
+                  </span>
+                </div>
+                <label className={styles.field}>
+                  Word target (optional)
+                  <input
+                    type='text'
+                    inputMode='numeric'
+                    value={selectedCard.targetWords ?? ''}
+                    onChange={(event) =>
+                      updateCorkboardCard(selectedCard.id, {targetWords: parseTarget(event.target.value)})
+                    }
+                    placeholder='3000'
+                  />
+                </label>
               </div>
 
               <label className={styles.field}>

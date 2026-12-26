@@ -190,6 +190,8 @@ export interface ChapterCard {
   order: number;
   /** Explicit planning-to-draft links. Never inferred from title or order. */
   sceneIds?: string[];
+  /** Words the author means the chapter to be, if they set one (4.118). */
+  targetWords?: number;
   /** The character whose viewpoint the chapter is in. */
   viewpointEntityId?: string;
   /** As on `PlotPoint`. */
