@@ -182,7 +182,7 @@ function readCard(title: string, lines: string[]): OutlineCard {
       // Beats in a list keep their own `When:` lines; `readBullets` reads those.
       const isList = !section && written.some((line) => BULLET.test(line));
       const {when, rest: block} = isList ? {rest: written, when: undefined} : takeWhen(written);
-      const isTitledBeat = !section && block.length > 1 && !LABEL.test(plain(block[0]!)) &&
+      const isTitledBeat = !section && written.length > 1 && block.length > 0 && !LABEL.test(plain(block[0]!)) &&
         !LEFT_OUT_LABEL.test(plain(block[0]!)) && (hasSummaryLabel || Boolean(card.summary) || card.beats.length > 0);
       if (when && !isTitledBeat && !(section && !section.when)) {
         // On its own after a beat, it belongs to that beat; otherwise to the card.
@@ -219,7 +219,7 @@ function readCard(title: string, lines: string[]): OutlineCard {
       } else if (rest.length > 0) {
         card.beats.push({title: plain(first).replace(/:$/, ''), notes: plain(rest.join(' ')), ...(when ? {when} : {})});
       } else {
-        card.beats.push(splitTitle(block[0]!));
+        card.beats.push({...splitTitle(block[0]!), ...(when && isTitledBeat ? {when} : {})});
       }
     }
     body = [];

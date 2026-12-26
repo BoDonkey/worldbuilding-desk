@@ -173,4 +173,12 @@ When: midnight
       ['Mon', '', [], ['Scene: 02']], ['Tue', 'It rains.', [], []]
     ]);
   });
+
+  it('gives When to a beat that has a title and no notes', () => {
+    const {cards} = parseOutline('## Card 1. A\nSummary: It rains.\n\nThe lamp goes out\nWhen: midnight\n\n## Card 2. B\nShe is late.\nWhen: Tue\n');
+    expect(cards.map((card) => [card.when, card.summary, card.beats])).toEqual([
+      [undefined, 'It rains.', [{title: 'The lamp goes out', when: 'midnight', notes: ''}]],
+      ['Tue', 'She is late.', []]
+    ]);
+  });
 });
