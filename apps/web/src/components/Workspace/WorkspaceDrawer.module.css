@@ -149,6 +149,8 @@
 }
 
 .scratchpadEditorShell {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 100%;
   min-height: 48vh;
@@ -156,11 +158,11 @@
 }
 
 .scratchpadEditorShell :global(.tiptap-wrapper) {
-  min-height: inherit;
+  flex: 1 0 auto;
 }
 
 .scratchpadEditorShell :global(.tiptap-editor) {
-  min-height: inherit;
+  min-height: 0;
   border: 1px solid var(--color-border);
   border-radius: 6px;
   padding: 0.75rem;
