@@ -377,9 +377,9 @@ messages).
 | 4.119 | Corkboard: grid of chapters against characters or tags | 4 | M | Done `68354e3` — author decision, 2026-12-26, pre-beta; needs 4.117 |
 | 4.120 | Corkboard: story days beside the board | 4 | M | Done `46014e6` — author decision, 2026-12-26, pre-beta; needs 4.116 |
 | 4.121 | Corkboard: edit a beat in its own place | 4 | XS | Done `5145202` — author request, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
-| 4.122 | Corkboard: add a card or day where it belongs | 4 | XS | WIP — built `19d83dc`, CI pending; author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
+| 4.122 | Corkboard: add a card or day where it belongs | 4 | XS | Done `19d83dc` — author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
 | 4.123 | Empty scenes and scratchpads fill their space | 4 | XS | WIP — built `c10d968`, CI pending; author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
-| 4.124 | Project review reads the text on screen | 4 | XS | WIP — found while building 4.118 and 4.123 |
+| 4.124 | Project review reads the text on screen | 4 | XS | WIP — built `c728d1c`, CI pending; found while building 4.118 and 4.123 |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
