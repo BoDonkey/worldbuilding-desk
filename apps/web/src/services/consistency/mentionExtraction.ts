@@ -131,6 +131,10 @@ const isSentenceStart = (text: string, index: number): boolean => {
   return true;
 };
 
+/** Like `isSentenceStart`, but looks past an opening quote or bracket and counts an ellipsis or dash. */
+export const opensSentence = (text: string, index: number): boolean =>
+  /(?:^|[.!?…—\n])["“”'‘’()[\]\s]*$/u.test(text.slice(Math.max(0, index - 12), index));
+
 const shouldKeepMention = (text: string, mention: CandidateMention): boolean => {
   const words = mention.surface.split(/\s+/);
   if (words.length > 1) {

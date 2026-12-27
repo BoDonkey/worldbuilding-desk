@@ -25,6 +25,7 @@ import {findUnexpectedScenePresenceIssues} from './scenePresenceCheck';
 import {
   getUnknownDetectionReason,
   isEligibleSingleWordUnknown,
+  isOrdinaryWording,
   shouldSuppressUnknownMention
 } from './unknownMentionRules';
 
@@ -111,6 +112,12 @@ export function buildExtractedProposal(
     );
   });
 
+  const authorCueObjectStarts = new Set(
+    extractActionObjectMentionsWithCues(input.text, input.actionCues ?? []).map(
+      (mention) => mention.start
+    )
+  );
+
   const entities = mergedMentions
     .map((mention) => {
       const rawMatches = getKnownMatchesForMention(mention.normalized, knownEntityMap);
@@ -184,12 +191,26 @@ export function buildExtractedProposal(
         return false;
       }
 
+      const mentionCount = mentionCounts.get(entityRef.normalized) ?? 0;
+      if (
+        !entityRef.candidateEntities &&
+        isOrdinaryWording({
+          text: input.text,
+          surface: entityRef.surface,
+          start: entityRef.span.start,
+          mentionCount,
+          detectionReason: entityRef.detectionReason,
+          isAuthorCueObject: authorCueObjectStarts.has(entityRef.span.start)
+        })
+      ) {
+        return false;
+      }
+
       const wordCount = countEntityNameParts(entityRef.surface);
       if (wordCount > 1) {
         return true;
       }
 
-      const mentionCount = mentionCounts.get(entityRef.normalized) ?? 0;
       return isEligibleSingleWordUnknown({
         text: input.text,
         normalized: entityRef.normalized,
