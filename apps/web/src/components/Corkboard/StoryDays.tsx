@@ -58,7 +58,11 @@ const Chooser = ({label, context, options, onChoose}: ChooserProps) => {
 };
 
 /** Saves when the author leaves the box or presses Enter, not at each letter. */
-const DayName = ({day, position, onRename}: {day: StoryDay; position: number; onRename: (name: string) => void}) => {
+const DayName = ({day, position, isNew, onRename}: {day: StoryDay; position: number; isNew: boolean; onRename: (name: string) => void}) => {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (isNew) inputRef.current?.focus();
+  }, [isNew]);
   const [draft, setDraft] = useState<string | null>(null);
   const inputId = useId();
   const commit = () => {
@@ -69,6 +73,7 @@ const DayName = ({day, position, onRename}: {day: StoryDay; position: number; on
     <>
       <label htmlFor={inputId} className={styles.srOnly}>Name of day {position}</label>
       <input
+        ref={inputRef}
         id={inputId}
         type='text'
         className={styles.name}
@@ -99,6 +104,8 @@ export const StoryDays = ({cards, days: savedDays, onSave, onOpenCard, onUnsaved
   /** Suggestions the author is still looking over; edits go here until they are kept. */
   const [draft, setDraft] = useState<StoryDay[] | null>(null);
   const isDraft = draft !== null;
+  /** The day just added, whose name gets the cursor. */
+  const [newDayId, setNewDayId] = useState<string | null>(null);
   useEffect(() => {
     onUnsavedChange('story-days', isDraft);
     return () => onUnsavedChange('story-days', false);
@@ -109,6 +116,11 @@ export const StoryDays = ({cards, days: savedDays, onSave, onOpenCard, onUnsaved
 
   const days = draft ?? savedDays;
   const change = (next: StoryDay[]) => (isDraft ? setDraft(next) : onSave(next));
+  const addDayAt = (index: number) => {
+    const id = crypto.randomUUID();
+    setNewDayId(id);
+    change(addDay(days, id, index));
+  };
   const items = dayItems(cards);
   const itemById = new Map(items.map((item) => [item.id, item]));
   const visibleIds = new Set(itemById.keys());
@@ -164,7 +176,7 @@ export const StoryDays = ({cards, days: savedDays, onSave, onOpenCard, onUnsaved
           return (
             <li key={day.id} className={styles.day}>
               <div className={styles.header}>
-                <DayName day={day} position={index + 1} onRename={(next) => change(renameDay(days, day.id, next))} />
+                <DayName day={day} position={index + 1} isNew={day.id === newDayId} onRename={(next) => change(renameDay(days, day.id, next))} />
                 <div className={styles.actions}>
                   <button type='button' aria-label={`Move ${name} up`} disabled={index === 0} onClick={() => change(moveDay(days, day.id, -1))}>Up</button>
                   <button type='button' aria-label={`Move ${name} down`} disabled={index === days.length - 1} onClick={() => change(moveDay(days, day.id, 1))}>Down</button>
@@ -187,18 +199,22 @@ export const StoryDays = ({cards, days: savedDays, onSave, onOpenCard, onUnsaved
                   ))}
                 </ul>
               )}
-              <Chooser
-                label='Add a chapter or beat…'
-                context={`to ${name}`}
-                options={items.filter((item) => !day.itemIds.includes(item.id)).map((item) => ({id: item.id, label: itemLabel(item)}))}
-                onChoose={(id) => change(addToDay(days, day.id, id))}
-              />
+              <div className={styles.actions}>
+                <Chooser
+                  label='Add a chapter or beat…'
+                  context={`to ${name}`}
+                  options={items.filter((item) => !day.itemIds.includes(item.id)).map((item) => ({id: item.id, label: itemLabel(item)}))}
+                  onChoose={(id) => change(addToDay(days, day.id, id))}
+                />
+                <button type='button' aria-label={`New day above ${name}`} onClick={() => addDayAt(index)}>New day above</button>
+                <button type='button' aria-label={`New day below ${name}`} onClick={() => addDayAt(index + 1)}>New day below</button>
+              </div>
             </li>
           );
         })}
       </ol>
       <div className={styles.actions}>
-        <button type='button' onClick={() => change(addDay(days, crypto.randomUUID()))}>New Day</button>
+        <button type='button' onClick={() => addDayAt(days.length)}>New Day</button>
       </div>
 
       {unplaced.length > 0 && (

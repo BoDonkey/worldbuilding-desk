@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useLocation, useNavigate} from 'react-router';
 import type {ChapterCardStatus, WritingDocument} from '../entityTypes';
 import {useAppStore} from '../store/appStore';
@@ -133,6 +133,14 @@ function CorkboardRoute() {
     [corkboardCards, selectedCardId]
   );
 
+  const titleRef = useRef<HTMLInputElement | null>(null);
+  const newCardIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!selectedCard || selectedCard.id !== newCardIdRef.current) return;
+    newCardIdRef.current = null;
+    titleRef.current?.focus();
+  }, [selectedCard]);
+
   const knownTags = useMemo(() => boardTags(corkboardCards), [corkboardCards]);
   const filterOptions = useMemo(() => buildFilterOptions(corkboardCards, records ?? []), [corkboardCards, records]);
   // An item removed from its last card can no longer be chosen, so it stops filtering.
@@ -168,11 +176,15 @@ function CorkboardRoute() {
             : 'Corkboard ready.';
   const isCorkboardLoading = corkboardStatus === 'loading';
 
-  const handleCreateCard = () => {
+  /** Adds a card and opens it with the cursor in its title. */
+  const handleCreateCard = (beside?: {cardId: string; side: 'above' | 'below'}) => guard(() => {
+    const cardId = createCorkboardCard(undefined, beside);
+    if (!cardId) return;
+    newCardIdRef.current = cardId;
+    setSelectedCardId(cardId);
     // A new card has no links yet, so a filter would hide it.
     setFilterKeys([]);
-    createCorkboardCard();
-  };
+  });
 
   const handleDeleteCard = (cardId: string, cardTitle: string) => {
     requestConfirm({
@@ -300,7 +312,7 @@ function CorkboardRoute() {
               <button type='button' onClick={openOutlineImport} disabled={isCorkboardLoading}>
                 Import Outline
               </button>
-              <button type='button' onClick={handleCreateCard} disabled={isCorkboardLoading}>
+              <button type='button' onClick={() => handleCreateCard()} disabled={isCorkboardLoading}>
                 New Chapter Card
               </button>
             </>
@@ -364,7 +376,7 @@ function CorkboardRoute() {
           </p>
           <button
             type='button'
-            onClick={handleCreateCard}
+            onClick={() => handleCreateCard()}
             disabled={isCorkboardLoading}
             className={styles.createFirstButton}
           >
@@ -427,6 +439,12 @@ function CorkboardRoute() {
               <div className={styles.panelHeader}>
                 <h2 className={styles.panelTitle}>Chapter Card</h2>
                 <div className={styles.cardActions}>
+                  <button type='button' onClick={() => handleCreateCard({cardId: selectedCard.id, side: 'above'})}>
+                    Add Above
+                  </button>
+                  <button type='button' onClick={() => handleCreateCard({cardId: selectedCard.id, side: 'below'})}>
+                    Add Below
+                  </button>
                   <button
                     type='button'
                     onClick={() => moveCorkboardCard(selectedCard.id, -1)}
@@ -454,6 +472,7 @@ function CorkboardRoute() {
                 <label className={styles.field}>
                   Title
                   <input
+                    ref={titleRef}
                     type='text'
                     value={selectedCard.title}
                     onChange={(event) =>
@@ -526,8 +545,9 @@ function CorkboardRoute() {
                 />
               </label>
 
+              {/* Siblings need different keys, or switching cards leaves old copies behind. */}
               <CardLinksField
-                key={selectedCard.id}
+                key={`links-${selectedCard.id}`}
                 card={selectedCard}
                 records={records}
                 knownTags={knownTags}
@@ -553,7 +573,7 @@ function CorkboardRoute() {
               />
 
               <CardBeats
-                key={selectedCard.id}
+                key={`beats-${selectedCard.id}`}
                 card={selectedCard}
                 cards={corkboardCards}
                 records={records}

@@ -83,7 +83,9 @@ const moveBy = <T>(list: T[], index: number, direction: -1 | 1): T[] => {
 const updateDay = (days: StoryDay[], dayId: string, update: (day: StoryDay) => StoryDay) =>
   days.map((day) => (day.id === dayId ? update(day) : day));
 
-export const addDay = (days: StoryDay[], id: string): StoryDay[] => [...days, {id, name: '', itemIds: []}];
+/** Adds an empty day at `index`, or at the end. */
+export const addDay = (days: StoryDay[], id: string, index = days.length): StoryDay[] =>
+  [...days.slice(0, index), {id, name: '', itemIds: []}, ...days.slice(index)];
 export const renameDay = (days: StoryDay[], dayId: string, name: string) => updateDay(days, dayId, (day) => ({...day, name: name.trim()}));
 export const removeDay = (days: StoryDay[], dayId: string) => days.filter((day) => day.id !== dayId);
 export const moveDay = (days: StoryDay[], dayId: string, direction: -1 | 1) =>

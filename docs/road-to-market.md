@@ -377,6 +377,7 @@ messages).
 | 4.119 | Corkboard: grid of chapters against characters or tags | 4 | M | Done `68354e3` — author decision, 2026-12-26, pre-beta; needs 4.117 |
 | 4.120 | Corkboard: story days beside the board | 4 | M | Done `46014e6` — author decision, 2026-12-26, pre-beta; needs 4.116 |
 | 4.121 | Corkboard: edit a beat in its own place | 4 | XS | Done `5145202` — author request, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
+| 4.122 | Corkboard: add a card or day where it belongs | 4 | XS | WIP — author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -1994,6 +1995,17 @@ Movement checks are review findings, never blocks.
     has changes. Before this the text was lost without a word.
   - **Known limit.** Quitting the app, reloading, and going somewhere from quick
     search do not ask.
+- **4.122 Corkboard: add a card or day where it belongs.** Author request,
+  2026-12-27. A new one always landed at the end and had to be moved up a step
+  at a time.
+  - **Behavior.** Each story day has **New day above** and **New day below**
+    beside **Add a chapter or beat…**. The open chapter card has **Add Above**
+    and **Add Below**. Whatever is added opens with the cursor in its name,
+    including from **New Day** and **New Chapter Card**. Buttons rather than a
+    right-click menu, so they can be seen and work from the keyboard.
+  - **Also fixed.** Switching chapter cards left extra copies of **Characters,
+    places, and tags** on the page, because two parts of the card shared a React
+    key (since 4.117).
 
 ### Phase 5 — Release engineering
 

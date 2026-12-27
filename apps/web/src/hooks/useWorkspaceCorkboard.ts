@@ -130,14 +130,19 @@ export function useWorkspaceCorkboard(projectId: string | null) {
     setDirty(true);
   }, []);
 
-  /** Appends a card and returns its id. Planning proposals pass a title and summary (4.86). */
-  const createCard = useCallback((initial?: {title?: string; summary?: string}): string | undefined => {
+  /**
+   * Adds a card and returns its id: at the end, or right above or below another
+   * card (4.122). Planning proposals pass a title and summary (4.86).
+   */
+  const createCard = useCallback((
+    initial?: {title?: string; summary?: string},
+    beside?: {cardId: string; side: 'above' | 'below'}
+  ): string | undefined => {
     if (!projectId) return undefined;
     const now = Date.now();
     const id = crypto.randomUUID();
-    updateCards((prev) => [
-      ...prev,
-      {
+    updateCards((prev) => {
+      const card: ChapterCard = {
         id,
         projectId,
         title: initial?.title ?? '',
@@ -147,8 +152,12 @@ export function useWorkspaceCorkboard(projectId: string | null) {
         plotPoints: [],
         createdAt: now,
         updatedAt: now
-      }
-    ]);
+      };
+      const besideIndex = beside ? prev.findIndex((entry) => entry.id === beside.cardId) : -1;
+      const at = besideIndex < 0 ? prev.length : besideIndex + (beside?.side === 'below' ? 1 : 0);
+      // Renumbered for the same reason as in `moveCard`.
+      return [...prev.slice(0, at), card, ...prev.slice(at)].map((entry, order) => ({...entry, order}));
+    });
     return id;
   }, [projectId, updateCards]);
 

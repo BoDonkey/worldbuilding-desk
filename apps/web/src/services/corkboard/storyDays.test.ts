@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import type {ChapterCard, PlotPoint, StoryDay} from '../../entityTypes';
 import {
-  addToDay, canSuggestDays, mergeDay, moveDay, moveInDay, moveToDay, removeFromDay, suggestDays, unplacedItems
+  addDay, addToDay, canSuggestDays, mergeDay, moveDay, moveInDay, moveToDay, removeFromDay, suggestDays, unplacedItems
 } from './storyDays';
 
 const beat = (id: string, when?: string): PlotPoint => ({id, chapterCardId: 'c', title: id, when, order: 0, createdAt: 0, updatedAt: 0});
@@ -46,6 +46,13 @@ describe('suggesting story days', () => {
 });
 
 describe('arranging story days', () => {
+  it('adds a day where it is asked for, or at the end', () => {
+    const days = [day('a'), day('b')];
+    expect(addDay(days, 'new', 1).map((entry) => entry.id)).toEqual(['a', 'new', 'b']);
+    expect(addDay(days, 'new', 0).map((entry) => entry.id)).toEqual(['new', 'a', 'b']);
+    expect(addDay(days, 'new').map((entry) => entry.id)).toEqual(['a', 'b', 'new']);
+  });
+
   it('lets an item be on two days, once each', () => {
     const days = addToDay(addToDay([day('a', 'x'), day('b')], 'b', 'x'), 'b', 'x');
     expect(shape(days)).toEqual([['a', ['x']], ['b', ['x']]]);
