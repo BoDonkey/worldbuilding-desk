@@ -379,6 +379,7 @@ messages).
 | 4.121 | Corkboard: edit a beat in its own place | 4 | XS | Done `5145202` — author request, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
 | 4.122 | Corkboard: add a card or day where it belongs | 4 | XS | WIP — built `19d83dc`, CI pending; author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
 | 4.123 | Empty scenes and scratchpads fill their space | 4 | XS | WIP — built `c10d968`, CI pending; author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
+| 4.124 | Project review reads the text on screen | 4 | XS | WIP — found while building 4.118 and 4.123 |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -2015,6 +2016,11 @@ Movement checks are review findings, never blocks.
     both scratchpad windows, and the scratchpad drawer, and grows with the text.
     The scratchpad windows may also be taller on a large screen: 60% of the
     window, up to 760px (was 56%, up to 520px).
+- **4.124 Project review reads the text on screen.** Run right after typing, the
+  project review read the last save, so it could report no issues in a scene that
+  had some; the autosave then added them without a word. It now reads the open
+  scene as it is on screen, without saving it. This was also the cause of the
+  occasional `lore-review-matching` failure.
 
 ### Phase 5 — Release engineering
 

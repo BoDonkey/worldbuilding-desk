@@ -55,7 +55,7 @@ export type ConsistencySystemHistory = (input: {
  */
 export function useConsistencyReviewRuns({
   activeProject,
-  documents,
+  documents: savedDocuments,
   continuityContext,
   resolvedActionCues,
   worldEngine,
@@ -86,7 +86,7 @@ export function useConsistencyReviewRuns({
 }) {
   const [isRunningConsistencyReview, setIsRunningConsistencyReview] = useState(false);
   const announceStatus = useStatusAnnouncement();
-  const documentsRef = useRef(documents);
+  const documentsRef = useRef(savedDocuments);
   const [lastConsistencyReviewAt, setLastConsistencyReviewAt] = useState<number | null>(
     null
   );
@@ -96,8 +96,8 @@ export function useConsistencyReviewRuns({
     useState<WorldEngineStatus | null>(null);
 
   useEffect(() => {
-    documentsRef.current = documents;
-  }, [documents]);
+    documentsRef.current = savedDocuments;
+  }, [savedDocuments]);
 
   useEffect(() => {
     let cancelled = false;
@@ -164,13 +164,13 @@ export function useConsistencyReviewRuns({
         : [
             ...markStaleReviewItems({
               items: prev.filter((item) => !isModelCheckItem(item)),
-              documents,
+              documents: savedDocuments,
               storedScenes: storedReviewScenes
             }),
             ...prev.filter(isModelCheckItem)
           ]
     );
-  }, [setConsistencyReviewItems, documents, storedReviewScenes]);
+  }, [setConsistencyReviewItems, savedDocuments, storedReviewScenes]);
 
   // Read at the end of an async project review, so items added during it are kept.
   const consistencyReviewItemsRef = useRef(consistencyReviewItems);
@@ -180,12 +180,12 @@ export function useConsistencyReviewRuns({
 
   // A saved scene that no longer contains a model-assisted item's quote drops it.
   useEffect(() => {
-    if (documents.length === 0) return;
+    if (savedDocuments.length === 0) return;
     setConsistencyReviewItems((prev) => {
-      const next = pruneModelCheckItems(prev, documents);
+      const next = pruneModelCheckItems(prev, savedDocuments);
       return next.length === prev.length ? prev : next;
     });
-  }, [documents, setConsistencyReviewItems]);
+  }, [savedDocuments, setConsistencyReviewItems]);
 
   /** Reviews one scene and replaces its items in the queue. */
   const reviewAndShowScene = useCallback(
@@ -248,8 +248,10 @@ export function useConsistencyReviewRuns({
     [announceStatus, reviewAndShowScene]
   );
 
-  const handleRunConsistencyReview = useCallback(async () => {
+  /** `openScene` is the text on screen, which can be ahead of the last save (4.124). */
+  const handleRunConsistencyReview = useCallback(async (openScene?: {id: string; title: string; content: string} | null) => {
     if (!activeProject) return;
+    const documents = savedDocuments.map((doc) => (doc.id === openScene?.id ? {...doc, ...openScene} : doc));
     if (documents.length === 0) {
       setConsistencyReviewItems([]);
       setLastConsistencyReviewAt(Date.now());
@@ -385,7 +387,7 @@ export function useConsistencyReviewRuns({
     addSystemHistory,
     continuityContext,
     dismissedContinuityItemIdsRef,
-    documents,
+    savedDocuments,
     worldEngineStatus,
     filterDismissedUnknownIssues,
     knownConsistencyEntities,

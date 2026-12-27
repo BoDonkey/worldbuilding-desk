@@ -417,8 +417,8 @@ function WorkspaceRoute() {
   );
   const runConsistencyReviewFromUi = useCallback(async () => {
     setReviewBannerDismissed(false);
-    await handleRunConsistencyReview();
-  }, [handleRunConsistencyReview]);
+    await handleRunConsistencyReview(selectedId && isSelectedDocumentInitialized ? {id: selectedId, title, content} : null);
+  }, [content, handleRunConsistencyReview, isSelectedDocumentInitialized, selectedId, title]);
   const clearFeedback = useCallback(() => setFeedback(null), []);
   const pushToast = useNotificationStore((state) => state.pushToast);
   useWorkspaceResolverNotice({resolverNotice, setResolverNotice, navigate});

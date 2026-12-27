@@ -458,6 +458,21 @@ describe('Lore and review matching', () => {
     cy.location('pathname').should('eq', '/world-bible');
   });
 
+  it('reviews the text on screen, not the last save (4.124)', () => {
+    cy.visit('/workspace');
+    cy.contains('Cypress Smoke Project · Alpha Scene').should('be.visible');
+    cy.get('button[aria-label^="Open review drawer"]').click();
+    cy.contains('button', 'Run project review').should('be.visible');
+    // Typed and reviewed at once, before the autosave.
+    cy.get('.tiptap-editor').click().type('{selectall}Kaelor crossed the harbor. Then Kaelor slept.', {delay: 0});
+    cy.contains('button', 'Run project review').click();
+    cy.contains(/Project review found|Consistency review complete/).should('contain.text', 'Project review found');
+    // Once saved, the same text is not called changed.
+    cy.contains(/^Saved at/, {timeout: 10000}).should('be.visible');
+    cy.contains('[class*="consistencyItemTitle"]', /^Kaelor$/).should('be.visible');
+    cy.contains('Scene changed since review').should('not.exist');
+  });
+
   it('highlights manual review results in the active editor scene', () => {
     cy.visit('/workspace');
     cy.contains('h1', 'Writing Workspace').should('be.visible');
