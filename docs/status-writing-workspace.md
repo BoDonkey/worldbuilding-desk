@@ -592,7 +592,7 @@
   project (`project_review_runs`, one record keyed by project id, in the
   project-scoped store list so project deletion and migration backups cover
   it) with each scene's deterministic result keyed by a content hash and the
-  run's non-text inputs hash (known entities, action cues, engine). Re-running
+  run's non-text inputs hash (known entities, action cues, engine, unknown-name rules version). Re-running
   reuses unchanged scenes, including their local-AI annotations, and only
   sends changed or new scenes through the engine; canon contradictions always
   recompute. On reload the Review drawer restores the last run and its

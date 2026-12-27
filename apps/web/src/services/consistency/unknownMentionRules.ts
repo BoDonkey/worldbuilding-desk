@@ -1,5 +1,6 @@
 import type {CandidateDetectionReason, ExtractProposalInput} from './types';
 import {isCommonEnglishWord} from './commonEnglishWords';
+import {getNumberVariants} from './numberVariants';
 import {GENERIC_UNKNOWN_TERMS, MIN_UNKNOWN_CONFIDENCE} from './nameCueWords';
 import {
   hasCharacterContextCue,
@@ -8,6 +9,7 @@ import {
   hasSpecificLeadingCueWord,
   isNonEntityToken,
   looksLikeNumericOrRoman,
+  opensSentence,
   tokenizeNormalized
 } from './mentionExtraction';
 
@@ -16,6 +18,48 @@ import {
  * (`getUnknownDetectionReason`), whether a single word qualifies, and which
  * mentions validation suppresses.
  */
+
+/**
+ * Raise this when a rule for unknown names changes, so the next project review
+ * rechecks unchanged scenes instead of reusing results from the old rules.
+ */
+export const UNKNOWN_NAME_RULES_VERSION = 2;
+
+/**
+ * Ordinary words that only look like a name (4.125):
+ * - the lowercase object of an action ("drew a faint warmth"), unless the
+ *   author added that action word in Settings;
+ * - a hyphenated word capitalised only because it opens a sentence
+ *   ("Self-inflicted"), when its first part is a common word;
+ * - a common word's plural that opens a sentence ("Uniforms found the door"),
+ *   seen once. A repeated one may be a surname ("Peters"), so it stays.
+ */
+export const isOrdinaryWording = (params: {
+  text: string;
+  surface: string;
+  start: number;
+  mentionCount: number;
+  detectionReason: CandidateDetectionReason;
+  isAuthorCueObject: boolean;
+}): boolean => {
+  const {text, surface, start, mentionCount, detectionReason, isAuthorCueObject} = params;
+  if (!/\p{Lu}/u.test(surface)) {
+    return detectionReason === 'action_object_candidate' && !isAuthorCueObject;
+  }
+  if (/\s/.test(surface) || !opensSentence(text, start)) {
+    return false;
+  }
+  const [firstPart, ...otherParts] = surface.split('-');
+  if (otherParts.length > 0) {
+    return isCommonEnglishWord(firstPart) && !/\p{Lu}/u.test(otherParts.join(''));
+  }
+  return (
+    mentionCount === 1 &&
+    detectionReason === 'character_context_candidate' &&
+    /s$/.test(surface) &&
+    getNumberVariants(surface).some(isCommonEnglishWord)
+  );
+};
 
 const isCommonSingleWordUnknown = (normalized: string): boolean => {
   const tokens = tokenizeNormalized(normalized);

@@ -420,6 +420,35 @@ describe('buildExtractedProposal', () => {
     ).toBe('multiword_proper_candidate');
   });
 
+  it('leaves ordinary wording alone that only looks like a name (4.125)', () => {
+    expect(surfacesFor('He turned away. “Anonymous call. Uniforms found the door open.”')).toEqual([]);
+    expect(surfacesFor('Lines that drew a faint warmth from the floor.')).toEqual([]);
+    expect(surfacesFor('The wound was old. Self-inflicted. He sat.')).toEqual([]);
+    expect(surfacesFor('“Self-inflicted,” he said. “Self-inflicted, maybe.”')).toEqual([]);
+  });
+
+  it('still flags names that resemble ordinary wording (4.125)', () => {
+    expect(surfacesFor('She grabbed the Glass Key.')).toContain('Glass Key');
+    expect(surfacesFor('Red-Hand walked in. Ana-Lucia ran.')).toEqual(['Red-Hand', 'Ana-Lucia']);
+    expect(surfacesFor('Peters found the door. Peters knocked.')).toContain('Peters');
+    // The author's own action words keep finding lowercase objects.
+    const cued = buildExtractedProposal({...baseInput('He quaffed emberwine.'), actionCues: ['quaffed']});
+    expect(cued.entities.map((entity) => entity.surface)).toEqual(['emberwine']);
+  });
+
+  it('still links ordinary wording that is a World Bible record (4.125)', () => {
+    const known: ExtractProposalInput['knownEntities'] = [
+      {id: 'potion', name: 'Health Potion', type: 'entity'},
+      {id: 'half-elf', name: 'Half-elf', type: 'entity'},
+      {id: 'uniforms', name: 'Uniforms', type: 'entity'}
+    ];
+    expect(
+      entityRefsFor('Bill drank a health potion. Half-elf guards came. Uniforms found him.', known)
+        .map((entity) => entity.entityId)
+        .filter(Boolean)
+    ).toEqual(['potion', 'half-elf', 'uniforms']);
+  });
+
   it('does not report an in-progress prefix of a known multiword entity', () => {
     const surfaces = surfacesFor(
       'Zippy could see the Ember Archiv from the road.',

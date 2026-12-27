@@ -378,8 +378,9 @@ messages).
 | 4.120 | Corkboard: story days beside the board | 4 | M | Done `46014e6` — author decision, 2026-12-26, pre-beta; needs 4.116 |
 | 4.121 | Corkboard: edit a beat in its own place | 4 | XS | Done `5145202` — author request, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
 | 4.122 | Corkboard: add a card or day where it belongs | 4 | XS | Done `19d83dc` — author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
-| 4.123 | Empty scenes and scratchpads fill their space | 4 | XS | WIP — built `c10d968`, CI pending; author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
-| 4.124 | Project review reads the text on screen | 4 | XS | WIP — built `c728d1c`, CI pending; found while building 4.118 and 4.123 |
+| 4.123 | Empty scenes and scratchpads fill their space | 4 | XS | Done `c10d968` — author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
+| 4.124 | Project review reads the text on screen | 4 | XS | Done `c728d1c` — found while building 4.118 and 4.123 |
+| 4.125 | Project review leaves ordinary wording alone | 4 | XS | WIP — built `010d12d`, CI pending; author report, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -2021,6 +2022,21 @@ Movement checks are review findings, never blocks.
   had some; the autosave then added them without a word. It now reads the open
   scene as it is on screen, without saving it. This was also the cause of the
   occasional `lore-review-matching` failure.
+- **4.125 Project review leaves ordinary wording alone.** Author report,
+  2026-12-27: the review flagged "Uniforms", "faint warmth", and
+  "Self-inflicted" as unknown names. Each came from a different rule.
+  - **No longer flagged.** The lowercase object of a built-in action word ("drew
+    a faint warmth"); a hyphenated word capitalised only because it opens a
+    sentence, when its first part is a common word ("Self-inflicted"); and a
+    common word's plural that opens a sentence, seen once ("Uniforms found…").
+  - **Still flagged.** Capitalised objects ("the Glass Key"), names such as
+    "Ana-Lucia", a plural-looking surname used more than once in a scene, and
+    lowercase objects of action words the author added in Settings. World Bible
+    records always match.
+  - **Saved results.** The stored review now records the version of these rules,
+    so the next review rechecks unchanged scenes once.
+  - **Limit.** "Common" means the app's 10,000-word list, so a rarer word that
+    opens a sentence before a verb ("Curtains opened") can still be flagged.
 
 ### Phase 5 — Release engineering
 

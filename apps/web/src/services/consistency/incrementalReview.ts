@@ -3,12 +3,13 @@ import {htmlToPlainText} from '../../utils/textHelpers';
 import type {ProjectReviewRun, StoredSceneReview} from '../storage';
 import type {ConsistencyReviewItem} from './reviewReadiness';
 import type {KnownEntityRef} from './types';
+import {UNKNOWN_NAME_RULES_VERSION} from './unknownMentionRules';
 import {hashString} from '../../utils/hashString';
 
 /**
  * Pure helpers for persisted, incremental project review (slice 4.25).
  * A scene is re-reviewed only when its text or the non-text inputs (known
- * entities, action cues, engine) changed since the stored run. Canon
+ * entities, action cues, engine, name rules) changed since the stored run. Canon
  * contradictions are always recomputed by the caller because accepted
  * canon may have changed without any scene changing.
  */
@@ -25,6 +26,7 @@ export const hashReviewInputs = (params: {
   hashString(
     JSON.stringify({
       engine: params.engineLabel,
+      nameRules: UNKNOWN_NAME_RULES_VERSION,
       cues: [...params.actionCues].sort(),
       entities: [...params.knownEntities].map((entity) => `${entity.id} ${entity.name} ${entity.type}`).sort()
     })
