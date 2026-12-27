@@ -559,7 +559,7 @@ function TipTapEditor({
       />
       <EditorContent
         editor={editor}
-        className={`inline-highlights-mode-${inlineHighlightsMode}`}
+        className={`tiptap-content inline-highlights-mode-${inlineHighlightsMode}`}
       />
     </div>
   );

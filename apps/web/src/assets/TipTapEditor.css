@@ -4,8 +4,18 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   min-height: 100%;
   padding: 0.25rem 0;
+}
+
+/* Fills what the toolbar leaves, so an empty document is a page and not one
+   line (4.123). A row, so the page stretches down while its side margins still
+   center it. */
+.tiptap-content {
+  display: flex;
+  flex: 1 0 auto;
+  min-width: 0;
 }
 
 /* Control group (toolbar container) */
@@ -72,7 +82,8 @@
 
 /* Editor content area */
 .tiptap-editor {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   border: 1px solid var(--editor-surface-border);
   border-radius: 18px;
   padding: 1.25rem 1.35rem 1.9rem;
