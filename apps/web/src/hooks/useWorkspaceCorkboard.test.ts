@@ -33,6 +33,19 @@ vi.mock('../services/storage', () => ({
 afterEach(cleanup);
 
 describe('useWorkspaceCorkboard moves', () => {
+  it('adds a card above or below another, or at the end (4.122)', async () => {
+    const {result} = renderHook(() => useWorkspaceCorkboard('p1'));
+    await waitFor(() => expect(result.current.corkboardCards).toHaveLength(3));
+
+    act(() => {
+      result.current.createCorkboardCard({title: 'Above'}, {cardId: 'heist', side: 'above'});
+      result.current.createCorkboardCard({title: 'Below'}, {cardId: 'heist', side: 'below'});
+      result.current.createCorkboardCard({title: 'End'});
+    });
+    expect(result.current.corkboardCards.map((card) => card.title)).toEqual(['Arrival', 'Above', 'Heist', 'Below', 'Escape', 'End']);
+    expect(result.current.corkboardCards.map((card) => card.order)).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
   it('moves a card and a plot point, and the move survives normalizing', async () => {
     const {result} = renderHook(() => useWorkspaceCorkboard('p1'));
     await waitFor(() => expect(result.current.corkboardCards).toHaveLength(3));

@@ -181,3 +181,10 @@ First run on a desktop monitor (3840 × 2160 shown as 1920 × 1080), after a lap
 - [missing capability] Corkboard/Whole story — No way to see where a character, place, or clue runs through the story, and no word counts on cards. The author wants characters, places, and tags with filters, word counts per chapter, and a view by date; not plot templates or free arrangement. Drafted as roadmap 4.117–4.120, pre-beta (author decision, 2026-12-26). — author dogfood 2026-12-26
 - [bug; minor] Workspace/Project review — Running a project review just as the scene autosaves can lose its "Project review found…" message and the highlights in the text; the results are still in the Review tab. Seen once in a full browser run (`lore-review-matching`), where the save finished a second after the review. Likely cause, not confirmed: the save clears the review's message and highlights. No slice yet. — found while building 4.118, 2026-12-26
 - [UX friction] Corkboard/Beats — Clicking Edit on a beat seemed to do nothing: it loaded the beat into the new-beat form above the list. The author suggested editing in place, with the new-beat form shown only on request. Built as roadmap 4.121. — author dogfood 2026-12-26
+
+
+## Run of 2026-12-27
+
+- [UX friction] Corkboard/Adding — A new card or story day always goes to the end and has to be moved into place. The author suggested adding above or below an existing one, from a right-click or a button beside Add a chapter or beat. Built as roadmap 4.122, with buttons. — author dogfood 2026-12-27
+- [question; working as designed] Corkboard/Story days — The author asked whether suggested days are sorted by date. They are not: they follow the order of the chapters on the board, since When is never read as a date. — author dogfood 2026-12-27
+- [bug] Corkboard/Links — Switching between chapter cards left extra copies of the Characters, places, and tags box on the card. Fixed in roadmap 4.122. — found while building 4.122, 2026-12-27

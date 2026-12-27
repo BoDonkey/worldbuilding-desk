@@ -79,6 +79,15 @@ describe('Corkboard characters, places, and tags (4.117)', () => {
     cards().should('have.length', 3);
   });
 
+  it('shows one links box and one beat list however often the card changes (4.122)', () => {
+    ['River Crossing', 'The Debt', 'The Salt Door', 'The Debt'].forEach((title) => {
+      cy.contains('aside button', title).click();
+      cy.get('input[placeholder="Chapter or sequence title"]').should('have.value', title);
+      cy.get('label').filter((_, label) => label.textContent === 'Characters, places, and tags').should('have.length', 1);
+      cy.get('button').filter((_, button) => button.textContent === 'New Beat').should('have.length', 1);
+    });
+  });
+
   it('shows a link whose record is gone, and lets it be removed', () => {
     cy.contains('aside button', 'The Debt').click();
     cy.get('button[aria-label="Remove Deleted record"]').click();

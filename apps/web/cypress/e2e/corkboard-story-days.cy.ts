@@ -88,6 +88,23 @@ describe('Corkboard story days (4.120)', () => {
     cy.get('aside[aria-label="Chapter cards"] li').eq(2).should('contain.text', 'The Debt');
   });
 
+  it('adds a chapter card above or below the open one (4.122)', () => {
+    cy.contains('button', /^Planning$/).click();
+    const cards = () => cy.get('aside[aria-label="Chapter cards"] li');
+    cards().contains('River Crossing').click();
+    cy.contains('button', 'Add Above').click();
+    cy.focused().should('have.attr', 'placeholder', 'Chapter or sequence title').and('have.value', '').type('The Ferry');
+    cy.contains('button', 'Add Below').click();
+    cy.focused().should('have.value', '').type('The Toll');
+    cy.screenshot('corkboard-card-add', {capture: 'viewport'});
+    cy.contains('[role="status"]', 'Corkboard saved').should('be.visible');
+    cy.reload();
+    cards().should('have.length', 6);
+    ['The Salt Door', 'The Ferry', 'The Toll', 'River Crossing'].forEach((title, index) => {
+      cards().eq(index).should('contain.text', title);
+    });
+  });
+
   it('makes, merges, and removes days by hand', () => {
     cy.contains('button', 'New Day').click();
     cy.contains('button', 'New Day').click();
@@ -102,6 +119,15 @@ describe('Corkboard story days (4.120)', () => {
     cy.contains('button', /^Merge$/).click();
     names(['Morning']);
     days().eq(0).should('contain.text', 'The Salt Door');
+    // A new day goes where it is asked for, with the cursor in its name (4.122).
+    cy.get('button[aria-label="New day above Morning"]').click();
+    cy.focused().type('Dawn{enter}');
+    cy.get('button[aria-label="New day below Dawn"]').click();
+    cy.focused().type('Sunrise{enter}');
+    names(['Dawn', 'Sunrise', 'Morning']);
+    cy.screenshot('corkboard-days-add', {capture: 'viewport'});
+    cy.get('button[aria-label="Remove Dawn"]').click();
+    cy.get('button[aria-label="Remove Sunrise"]').click();
     cy.get('button[aria-label="Remove Morning"]').click();
     days().should('not.exist');
     cy.get('section[aria-label="Not on a day"]').should('contain.text', 'The Salt Door');
