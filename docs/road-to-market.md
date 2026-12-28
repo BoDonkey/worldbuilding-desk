@@ -381,7 +381,7 @@ messages).
 | 4.123 | Empty scenes and scratchpads fill their space | 4 | XS | Done `c10d968` — author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
 | 4.124 | Project review reads the text on screen | 4 | XS | Done `c728d1c` — found while building 4.118 and 4.123 |
 | 4.125 | Project review leaves ordinary wording alone | 4 | XS | WIP — built `010d12d`, CI pending; author report, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
-| 4.126 | Names that look misspelled | 4 | S | WIP — author go-ahead, 2026-12-28; idea from the Aventuras review |
+| 4.126 | Names that look misspelled | 4 | S | WIP — built `d881947`, CI pending; local browser run had one unexplained `project-mode-guardrails` failure (see commit); author go-ahead, 2026-12-28; idea from the Aventuras review |
 | 4.127 | Repetition report | 4 | M | — drafted; timing is the author's call; idea from the Aventuras review, 2026-12-28 |
 | 4.128 | Check grammar: a sixth AI action preset | 4 | XS | — drafted; timing is the author's call; author request, 2026-12-28; try it as a custom action first |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
