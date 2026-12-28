@@ -383,6 +383,7 @@ messages).
 | 4.125 | Project review leaves ordinary wording alone | 4 | XS | WIP — built `010d12d`, CI pending; author report, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
 | 4.126 | Names that look misspelled | 4 | S | — drafted; timing is the author's call; idea from the Aventuras review, 2026-12-28 |
 | 4.127 | Repetition report | 4 | M | — drafted; timing is the author's call; idea from the Aventuras review, 2026-12-28 |
+| 4.128 | Check grammar: a sixth AI action preset | 4 | XS | — drafted; timing is the author's call; author request, 2026-12-28; try it as a custom action first |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -2079,6 +2080,28 @@ Movement checks are review findings, never blocks.
     as every scene ending on a one-liner.
   - **Verify.** Unit tests for counting, names, and dialogue punctuation; a timed
     run on a novel-length project; Cypress for run, open a result, and ignore.
+- **4.128 Check grammar: a sixth AI action preset.** Author request, 2026-12-28.
+  4.104 left grammar checking out; this covers it on request, with the AI
+  actions from 5.19 and no new checker.
+  - **Behavior.** **Check grammar** joins the presets in
+    `SELECTION_ACTION_PRESETS`, switched off like the others. It sends only the
+    selected text and writes a note.
+  - **Why a note.** A rewrite replaces the whole selection, so one corrected
+    comma would mark the passage as AI text and drop formatting such as italics.
+  - **Draft instructions.** "List only clear errors in grammar, punctuation,
+    agreement, and tense. For each one, quote the few words that contain it,
+    give the corrected words, and explain why in one short sentence. Leave alone
+    deliberate fragments, dialect, dialogue, invented words, names, and matters
+    of style. Don't suggest rewording for flow or taste. If there are no clear
+    errors, say so."
+  - **Try first.** The author can add it as a custom action today. Settle the
+    wording on real pages, with a local and a hosted model, before shipping it.
+  - **Existing projects.** A project that has saved its own action list gets the
+    preset from **Install Presets**; one that has not sees it at once.
+  - **Out of scope.** Underlines while typing, automatic fixes, and a bundled
+    grammar checker.
+  - **Verify.** Fast battery; preset and install tests updated for six presets;
+    Help and `PROJECT_STATUS.md` list the new preset.
 
 ### Phase 5 — Release engineering
 
