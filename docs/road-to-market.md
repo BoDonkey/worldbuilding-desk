@@ -65,8 +65,8 @@ that work has landed.
 
 - Prefer narrow slices that complete an author workflow; keep AI
   author-invoked, proposal-oriented, review-gated (see `docs/domain-model.md`).
-- Behavior-preserving refactors stay behavior-preserving; run the applicable
-  verification tier before commit (see policy below).
+- Behavior-preserving refactors stay behavior-preserving; run the local
+  checks for that step before commit (see policy below).
 - Update `PROJECT_STATUS.md` when application truth changes; update this file
   when priority or remaining work changes. Keep finished-slice detail out of
   this file: the board row keeps the commit, and longer notes go to
@@ -79,7 +79,21 @@ that work has landed.
 
 ### Verification policy
 
-Every update runs the CI-policy regression tests and the file-size gate:
+Local runs stay small, and CI does the full run (author decision, 2026-12-28):
+
+| When | What runs locally |
+|---|---|
+| Docs-only commit | Tooling checks |
+| Code commit | Tooling checks, lint, and the unit tests for what changed |
+| Slice finished | All unit tests, both builds, and only the browser specs for that feature, one spec at a time |
+| Pull request | Nothing more; CI runs the browser specs its plan selects |
+| Before a release | The packaged Mac app test, because CI does not cover macOS |
+
+The full browser suite runs locally only when the author asks. When CI fails,
+rerun only the failed spec, once, and report both results. Some problems will
+therefore show up in CI after a push instead of before it.
+
+Tooling checks:
 
 ```bash
 node --test scripts/ci/*.test.mjs
@@ -87,7 +101,7 @@ pnpm check:file-sizes
 pnpm check:code-tour
 ```
 
-Application and CI-policy changes also run the fast battery before commit:
+Lint, all unit tests, and builds:
 
 ```bash
 pnpm lint                      # 0 errors; existing ConsumableEffectEditor dependency warning
@@ -96,26 +110,30 @@ pnpm --filter web build
 pnpm --filter desktop build
 ```
 
-Browser coverage is selected by `scripts/ci/detect.mjs` and its tested policy
-in `scripts/ci/plan.mjs`. Preview the local plan, including uncommitted files,
+In a slice's **Verify** line, "fast battery" means these four commands and
+"full tier" means full browser coverage in CI. Neither asks for a full browser
+run locally, and neither is needed on every commit.
+
+One browser spec, against a running dev server:
+
+```bash
+pnpm --filter web e2e:run --config retries=0 --spec 'cypress/e2e/<name>.cy.ts'
+```
+
+CI's browser coverage is selected by `scripts/ci/detect.mjs` and its tested policy
+in `scripts/ci/plan.mjs`. Preview the plan, including uncommitted files,
 with `CI_BASE_SHA=origin/main node scripts/ci/detect.mjs`:
 
 - **Documentation and known tooling:** root README, PROJECT_STATUS, AGENTS,
   Markdown under `docs/`, the size-check script/baseline, and the code-tour
   check need only the
   tooling checks. They do not require application tests on their own.
-- **Unit-only changes:** run the fast battery; no browser tests are required.
+- **Unit-only changes:** no browser tests are required.
 - **Focused UI:** the explicit Settings, Source Notes, Corkboard, and Projects
-  styling mappings select their downstream browser specs. Run those specs
-  locally when changing a covered application workflow, using
-  `pnpm --filter web e2e:run --config retries=0 --spec '<selected specs>'`.
+  styling mappings select their downstream browser specs.
 - **Full coverage:** persistence, canon/state, IPC, shared services, hooks,
   routes, dependencies, packages, shared/global styling, CI policy, broad
-  refactors, and unmapped paths select every browser spec. Run the full local
-  browser suite for application changes in this tier with
-  `pnpm --filter web e2e:run --config retries=0`. A CI-only change needs policy
-  tests and the fast battery locally, then a full remote run to exercise the
-  workflow itself; no duplicate local UI run is required.
+  refactors, and unmapped paths select every browser spec, in CI.
 - **Release validation:** request full fresh coverage with Web CI's manual
   dispatch, or the `ci:full` PR label. Both bypass reuse. Keep packaged desktop
   validation and the relevant manual smoke procedures in `docs/smoke-tests.md`.
@@ -124,8 +142,7 @@ with `CI_BASE_SHA=origin/main node scripts/ci/detect.mjs`:
   unsigned `electron-builder --dir` app on Windows. CI does not test macOS
   (5.21), so the local run is the only macOS check: `pnpm
   package:desktop:dir` then `E2E_APP=packaged pnpm --filter desktop e2e`. Run
-  it on a Mac before each release, and when changing the main process,
-  preload, IPC, packaging, or routing.
+  it on a Mac before each release.
 
 Web CI always publishes check results rather than skipping the entire
 workflow by path. Full/focused browser selections run in up to three disjoint
@@ -177,8 +194,8 @@ run when a result was reused or coverage was focused.
      `docs/archive/code-fitness-report-2026-08-01.md`. New dated reports
      (fitness Slice 9 / 3.9) are written directly to `docs/archive/` and
      linked from the status board.
-3. **Verify.** Run the applicable tier above and relevant manual smokes;
-   report the tier, coverage, and counts in the commit message.
+3. **Verify.** Run the **Slice finished** checks above and relevant manual
+   smokes; report what ran, and the counts, in the commit message.
 4. **Close out.** Mark the slice `Done <commit>` on the board. Update
    `PROJECT_STATUS.md` if application truth changed. Never round a partial
    result up to done — record the honest state in the board's note column.
