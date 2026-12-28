@@ -106,6 +106,7 @@ export const HELP_TOPICS: HelpTopic[] = [
         kind: 'list',
         items: [
           '**In the editor:** a name SagaSpine doesn’t know yet is underlined. Click it to add it to the World Bible (**Add to World**, or **Create record** in LitRPG projects), **Ignore** it for now, or **Always ignore** it in this project. Names already in your World Bible are highlighted too; click one to see its record.',
+          '**Did you mean…?** When an unknown name is spelled almost like a World Bible name, review asks. **Change to** corrects every use in the open scene, and Undo puts it back; **Keep as an alias** saves the spelling on the record. If it really is a different name, add it or choose **Always ignore**.',
           '**From a selection:** select any text and choose **Add to World** to create a record or link the text to an existing one.',
           '**The Review drawer:** the review badge in the Workspace header opens a list of everything waiting, split into **Current document** and **Other documents**. Choosing an item jumps to it in the scene.',
           '**Source Note extraction:** after **Extract Candidates**, the **Extraction Review** lists possible records and facts. Accept the ones you want; nothing else changes.',

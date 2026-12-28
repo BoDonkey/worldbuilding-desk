@@ -120,7 +120,7 @@ export function CharacterIdentityResolutionQueue(props: {
         <div>
           <div className={shared.castEyebrow}>Canon follow-up</div>
           <h2 id='canon-review-queue-title'>World Bible records to review</h2>
-          <p>Finish imported records and confirm new aliases when you are ready.</p>
+          <p>Finish imported records, confirm new aliases, and check names that are spelled almost the same.</p>
         </div>
         <span className={shared.categoryRailCount}>{props.canonReviewItems.length}</span>
       </div>
@@ -137,6 +137,11 @@ export function CharacterIdentityResolutionQueue(props: {
                 )}
                 {item.reasons.includes('aliasFollowUp') && (
                   <span className={styles.aliasMatchBadge}>Aliases need review</span>
+                )}
+                {item.similarNames.length > 0 && (
+                  <span className={styles.aliasMatchBadge}>
+                    Spelled almost like {item.similarNames.slice(0, 3).join(', ')}
+                  </span>
                 )}
               </div>
               <div className={shared.entityActions}>

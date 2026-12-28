@@ -9,6 +9,7 @@ import {
 import {buildCharacterCaptureAliasList} from '../../services/worldBible/worldBibleCanonicalization';
 import {isCharacterLikeCategory} from '../../services/workspace/workspaceView';
 import styles from './WorkspaceReview.module.css';
+import {NameSpellingSuggestions} from './NameSpellingSuggestions';
 import {WorldCategorySelect} from './WorldCategorySelect';
 
 const ISSUE_LABELS: Record<string, string> = {
@@ -76,6 +77,8 @@ export interface WorkspaceReviewIssueItemProps {
   categories: EntityCategory[];
   isActive: boolean;
   isExpanded: boolean;
+  /** Whether this issue's scene is the one in the editor. */
+  isSceneOpen: boolean;
   /** Attached to the active item so the tab can scroll it into view. */
   activeItemRef: Ref<HTMLLIElement>;
   onShowContext: (item: ConsistencyReviewItem) => void;
@@ -99,6 +102,7 @@ export function WorkspaceReviewIssueItem({
   categories,
   isActive,
   isExpanded,
+  isSceneOpen,
   activeItemRef,
   onShowContext,
   createLabel,
@@ -262,6 +266,9 @@ export function WorkspaceReviewIssueItem({
             </button>
           ))}
         </span>
+      )}
+      {item.issue.code === 'UNKNOWN_ENTITY' && (
+        <NameSpellingSuggestions surface={surface} consistency={consistency} isSceneOpen={isSceneOpen} />
       )}
       {isExpanded && supportsWorldCaptureActions(item.issue) && (
         <div className={styles.reviewActionPanel}>

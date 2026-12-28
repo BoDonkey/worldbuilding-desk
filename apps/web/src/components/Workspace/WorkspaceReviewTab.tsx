@@ -128,6 +128,7 @@ export function WorkspaceReviewTab({
         categories={categories}
         isActive={isActive}
         isExpanded={expandedReviewActionId === item.id || isActive}
+        isSceneOpen={item.sceneId === selectedId}
         activeItemRef={activeReviewItemRef}
         onShowContext={(target) => {
           onFocusReviewItem(target);

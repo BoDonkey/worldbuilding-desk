@@ -50,4 +50,19 @@ describe('buildWorldReviewQueue', () => {
     expect(queue[0]?.entity.id).toBe('location-1');
     expect(queue[0]?.reasons).toContain('aliasFollowUp');
   });
+
+  it('lists records whose names are spelled almost the same (4.126)', () => {
+    const kaelen = makeEntity({id: '1', name: 'Kaelen'});
+    const kaelan = makeEntity({id: '2', name: 'Kaelan'});
+    const queue = buildWorldReviewQueue([kaelen, kaelan, makeEntity({id: '3', name: 'Mira'})], [], {
+      similarEntitiesById: new Map([
+        ['1', [kaelan]],
+        ['2', [kaelen]]
+      ])
+    });
+    expect(queue.map((item) => [item.entity.name, item.reasons, item.similarNames])).toEqual([
+      ['Kaelan', ['similarName'], ['Kaelen']],
+      ['Kaelen', ['similarName'], ['Kaelan']]
+    ]);
+  });
 });

@@ -89,7 +89,10 @@ export const WorldBibleEntityList = (props: WorldBibleEntityListProps) => {
                 );
                 const hasNameResolutionMatch =
                   entityIsCharacterLike && (entityInsight?.matchCount ?? 0) > 0;
-                const needsNameReview = needsAliasReview || hasNameResolutionMatch;
+                const needsNameReview =
+                  needsAliasReview ||
+                  hasNameResolutionMatch ||
+                  Boolean(entityQueueItem?.reasons.includes('similarName'));
                 const hasReviewBadge = needsCompletionReview || needsNameReview;
                 const linkedLoreDocument = linkedLoreDocumentByEntityId.get(entity.id) ?? null;
 

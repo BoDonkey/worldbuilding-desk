@@ -381,7 +381,7 @@ messages).
 | 4.123 | Empty scenes and scratchpads fill their space | 4 | XS | Done `c10d968` — author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
 | 4.124 | Project review reads the text on screen | 4 | XS | Done `c728d1c` — found while building 4.118 and 4.123 |
 | 4.125 | Project review leaves ordinary wording alone | 4 | XS | WIP — built `010d12d`, CI pending; author report, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
-| 4.126 | Names that look misspelled | 4 | S | — drafted; timing is the author's call; idea from the Aventuras review, 2026-12-28 |
+| 4.126 | Names that look misspelled | 4 | S | WIP — author go-ahead, 2026-12-28; idea from the Aventuras review |
 | 4.127 | Repetition report | 4 | M | — drafted; timing is the author's call; idea from the Aventuras review, 2026-12-28 |
 | 4.128 | Check grammar: a sixth AI action preset | 4 | XS | — drafted; timing is the author's call; author request, 2026-12-28; try it as a custom action first |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
@@ -2062,6 +2062,12 @@ Movement checks are review findings, never blocks.
     or adapt its code or prompts. The same holds for 4.127.
   - **Verify.** Unit tests for the limits, accents, and non-Latin names; the
     continuity corpus gains no findings; Cypress for each choice.
+  - **As built.** The limits apply to each word, with at most two differences in
+    a whole name, so "Mira Voss" and "Mira Moss" stay apart; two swapped letters
+    count as one. One word is also compared with each word of a character's
+    name, so "Kaelan" finds "Kaelen Voss". Correcting changes every use in the
+    open scene, in one undoable step. "It is a different name" is the existing
+    add and **Always ignore** actions, not a new button.
 - **4.127 Repetition report.** Drafted 2026-12-28, from the same review. Nothing
   in the app shows an author the phrases and habits they repeat.
   - **Behavior.** The author runs it on the open scene or the whole manuscript.

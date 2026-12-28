@@ -1,16 +1,19 @@
 import type {WorldEntity} from '../../entityTypes';
 import type {ConsistencyAlias} from '../storage';
 
-export type ReviewQueueReason = 'needsCompletion' | 'aliasFollowUp';
+export type ReviewQueueReason = 'needsCompletion' | 'aliasFollowUp' | 'similarName';
 
 interface BuildWorldReviewQueueOptions {
   excludedCategoryIds?: string[];
+  /** Records whose names are spelled almost the same, by record id (4.126). */
+  similarEntitiesById?: Map<string, WorldEntity[]>;
 }
 
 export interface ReviewQueueItem {
   entity: WorldEntity;
   aliasCount: number;
   latestAliasUpdateAt: number | null;
+  similarNames: string[];
   reasons: ReviewQueueReason[];
 }
 
@@ -42,7 +45,11 @@ export function buildWorldReviewQueue(
       if (latestAliasUpdateAt !== null && latestAliasUpdateAt > (entity.aliasesReviewedAt ?? 0)) {
         reasons.push('aliasFollowUp');
       }
-      return {entity, aliasCount, latestAliasUpdateAt, reasons};
+      const similarNames = (options.similarEntitiesById?.get(entity.id) ?? []).map((other) => other.name);
+      if (similarNames.length > 0) {
+        reasons.push('similarName');
+      }
+      return {entity, aliasCount, latestAliasUpdateAt, similarNames, reasons};
     })
     .filter((item) => item.reasons.length > 0)
     .sort((a, b) => {
