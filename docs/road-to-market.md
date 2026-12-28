@@ -381,6 +381,8 @@ messages).
 | 4.123 | Empty scenes and scratchpads fill their space | 4 | XS | Done `c10d968` — author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
 | 4.124 | Project review reads the text on screen | 4 | XS | Done `c728d1c` — found while building 4.118 and 4.123 |
 | 4.125 | Project review leaves ordinary wording alone | 4 | XS | WIP — built `010d12d`, CI pending; author report, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
+| 4.126 | Names that look misspelled | 4 | S | — drafted; timing is the author's call; idea from the Aventuras review, 2026-12-28 |
+| 4.127 | Repetition report | 4 | M | — drafted; timing is the author's call; idea from the Aventuras review, 2026-12-28 |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -2037,6 +2039,46 @@ Movement checks are review findings, never blocks.
     so the next review rechecks unchanged scenes once.
   - **Limit.** "Common" means the app's 10,000-word list, so a rarer word that
     opens a sentence before a verb ("Curtains opened") can still be flagged.
+- **4.126 Names that look misspelled.** Drafted 2026-12-28 after reviewing
+  Aventuras, an AI text-adventure app. Review matches exact names, aliases, and
+  first names, so "Kaelan" is only an unknown name, with no hint that the
+  record is "Kaelen".
+  - **In the manuscript.** When an unknown name is one or two letters from a
+    record's name or alias, its existing finding asks "Did you mean Kaelen?".
+    The author can correct the text, add the spelling as an alias, or say it is
+    a different name, which is remembered.
+  - **In the World Bible.** The review queue also lists two records in one
+    category whose names are that close, with its existing merge, alias, and
+    keep separate choices.
+  - **Limits.** No difference is allowed in names under five letters
+    ("Mara", "Sara"), one in five to eight, two in nine or more. Two names that
+    are both records are never a manuscript finding. These numbers are a
+    starting point; tune them on the continuity corpus.
+  - **Rules.** No AI, no automatic correction, and no new findings: it only
+    explains names review already flags, so 4.125 is not undone. The comparison
+    lives in `services/names/`.
+  - **License.** Aventuras is AGPL-3.0. Build from this description; do not copy
+    or adapt its code or prompts. The same holds for 4.127.
+  - **Verify.** Unit tests for the limits, accents, and non-Latin names; the
+    continuity corpus gains no findings; Cypress for each choice.
+- **4.127 Repetition report.** Drafted 2026-12-28, from the same review. Nothing
+  in the app shows an author the phrases and habits they repeat.
+  - **Behavior.** The author runs it on the open scene or the whole manuscript.
+    It lists repeated phrases, the same word used again close by, runs of
+    sentences with the same opening, and scenes that open or close with the same
+    words. Each result has a count and links to the places it occurs.
+  - **Quiet by design.** It never runs by itself, underlines nothing, and gives
+    no score. World Bible names and very common phrases are left out. **Ignore**
+    hides a phrase for this project, since repetition can be deliberate.
+  - **Rules.** Counted on this computer, without AI. Results are not canon and
+    are not sent to AI.
+  - **Open questions.** Where it lives (beside project review is the likely
+    place); the starting thresholds, to be set on the author's own manuscript;
+    and whether ignored phrases travel in backups.
+  - **Out of scope.** Rewriting, grammar, and patterns that need judgment, such
+    as every scene ending on a one-liner.
+  - **Verify.** Unit tests for counting, names, and dialogue punctuation; a timed
+    run on a novel-length project; Cypress for run, open a result, and ignore.
 
 ### Phase 5 — Release engineering
 
