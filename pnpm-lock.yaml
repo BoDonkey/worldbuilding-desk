@@ -5,8 +5,10 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  adm-zip: ^0.6.1
   '@babel/core': ^7.29.6
+  '@humanfs/node': ^0.16.8
+  '@xmldom/xmldom': ^0.8.15
+  adm-zip: ^0.6.1
   body-parser: ^2.4.0
   brace-expansion@1: ^1.1.21
   brace-expansion@2: ^2.1.7
@@ -15,24 +17,22 @@ overrides:
   fast-uri: ^3.1.9
   flatted: ^3.4.2
   form-data: ^4.0.6
-  '@humanfs/node': ^0.16.8
-  js-yaml: ^4.3.2
+  js-yaml: ^4.3.3
   lodash: ^4.18.0
   minimatch@9: ^9.0.7
   path-to-regexp: ^8.4.0
   picomatch: ^4.0.4
+  qs: ^6.16.0
   prosemirror-model: 1.25.12
   prosemirror-state: 1.4.4
   prosemirror-transform: 1.12.2
   prosemirror-view: 1.42.6
-  qs: ^6.16.0
   sharp: ^0.35.5
   source-map-js: ^1.2.2
   tmp: ^0.2.6
   undici@6: ^6.29.1
   undici@7: ^7.30.1
   undici@8: ^8.12.2
-  '@xmldom/xmldom': ^0.8.15
 
 importers:
 
@@ -2528,8 +2528,8 @@ packages:
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
-  js-yaml@4.3.2:
-    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
+  js-yaml@4.3.3:
+    resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
 
   jsbn@0.1.1:
@@ -5014,7 +5014,7 @@ snapshots:
       hosted-git-info: 4.1.0
       isbinaryfile: 5.0.7
       jiti: 2.7.0
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       json5: 2.2.3
       lazy-val: 1.0.5
       minimatch: 10.2.5
@@ -5138,7 +5138,7 @@ snapshots:
       fs-extra: 10.1.0
       http-proxy-agent: 7.0.2
       https-proxy-agent: 7.0.6
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       sanitize-filename: 1.6.4
       source-map-support: 0.5.21
       stat-mode: 1.0.0
@@ -5386,7 +5386,7 @@ snapshots:
       app-builder-lib: 26.15.7(dmg-builder@26.15.7)(electron-builder-squirrel-windows@26.15.7)
       builder-util: 26.15.3
       fs-extra: 10.1.0
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
     transitivePeerDependencies:
       - electron-builder-squirrel-windows
       - supports-color
@@ -5465,7 +5465,7 @@ snapshots:
     dependencies:
       builder-util-runtime: 9.7.0
       fs-extra: 10.1.0
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       lazy-val: 1.0.5
       lodash.escaperegexp: 4.1.2
       lodash.isequal: 4.5.0
@@ -6002,7 +6002,7 @@ snapshots:
 
   js-tokens@4.0.0: {}
 
-  js-yaml@4.3.2:
+  js-yaml@4.3.3:
     dependencies:
       argparse: 2.0.1
 
