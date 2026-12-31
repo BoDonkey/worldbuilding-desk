@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {createPlan, fingerprintTree, assertResults, validProof} from './plan.mjs';
+import {balanceSpecs, createPlan, fingerprintTree, assertResults, validProof} from './plan.mjs';
 import {verifiedRun} from './proof.mjs';
 
 const specs = execFileSync('git', ['ls-files', 'apps/web/cypress/e2e'], {encoding: 'utf8'})
@@ -50,14 +50,28 @@ test('spec changes select that spec; deleted specs and stale mappings widen cove
     specs.filter((spec) => !spec.includes('lore-documents'))).mode, 'full');
 });
 
-test('every full-suite spec appears once across at most three nonempty groups', () => {
+test('every full-suite spec appears once across at most five nonempty groups', () => {
   const plan = createPlan(['unknown'], specs);
   const selected = plan.matrix.include.flatMap(({specs}) => specs.split(','));
-  assert.equal(plan.matrix.include.length, 3);
+  assert.equal(plan.matrix.include.length, 5);
   assert.deepEqual(selected.sort(), [...specs].sort());
   assert.equal(new Set(selected).size, specs.length);
+  assert(plan.matrix.include.every(({specs}) => specs));
   assert.throws(() => createPlan([], []));
   assert.throws(() => createPlan([], ['cypress/e2e/bad;name.cy.ts']));
+});
+
+test('groups are balanced by duration, and unlisted specs still run', () => {
+  const spec = (name) => `cypress/e2e/${name}.cy.ts`;
+  const durations = {a: 100, b: 90, c: 80, d: 70, e: 60, f: 10, g: 10};
+  const input = [...Object.keys(durations), 'new'].map(spec);
+  const groups = balanceSpecs(input, durations);
+  assert.deepEqual(groups.map((group) => group[0]), ['a', 'b', 'c', 'd', 'e'].map(spec));
+  assert.deepEqual(groups[4], [spec('e'), spec('new')]);
+  assert.deepEqual(groups[3], [spec('d'), spec('f')]);
+  assert.deepEqual(groups[2], [spec('c'), spec('g')]);
+  assert.deepEqual(balanceSpecs([spec('new'), spec('a')], durations), [[spec('a')], [spec('new')]]);
+  assert.deepEqual(balanceSpecs([], durations), []);
 });
 
 test('explicit full requests cannot narrow coverage to a documentation diff', () => {
@@ -83,6 +97,7 @@ test('fingerprints ignore only approved docs/tooling; include base changes, mode
 const needsFor = ({application = 'true', mode = 'full', verified = 'false'} = {}) => ({
   changes: {result: 'success', outputs: {application, mode, verified}},
   'tooling-verify': {result: 'success'},
+  audit: {result: application === 'true' ? 'success' : 'skipped'},
   'web-verify': {result: application === 'true' ? 'success' : 'skipped'},
   'desktop-verify': {result: application === 'true' && verified === 'false' ? 'success' : 'skipped'},
   'desktop-e2e': {result: application === 'true' && verified === 'false' ? 'success' : 'skipped'},

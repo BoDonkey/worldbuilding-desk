@@ -145,8 +145,10 @@ with `CI_BASE_SHA=origin/main node scripts/ci/detect.mjs`:
   it on a Mac before each release.
 
 Web CI always publishes check results rather than skipping the entire
-workflow by path. Full/focused browser selections run in up to three disjoint
-parallel groups, without automatic retries. The existing `cypress-smoke`
+workflow by path. The dependency audit runs first, and every other application
+check waits for it. Full/focused browser selections run in up to five disjoint
+parallel groups, without automatic retries, balanced by the typical times in
+`scripts/ci/spec-durations.json`. A spec missing from that file still runs. The existing `cypress-smoke`
 check is an aggregate gate: failed planning, tooling, dependency audit, fast
 checks, or any selected browser group makes it fail; an unexpectedly skipped
 selected job cannot pass the gate.
@@ -429,6 +431,7 @@ messages).
 | 5.20 | Public release host for builds and updates | 5 | S | WIP — built `ea983f2`, merged; test release waits for the author's `RELEASES_TOKEN` secret; before 6.1 and before the repo goes private (raised 2026-11-29) |
 | 5.21 | Trim CI for a private repo | 5 | XS | Done `5920a82` — before the repo goes private (raised 2026-11-29) |
 | 5.22 | SagaSpine app icon in place of Electron's | 5 | S | Done `cf2cf40` — before 6.1 (from 2026-12-05 dogfood) |
+| 5.23 | Faster CI: audit first, five balanced browser groups | 5 | XS | WIP — built, CI pending; author go-ahead, 2026-12-31 |
 | 3.32 | Break up the oversized route files along feature seams | 3 | L | Done `0145d97` — World Bible 2,145 → 596; Lore 1,766 → 194; Workspace 1,841 → 991 (drawer 1,284 → 567); Character Sheets 2,042 → 249; CSS as 3.32a. Workspace misses the 600 target; author accepted it (2026-11-12): line targets are aims, not hard limits |
 | 3.32a | Split the World Bible CSS module along component seams | 3 | M | Done `25d0b92` — 19 modules, largest 466 lines; 52 before/after screenshots pixel-identical |
 | 3.33 | Code tour for maintainers | 3 | M | Done `a068e5d` — all six sections at once (3.32 and 3.57–3.60 had finished the route splits); `pnpm check:code-tour` runs in CI |

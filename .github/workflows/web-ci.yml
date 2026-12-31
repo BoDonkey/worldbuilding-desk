@@ -67,9 +67,27 @@ jobs:
       - name: Check code tour paths and symbols
         run: node scripts/check-code-tour.mjs
 
-  web-verify:
+  # First and on its own: a new advisory fails every pull request, so it should
+  # show in about a minute rather than after the browser tests (5.23). It reads
+  # only the lockfile, so nothing is installed.
+  audit:
     needs: changes
-    if: ${{ always() && (needs.changes.result != 'success' || needs.changes.outputs.application == 'true') }}
+    if: ${{ needs.changes.outputs.application == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.22.0
+      - name: Audit current production advisories
+        run: pnpm audit --prod --audit-level high
+
+  web-verify:
+    needs: [changes, audit]
+    if: ${{ always() && (needs.changes.result != 'success' || (needs.audit.result == 'success' && needs.changes.outputs.application == 'true')) }}
     runs-on: ubuntu-latest
     steps:
       - name: Reject failed planning
@@ -91,9 +109,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Audit current production advisories
-        run: pnpm audit --prod --audit-level high
 
       - name: Check file sizes
         run: pnpm check:file-sizes
@@ -123,8 +138,8 @@ jobs:
         run: pnpm --filter web build
 
   desktop-verify:
-    needs: changes
-    if: ${{ always() && (needs.changes.result != 'success' || (needs.changes.outputs.application == 'true' && needs.changes.outputs.verified != 'true')) }}
+    needs: [changes, audit]
+    if: ${{ always() && (needs.changes.result != 'success' || (needs.audit.result == 'success' && needs.changes.outputs.application == 'true' && needs.changes.outputs.verified != 'true')) }}
     runs-on: ubuntu-latest
     steps:
       - name: Reject failed planning
@@ -160,8 +175,8 @@ jobs:
   # output with Playwright. macOS runs locally instead (5.21): its runners cost
   # about ten times as much as Linux.
   desktop-e2e:
-    needs: changes
-    if: ${{ always() && (needs.changes.result != 'success' || (needs.changes.outputs.application == 'true' && needs.changes.outputs.verified != 'true')) }}
+    needs: [changes, audit]
+    if: ${{ always() && (needs.changes.result != 'success' || (needs.audit.result == 'success' && needs.changes.outputs.application == 'true' && needs.changes.outputs.verified != 'true')) }}
     runs-on: windows-latest
     name: Desktop E2E (windows-latest)
     steps:
@@ -210,8 +225,8 @@ jobs:
   # Update from the previous version (slice 5.1): installs an older NSIS build,
   # then updates it through the app from a local copy of the newer release.
   desktop-update:
-    needs: changes
-    if: ${{ always() && (needs.changes.result != 'success' || (needs.changes.outputs.application == 'true' && needs.changes.outputs.verified != 'true')) }}
+    needs: [changes, audit]
+    if: ${{ always() && (needs.changes.result != 'success' || (needs.audit.result == 'success' && needs.changes.outputs.application == 'true' && needs.changes.outputs.verified != 'true')) }}
     runs-on: windows-latest
     name: Desktop update (windows-latest)
     steps:
@@ -268,7 +283,7 @@ jobs:
           if-no-files-found: ignore
 
   cypress-run:
-    needs: changes
+    needs: [changes, audit]
     if: ${{ needs.changes.outputs.application == 'true' && needs.changes.outputs.mode != 'none' && needs.changes.outputs.verified != 'true' }}
     runs-on: ubuntu-latest
     strategy:
@@ -315,7 +330,7 @@ jobs:
   # planning, tooling, fast checks, or any selected browser group.
   cypress-smoke:
     if: ${{ always() }}
-    needs: [changes, tooling-verify, web-verify, desktop-verify, desktop-e2e, desktop-update, cypress-run]
+    needs: [changes, tooling-verify, audit, web-verify, desktop-verify, desktop-e2e, desktop-update, cypress-run]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -495,7 +495,9 @@ The roadmap's verification policy defines the required tier. Web CI uses a
 tested, conservative path classifier: known documentation/size-gate work skips
 application tests, explicit local UI scopes select related browser workflows,
 and shared, high-risk, CI-policy, or unmapped changes select full coverage.
-Full browser coverage is partitioned into three disjoint groups. Superseded PR
+The dependency audit runs first, and the other application checks wait for it.
+Full browser coverage is partitioned into five disjoint groups of similar
+duration. Superseded PR
 runs are cancelled; a final aggregate check fails on planning failures or
 unexpectedly skipped selected jobs. Full release coverage is started by hand.
 
