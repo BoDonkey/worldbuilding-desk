@@ -65,8 +65,8 @@ that work has landed.
 
 - Prefer narrow slices that complete an author workflow; keep AI
   author-invoked, proposal-oriented, review-gated (see `docs/domain-model.md`).
-- Behavior-preserving refactors stay behavior-preserving; run the applicable
-  verification tier before commit (see policy below).
+- Behavior-preserving refactors stay behavior-preserving; run the local
+  checks for that step before commit (see policy below).
 - Update `PROJECT_STATUS.md` when application truth changes; update this file
   when priority or remaining work changes. Keep finished-slice detail out of
   this file: the board row keeps the commit, and longer notes go to
@@ -79,7 +79,21 @@ that work has landed.
 
 ### Verification policy
 
-Every update runs the CI-policy regression tests and the file-size gate:
+Local runs stay small, and CI does the full run (author decision, 2026-12-28):
+
+| When | What runs locally |
+|---|---|
+| Docs-only commit | Tooling checks |
+| Code commit | Tooling checks, lint, and the unit tests for what changed |
+| Slice finished | All unit tests, both builds, and only the browser specs for that feature, one spec at a time |
+| Pull request | Nothing more; CI runs the browser specs its plan selects |
+| Before a release | The packaged Mac app test, because CI does not cover macOS |
+
+The full browser suite runs locally only when the author asks. When CI fails,
+rerun only the failed spec, once, and report both results. Some problems will
+therefore show up in CI after a push instead of before it.
+
+Tooling checks:
 
 ```bash
 node --test scripts/ci/*.test.mjs
@@ -87,7 +101,7 @@ pnpm check:file-sizes
 pnpm check:code-tour
 ```
 
-Application and CI-policy changes also run the fast battery before commit:
+Lint, all unit tests, and builds:
 
 ```bash
 pnpm lint                      # 0 errors; existing ConsumableEffectEditor dependency warning
@@ -96,26 +110,30 @@ pnpm --filter web build
 pnpm --filter desktop build
 ```
 
-Browser coverage is selected by `scripts/ci/detect.mjs` and its tested policy
-in `scripts/ci/plan.mjs`. Preview the local plan, including uncommitted files,
+In a slice's **Verify** line, "fast battery" means these four commands and
+"full tier" means full browser coverage in CI. Neither asks for a full browser
+run locally, and neither is needed on every commit.
+
+One browser spec, against a running dev server:
+
+```bash
+pnpm --filter web e2e:run --config retries=0 --spec 'cypress/e2e/<name>.cy.ts'
+```
+
+CI's browser coverage is selected by `scripts/ci/detect.mjs` and its tested policy
+in `scripts/ci/plan.mjs`. Preview the plan, including uncommitted files,
 with `CI_BASE_SHA=origin/main node scripts/ci/detect.mjs`:
 
 - **Documentation and known tooling:** root README, PROJECT_STATUS, AGENTS,
   Markdown under `docs/`, the size-check script/baseline, and the code-tour
   check need only the
   tooling checks. They do not require application tests on their own.
-- **Unit-only changes:** run the fast battery; no browser tests are required.
+- **Unit-only changes:** no browser tests are required.
 - **Focused UI:** the explicit Settings, Source Notes, Corkboard, and Projects
-  styling mappings select their downstream browser specs. Run those specs
-  locally when changing a covered application workflow, using
-  `pnpm --filter web e2e:run --config retries=0 --spec '<selected specs>'`.
+  styling mappings select their downstream browser specs.
 - **Full coverage:** persistence, canon/state, IPC, shared services, hooks,
   routes, dependencies, packages, shared/global styling, CI policy, broad
-  refactors, and unmapped paths select every browser spec. Run the full local
-  browser suite for application changes in this tier with
-  `pnpm --filter web e2e:run --config retries=0`. A CI-only change needs policy
-  tests and the fast battery locally, then a full remote run to exercise the
-  workflow itself; no duplicate local UI run is required.
+  refactors, and unmapped paths select every browser spec, in CI.
 - **Release validation:** request full fresh coverage with Web CI's manual
   dispatch, or the `ci:full` PR label. Both bypass reuse. Keep packaged desktop
   validation and the relevant manual smoke procedures in `docs/smoke-tests.md`.
@@ -124,8 +142,7 @@ with `CI_BASE_SHA=origin/main node scripts/ci/detect.mjs`:
   unsigned `electron-builder --dir` app on Windows. CI does not test macOS
   (5.21), so the local run is the only macOS check: `pnpm
   package:desktop:dir` then `E2E_APP=packaged pnpm --filter desktop e2e`. Run
-  it on a Mac before each release, and when changing the main process,
-  preload, IPC, packaging, or routing.
+  it on a Mac before each release.
 
 Web CI always publishes check results rather than skipping the entire
 workflow by path. Full/focused browser selections run in up to three disjoint
@@ -177,8 +194,8 @@ run when a result was reused or coverage was focused.
      `docs/archive/code-fitness-report-2026-08-01.md`. New dated reports
      (fitness Slice 9 / 3.9) are written directly to `docs/archive/` and
      linked from the status board.
-3. **Verify.** Run the applicable tier above and relevant manual smokes;
-   report the tier, coverage, and counts in the commit message.
+3. **Verify.** Run the **Slice finished** checks above and relevant manual
+   smokes; report what ran, and the counts, in the commit message.
 4. **Close out.** Mark the slice `Done <commit>` on the board. Update
    `PROJECT_STATUS.md` if application truth changed. Never round a partial
    result up to done — record the honest state in the board's note column.
@@ -380,7 +397,10 @@ messages).
 | 4.122 | Corkboard: add a card or day where it belongs | 4 | XS | Done `19d83dc` — author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
 | 4.123 | Empty scenes and scratchpads fill their space | 4 | XS | Done `c10d968` — author request, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
 | 4.124 | Project review reads the text on screen | 4 | XS | Done `c728d1c` — found while building 4.118 and 4.123 |
-| 4.125 | Project review leaves ordinary wording alone | 4 | XS | WIP — built `010d12d`, CI pending; author report, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
+| 4.125 | Project review leaves ordinary wording alone | 4 | XS | Done `010d12d` — author report, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
+| 4.126 | Names that look misspelled | 4 | S | WIP — built `d881947`, CI pending; `project-mode-guardrails` fails intermittently and the cause is unknown: on 2026-12-30, 2 of 4 local runs failed here and 0 of 3 on main, so a link to this slice is not ruled out; author go-ahead, 2026-12-28; idea from the Aventuras review |
+| 4.127 | Repetition report | 4 | M | — drafted; timing is the author's call; idea from the Aventuras review, 2026-12-28 |
+| 4.128 | Check grammar: a sixth AI action preset | 4 | XS | — drafted; timing is the author's call; author request, 2026-12-28; try it as a custom action first |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -2037,6 +2057,74 @@ Movement checks are review findings, never blocks.
     so the next review rechecks unchanged scenes once.
   - **Limit.** "Common" means the app's 10,000-word list, so a rarer word that
     opens a sentence before a verb ("Curtains opened") can still be flagged.
+- **4.126 Names that look misspelled.** Drafted 2026-12-28 after reviewing
+  Aventuras, an AI text-adventure app. Review matches exact names, aliases, and
+  first names, so "Kaelan" is only an unknown name, with no hint that the
+  record is "Kaelen".
+  - **In the manuscript.** When an unknown name is one or two letters from a
+    record's name or alias, its existing finding asks "Did you mean Kaelen?".
+    The author can correct the text, add the spelling as an alias, or say it is
+    a different name, which is remembered.
+  - **In the World Bible.** The review queue also lists two records in one
+    category whose names are that close, with its existing merge, alias, and
+    keep separate choices.
+  - **Limits.** No difference is allowed in names under five letters
+    ("Mara", "Sara"), one in five to eight, two in nine or more. Two names that
+    are both records are never a manuscript finding. These numbers are a
+    starting point; tune them on the continuity corpus.
+  - **Rules.** No AI, no automatic correction, and no new findings: it only
+    explains names review already flags, so 4.125 is not undone. The comparison
+    lives in `services/names/`.
+  - **License.** Aventuras is AGPL-3.0. Build from this description; do not copy
+    or adapt its code or prompts. The same holds for 4.127.
+  - **Verify.** Unit tests for the limits, accents, and non-Latin names; the
+    continuity corpus gains no findings; Cypress for each choice.
+  - **As built.** The limits apply to each word, with at most two differences in
+    a whole name, so "Mira Voss" and "Mira Moss" stay apart; two swapped letters
+    count as one. One word is also compared with each word of a character's
+    name, so "Kaelan" finds "Kaelen Voss". Correcting changes every use in the
+    open scene, in one undoable step. "It is a different name" is the existing
+    add and **Always ignore** actions, not a new button.
+- **4.127 Repetition report.** Drafted 2026-12-28, from the same review. Nothing
+  in the app shows an author the phrases and habits they repeat.
+  - **Behavior.** The author runs it on the open scene or the whole manuscript.
+    It lists repeated phrases, the same word used again close by, runs of
+    sentences with the same opening, and scenes that open or close with the same
+    words. Each result has a count and links to the places it occurs.
+  - **Quiet by design.** It never runs by itself, underlines nothing, and gives
+    no score. World Bible names and very common phrases are left out. **Ignore**
+    hides a phrase for this project, since repetition can be deliberate.
+  - **Rules.** Counted on this computer, without AI. Results are not canon and
+    are not sent to AI.
+  - **Open questions.** Where it lives (beside project review is the likely
+    place); the starting thresholds, to be set on the author's own manuscript;
+    and whether ignored phrases travel in backups.
+  - **Out of scope.** Rewriting, grammar, and patterns that need judgment, such
+    as every scene ending on a one-liner.
+  - **Verify.** Unit tests for counting, names, and dialogue punctuation; a timed
+    run on a novel-length project; Cypress for run, open a result, and ignore.
+- **4.128 Check grammar: a sixth AI action preset.** Author request, 2026-12-28.
+  4.104 left grammar checking out; this covers it on request, with the AI
+  actions from 5.19 and no new checker.
+  - **Behavior.** **Check grammar** joins the presets in
+    `SELECTION_ACTION_PRESETS`, switched off like the others. It sends only the
+    selected text and writes a note.
+  - **Why a note.** A rewrite replaces the whole selection, so one corrected
+    comma would mark the passage as AI text and drop formatting such as italics.
+  - **Draft instructions.** "List only clear errors in grammar, punctuation,
+    agreement, and tense. For each one, quote the few words that contain it,
+    give the corrected words, and explain why in one short sentence. Leave alone
+    deliberate fragments, dialect, dialogue, invented words, names, and matters
+    of style. Don't suggest rewording for flow or taste. If there are no clear
+    errors, say so."
+  - **Try first.** The author can add it as a custom action today. Settle the
+    wording on real pages, with a local and a hosted model, before shipping it.
+  - **Existing projects.** A project that has saved its own action list gets the
+    preset from **Install Presets**; one that has not sees it at once.
+  - **Out of scope.** Underlines while typing, automatic fixes, and a bundled
+    grammar checker.
+  - **Verify.** Fast battery; preset and install tests updated for six presets;
+    Help and `PROJECT_STATUS.md` list the new preset.
 
 ### Phase 5 — Release engineering
 

@@ -129,6 +129,16 @@
 - Editable review capture flow for detected names/places before adding to world records.
 - Manual selection-to-world capture from the editor for non-detected text.
 - Temporary dismiss and project-level `Always ignore` review actions.
+- An unknown name spelled almost like a record's name or alias asks "Did you
+  mean Kaelen?" (slice 4.126), in the editor popover and the Review drawer.
+  **Change to Kaelen** corrects every use in the open scene as one undoable
+  change; **Keep as an alias** links it. Allowed per word: no differing letter
+  under five letters, one in five to eight, two in nine or more, and two in a
+  whole name; a swapped pair counts as one, and accents alone never count. One
+  word is also compared with each word of a character's name. It only explains
+  names review already flags (`services/names/nameSpelling.ts`).
+- The World Bible review queue lists records in one category whose names are
+  that close; **keep separate** is remembered.
 - Inline lore highlights and quick lore popovers are reserved for World Bible entities and aliases (exact name or alias, ignoring case, plus possessives). Non-character records (races, places, factions, items) also highlight in the other number — `Dhemons` matches `Dhemon`, `Fairy` matches `Fairies` — by deterministic last-word rules; character names stay exact, and an exact name or alias of another record always wins. This widening applies to editor highlighting only, not to project review or unknown-name detection; unresolved legacy character capability records remain available to resolution tools without being presented as canon, and Lore Inspector routes them to World Bible resolution.
 - World Bible review queue for finishing review-created records and alias follow-up.
 - World Bible review queue now supports queue filtering by review reason and recommended action (`complete`, `alias`, `merge`, `ignore`).

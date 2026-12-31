@@ -845,6 +845,7 @@ function WorkspaceRoute() {
                   insertProvenance={pendingAIInsert?.provenance}
                   sceneRevision={pendingAIInsert?.revision}
                   contentReplacement={sceneSnapshots.contentReplacement}
+                  nameCorrection={consistency.nameCorrection} onNameCorrected={consistency.handleNameCorrected}
                   onTextInserted={() => { if (!consumePendingAIInsert()) setStatBlockInsertContent(null); }}
                   selectionQuickSnippets={selectionQuickSnippets}
                   knownLoreHighlights={knownWorldBibleLoreHighlights}

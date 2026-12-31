@@ -5,6 +5,7 @@ import {type ConsistencyAlias} from '../services/storage';
 import {
   buildPotentialEntityMatches,
   buildReviewEntityInsightsById,
+  findSimilarlyNamedEntities,
   type PotentialEntityMatch,
   type ReviewResolution
 } from '../services/worldBible/worldBibleReviewHelpers';
@@ -46,9 +47,13 @@ export const useWorldBibleReview = ({
   normalizeName,
   parseAlternativeNames
 }: UseWorldBibleReviewParams) => {
+  const similarEntitiesById = useMemo(
+    () => findSimilarlyNamedEntities(entities, ignoredEntityMatchKeys),
+    [entities, ignoredEntityMatchKeys]
+  );
   const reviewQueue = useMemo<ReviewQueueItem[]>(
-    () => buildWorldReviewQueue(entities, aliases),
-    [aliases, entities]
+    () => buildWorldReviewQueue(entities, aliases, {similarEntitiesById}),
+    [aliases, entities, similarEntitiesById]
   );
 
   const potentialEntityMatches = useMemo<PotentialEntityMatch[]>(
@@ -57,6 +62,7 @@ export const useWorldBibleReview = ({
         entities,
         aliasMapByEntityId,
         editingId,
+        categoryId: entities.find((entity) => entity.id === editingId)?.categoryId ?? activeTab,
         name,
         fieldValues,
         alternativeNamesKey,
@@ -65,6 +71,7 @@ export const useWorldBibleReview = ({
         parseAlternativeNames
       }),
     [
+      activeTab,
       aliasMapByEntityId,
       alternativeNamesKey,
       editingId,
@@ -83,6 +90,7 @@ export const useWorldBibleReview = ({
         entities,
         categories,
         aliasMapByEntityId,
+        similarEntitiesById,
         alternativeNamesKey,
         ignoredEntityMatchKeys,
         normalizeName,
@@ -95,7 +103,8 @@ export const useWorldBibleReview = ({
       entities,
       ignoredEntityMatchKeys,
       normalizeName,
-      parseAlternativeNames
+      parseAlternativeNames,
+      similarEntitiesById
     ]
   );
 

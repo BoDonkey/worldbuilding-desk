@@ -47,6 +47,7 @@ import {useStateMutationReview} from './useStateMutationReview';
 import {useUnknownCategorySuggestion} from './useUnknownCategorySuggestion';
 import {useUnknownEntityDismissal} from './useUnknownEntityDismissal';
 import {useUnknownEntityResolution} from './useUnknownEntityResolution';
+import {useUnknownNameSpelling} from './useUnknownNameSpelling';
 import {buildPlaceNameIndex} from '../services/worldBible/placePositions';
 
 export {mapReviewAnnotationsByIssueKey};
@@ -443,7 +444,20 @@ export const useWorkspaceConsistency = ({
     setConsistencyPopover: resolution.setConsistencyPopover
   });
 
+  const {setConsistencyPopover} = resolution;
+  const closeReviewPopover = useCallback(() => setConsistencyPopover(null), [setConsistencyPopover]);
+  const spelling = useUnknownNameSpelling({
+    knownConsistencyEntities,
+    unknownGuardrailIssues,
+    consistencyReviewItems,
+    selectedDocumentId,
+    clearUnknownSurface: dismissal.clearUnknownSurface,
+    closeReviewPopover,
+    setFeedback
+  });
+
   return {
+    ...spelling,
     guardrailIssues,
     setGuardrailIssues,
     resolvingUnknown: resolution.resolvingUnknown,

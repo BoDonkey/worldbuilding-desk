@@ -37,6 +37,7 @@ import {getWorkspaceSceneScrollKey} from '../../services/workspace/workspaceScro
 import {useEditorStatPeek, type EditorCharacterStatPeek} from '../../hooks/useEditorStatPeek';
 import {EditorStatPeekLayer} from './EditorStatPeekLayer';
 import type {AITextProvenance} from '../../services/editor/aiTextProvenance';
+import {applyNameCorrection, type NameCorrection} from '../../services/editor/nameCorrection';
 import {useAITextControls} from '../../hooks/useAITextControls';
 import {useEditorScrollMemory} from '../../hooks/useEditorScrollMemory';
 import {useCurrentSceneFind} from '../../hooks/useCurrentSceneFind';
@@ -72,6 +73,9 @@ interface EditorWithAIProps {
   sceneRevision?: SceneRevision;
   /** Restore of a scene snapshot (slice 4.95). */
   contentReplacement?: SceneContentReplacement | null;
+  /** A misspelled name to correct throughout this scene (4.126). */
+  nameCorrection?: NameCorrection | null;
+  onNameCorrected?: (correction: NameCorrection, count: number) => void;
   insertContext?: {from: number; to: number} | null;
   /** Present when a model wrote `textToInsert`; the insert is then marked as AI text. */
   insertProvenance?: AITextProvenance;
@@ -127,6 +131,8 @@ export const EditorWithAI: React.FC<EditorWithAIProps> = ({
   insertProvenance,
   sceneRevision,
   contentReplacement = null,
+  nameCorrection = null,
+  onNameCorrected,
   onTextInserted,
   selectionQuickSnippets,
   knownLoreHighlights = [],
@@ -197,6 +203,14 @@ export const EditorWithAI: React.FC<EditorWithAIProps> = ({
   const aiTextControls = useAITextControls(readyEditor);
   const {editorTypewriter} = useAccessibility();
   useTypewriterScrolling({enabled: editorTypewriter === 'on', editorRef, editorScrollRef, editorReadyToken});
+
+  const appliedCorrectionToken = useRef<number | null>(null);
+  useEffect(() => {
+    if (!readyEditor || readyEditor.isDestroyed || nameCorrection?.documentId !== documentId) return;
+    if (appliedCorrectionToken.current === nameCorrection.token) return;
+    appliedCorrectionToken.current = nameCorrection.token;
+    onNameCorrected?.(nameCorrection, applyNameCorrection(readyEditor, nameCorrection));
+  }, [documentId, nameCorrection, onNameCorrected, readyEditor]);
 
   const effectiveInlineHighlightsMode =
     inlineHighlightsMode === 'hidden-while-typing' && isActivelyTyping

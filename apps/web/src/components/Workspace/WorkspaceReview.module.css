@@ -283,6 +283,12 @@
   line-height: 1.35;
 }
 
+.spellingSuggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
 .aliasPreviewList {
   display: flex;
   gap: 0.35rem;

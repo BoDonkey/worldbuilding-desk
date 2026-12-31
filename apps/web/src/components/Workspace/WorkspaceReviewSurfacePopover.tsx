@@ -5,6 +5,7 @@ import {isCharacterCategory} from '../../services/characters/characterIdentity';
 import {buildCharacterCaptureAliasList} from '../../services/worldBible/worldBibleCanonicalization';
 import {isCharacterLikeCategory} from '../../services/workspace/workspaceView';
 import {ContextPopover} from '../Editor/ContextPopover';
+import {NameSpellingSuggestions} from './NameSpellingSuggestions';
 import {WorldCategorySelect} from './WorldCategorySelect';
 import styles from './WorkspaceReview.module.css';
 
@@ -27,6 +28,8 @@ export type WorkspaceReviewSurfaceActions = Pick<
   | 'linkUnknownEntity'
   | 'linkingUnknown'
   | 'clearUnknownSurface'
+  | 'spellingSuggestions'
+  | 'correctUnknownName'
 >;
 
 const toSingularLabel = (value: string): string => {
@@ -122,6 +125,7 @@ export function WorkspaceReviewSurfacePopover({
 
   return (
     <ContextPopover title={surface} message={message} left={left} top={top} onClose={onClose}>
+      <NameSpellingSuggestions surface={surface} consistency={consistency} isSceneOpen />
       <div className={styles.consistencyPopoverActions}>
         <WorldCategorySelect
           categories={categories}

@@ -4,6 +4,7 @@ import {
   buildEntityMatchKey,
   buildPotentialEntityMatches,
   buildReviewEntityInsightsById,
+  findSimilarlyNamedEntities,
   getRecommendedMatchResolution,
   getReviewResolutionLabel,
   getMissingRequiredFieldLabels
@@ -363,5 +364,33 @@ describe('worldBibleReviewHelpers', () => {
       missingRequiredFields: [],
       recommendedResolution: 'alias'
     });
+  });
+
+  it('finds near spellings in one category, except pairs kept separate (4.126)', () => {
+    const entities = [
+      makeEntity({id: '1', name: 'Kaelen'}),
+      makeEntity({id: '2', name: 'Kaelan'}),
+      makeEntity({id: '3', name: 'Kaelin', categoryId: 'places'}),
+      makeEntity({id: '4', name: 'Mira'})
+    ];
+    const similar = findSimilarlyNamedEntities(entities);
+    expect([...similar.keys()].sort()).toEqual(['1', '2']);
+    expect(findSimilarlyNamedEntities(entities, new Set([buildEntityMatchKey('1', '2')])).size).toBe(0);
+
+    const shared = {
+      entities,
+      aliasMapByEntityId: new Map<string, string[]>(),
+      alternativeNamesKey: ALTERNATIVE_NAMES_KEY,
+      normalizeName: normalizeNameExact,
+      parseAlternativeNames
+    };
+    expect(
+      buildPotentialEntityMatches({...shared, editingId: '1', categoryId, name: 'Kaelen', fieldValues: {}})
+    ).toMatchObject([
+      {entity: {id: '2'}, reasons: ['Names are spelled almost the same'], recommendedResolution: 'merge'}
+    ]);
+    const insights = buildReviewEntityInsightsById({...shared, categories: [], similarEntitiesById: similar});
+    expect(insights.get('2')).toMatchObject({matchCount: 1, recommendedResolution: 'merge'});
+    expect(insights.get('4')).toMatchObject({matchCount: 0, recommendedResolution: 'ignore'});
   });
 });

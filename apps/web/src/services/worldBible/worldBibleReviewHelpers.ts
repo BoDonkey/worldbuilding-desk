@@ -1,4 +1,5 @@
 import type {EntityCategory, WorldEntity} from '../../entityTypes';
+import {misspellingDistance} from '../names/nameSpelling';
 import {extractPlainTextFromRichText} from './worldBibleEntityHelpers';
 
 export interface PotentialEntityMatch {
@@ -34,6 +35,31 @@ export const getReviewResolutionLabel = (resolution: ReviewResolution): string =
   }
 };
 
+const SIMILAR_NAME_REASON = 'Names are spelled almost the same';
+
+/**
+ * Records in one category whose names look like a misspelling of each other
+ * (4.126), by record id. Pairs the author chose to keep separate are left out.
+ */
+export function findSimilarlyNamedEntities(
+  entities: WorldEntity[],
+  ignoredEntityMatchKeys?: Set<string>
+): Map<string, WorldEntity[]> {
+  const similar = new Map<string, WorldEntity[]>();
+  const add = (entity: WorldEntity, other: WorldEntity) =>
+    similar.set(entity.id, [...(similar.get(entity.id) ?? []), other]);
+  entities.forEach((entity, index) => {
+    entities.slice(index + 1).forEach((other) => {
+      if (entity.categoryId !== other.categoryId) return;
+      if (ignoredEntityMatchKeys?.has(buildEntityMatchKey(entity.id, other.id))) return;
+      if (misspellingDistance(entity.name, other.name) === null) return;
+      add(entity, other);
+      add(other, entity);
+    });
+  });
+  return similar;
+}
+
 export const getRecommendedMatchResolution = (reasons: string[]): ReviewResolution => {
   if (reasons.includes('Same name as an existing record')) {
     return 'merge';
@@ -45,7 +71,7 @@ export const getRecommendedMatchResolution = (reasons: string[]): ReviewResoluti
   ) {
     return 'alias';
   }
-  return 'ignore';
+  return reasons.includes(SIMILAR_NAME_REASON) ? 'merge' : 'ignore';
 };
 
 const isLikelyShortFormOf = (shortName: string, fullName: string): boolean => {
@@ -105,6 +131,8 @@ export const buildPotentialEntityMatches = (params: {
   entities: WorldEntity[];
   aliasMapByEntityId: Map<string, string[]>;
   editingId: string | null;
+  /** The category of the record being edited or created; only its records are checked for near spellings. */
+  categoryId?: string | null;
   name: string;
   fieldValues: Record<string, string>;
   alternativeNamesKey: string;
@@ -163,6 +191,9 @@ export const buildPotentialEntityMatches = (params: {
       if (normalizedAliases.some((alias) => entityAliases.includes(alias))) {
         reasons.add('One or more aliases overlap with another record');
       }
+      if (entity.categoryId === params.categoryId && misspellingDistance(params.name, entity.name) !== null) {
+        reasons.add(SIMILAR_NAME_REASON);
+      }
 
       const reasonList = Array.from(reasons);
       return {
@@ -180,6 +211,8 @@ export const buildReviewEntityInsightsById = (params: {
   entities: WorldEntity[];
   categories: EntityCategory[];
   aliasMapByEntityId: Map<string, string[]>;
+  /** From `findSimilarlyNamedEntities`. */
+  similarEntitiesById?: Map<string, WorldEntity[]>;
   alternativeNamesKey: string;
   ignoredEntityMatchKeys?: Set<string>;
   normalizeName: (value: string) => string;
@@ -247,6 +280,9 @@ export const buildReviewEntityInsightsById = (params: {
         ) {
           recommendedResolution = 'alias';
         }
+      } else if (params.similarEntitiesById?.get(entity.id)?.some((other) => other.id === candidate.id)) {
+        matchCount += 1;
+        if (recommendedResolution === 'ignore') recommendedResolution = 'merge';
       }
     });
 

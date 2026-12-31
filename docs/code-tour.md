@@ -135,7 +135,7 @@ Fiction, LitRPG, Game Simulation).
 | `services/sceneDraft/` | Draft this scene | peripheral |
 | `services/seriesBible/` | Series canon shared between projects | peripheral |
 | `services/dashboard/` | Story dashboard numbers | peripheral |
-| `services/names/` | The one name matcher (`services/names/nameMatching.ts`) | peripheral |
+| `services/names/` | The one name matcher (`services/names/nameMatching.ts`) and near spellings (`services/names/nameSpelling.ts`) | peripheral |
 | `services/retrieval/` | Lexical search scoring | peripheral |
 | `services/embeddings/` | Bundled embedding model loader | peripheral |
 | `services/system/` | System history (LitRPG notifications) | peripheral |
