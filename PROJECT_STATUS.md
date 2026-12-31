@@ -633,8 +633,8 @@ Under the hood, the app still includes rich systems for world data, rules, chara
   World Bible records the selection names, with their accepted facts and,
   when **Include linked records** is on, records one hop away), a kind
   (`replace` rewrites the selection, `note` writes a reply with no edit), and
-  an on/off switch. Five presets (Tighten, Expand this beat, Add sensory
-  detail, Vary sentence rhythm, Check against canon) come installed but
+  an on/off switch. Six presets (Tighten, Expand this beat, Add sensory
+  detail, Vary sentence rhythm, Check against canon, Check grammar) come installed but
   switched off; **Install Presets** re-adds deleted ones and leaves edited
   ones alone. `replace` actions follow AI prose and spend
   `ai-action-replace`; `note` actions follow AI coaching and spend

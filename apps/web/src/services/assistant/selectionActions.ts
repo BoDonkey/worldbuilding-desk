@@ -78,6 +78,18 @@ export const SELECTION_ACTION_PRESETS: readonly SelectionAction[] = [
     includeWorldBible: true,
     output: 'note',
     enabled: false
+  },
+  {
+    // A note, not a rewrite: a rewrite would mark the whole selection as AI text over one comma (4.128).
+    id: 'preset-check-grammar',
+    presetId: 'check-grammar',
+    name: 'Check grammar',
+    instructions:
+      "List only clear errors in grammar, punctuation, agreement, and tense. For each one, quote the few words that contain it, give the corrected words, and explain why in one short sentence. Leave alone deliberate fragments, dialect, dialogue, invented words, names, and matters of style. Don't suggest rewording for flow or taste. If there are no clear errors, say so.",
+    includeScene: false,
+    includeWorldBible: false,
+    output: 'note',
+    enabled: false
   }
 ];
 

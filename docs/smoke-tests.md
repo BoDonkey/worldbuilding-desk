@@ -357,7 +357,7 @@ copy that implies protection securely erases prior unencrypted writes.
 ## 1i. Custom AI Actions (slice 5.19)
 
 1. In a project with **AI coaching** and **AI prose** on and a working
-   provider, open **Settings → AI Settings → AI actions**. The five presets
+   provider, open **Settings → AI Settings → AI actions**. The six presets
    are listed and switched off. Turn on **Tighten** and **Check against
    canon**.
 2. In Workspace, select a sentence and right-click: **Tighten** and **Check

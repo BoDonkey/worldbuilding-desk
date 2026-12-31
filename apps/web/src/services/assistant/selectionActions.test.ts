@@ -34,13 +34,14 @@ const fact = (targetId: string, value: string, targetType: 'entity' | 'character
   ({id: `f-${value}`, projectId: 'p1', targetType, targetId, factType: 'appearance', value, acceptedAt: 0, updatedAt: 0}) as CanonicalFact;
 
 describe('selection action presets (5.19)', () => {
-  it('ship switched off, with the five examples and both kinds', () => {
+  it('ship switched off, with the six examples and both kinds', () => {
     expect(SELECTION_ACTION_PRESETS.map((preset) => preset.name)).toEqual([
       'Tighten',
       'Expand this beat',
       'Add sensory detail',
       'Vary sentence rhythm',
-      'Check against canon'
+      'Check against canon',
+      'Check grammar'
     ]);
     expect(SELECTION_ACTION_PRESETS.every((preset) => !preset.enabled)).toBe(true);
     expect(SELECTION_ACTION_PRESETS.find((preset) => preset.name === 'Check against canon')?.output).toBe('note');
@@ -59,6 +60,23 @@ describe('selection action presets (5.19)', () => {
     expect(result.actions[0]).toEqual(edited);
     expect(result.actions.filter((entry) => entry.presetId === 'tighten')).toHaveLength(1);
     expect(installMissingPresets(result.actions).added).toBe(0);
+  });
+
+  it('adds Check grammar, switched off, to a list saved before it shipped (4.128)', () => {
+    const saved = SELECTION_ACTION_PRESETS.filter((preset) => preset.presetId !== 'check-grammar')
+      .map((preset) => ({...preset, enabled: true}));
+    const result = installMissingPresets(saved);
+    expect(result.added).toBe(1);
+    expect(result.actions.slice(0, saved.length)).toEqual(saved);
+    expect(result.actions.at(-1)).toMatchObject({name: 'Check grammar', enabled: false});
+  });
+
+  it('keeps Check grammar to a note on the selected text alone (4.128)', () => {
+    expect(SELECTION_ACTION_PRESETS.find((preset) => preset.presetId === 'check-grammar')).toMatchObject({
+      output: 'note',
+      includeScene: false,
+      includeWorldBible: false
+    });
   });
 });
 
