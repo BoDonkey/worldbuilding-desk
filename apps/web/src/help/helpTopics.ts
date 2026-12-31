@@ -221,6 +221,7 @@ export const HELP_TOPICS: HelpTopic[] = [
           '**A prompt tool:** **Blunt Beta Reader**, “Respond as a beta reader who reads a lot of LitRPG. Be direct. Point out confusion and slow spots before praising anything.” Ticked in the AI panel, it shapes every chat answer until you untick it.',
           '**A rewrite action:** **Tighten**, “Cut filler words and redundant phrases. Keep the meaning, voice and tense. Don’t add anything new.” Select some text, right-click, and choose **Tighten**: a preview shows the tighter text, and the scene changes only when you choose **Confirm**.',
           '**A note action:** **Check against canon**, “List anything in this passage that contradicts accepted facts, citing each fact.” Select, right-click, and choose **Check against canon**: you get a short report, and the text is unchanged.',
+          '**A grammar check:** **Check grammar** lists clear errors in the selected text, each with a correction and the reason. You make the changes yourself. It can miss errors or flag something you meant.',
           'Each action sends the selected text, and, if you tick them, the current scene and the World Bible records the selection names. The examples come installed but switched off; turn them on, edit them, or delete them under **AI actions**, and **Install Presets** brings back any you deleted. Rewrite actions need **AI prose** and note actions need **AI coaching**. **Export Tool Pack** saves your prompt tools and AI actions in one file.'
         ]
       }
