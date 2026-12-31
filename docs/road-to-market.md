@@ -400,7 +400,7 @@ messages).
 | 4.125 | Project review leaves ordinary wording alone | 4 | XS | Done `010d12d` — author report, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
 | 4.126 | Names that look misspelled | 4 | S | Done `d881947` — `project-mode-guardrails` failed 2 of 14 local runs here and 0 of 13 on main; cause unknown, no good evidence it is this slice; author go-ahead, 2026-12-28; idea from the Aventuras review |
 | 4.127 | Repetition report | 4 | M | — drafted; timing is the author's call; idea from the Aventuras review, 2026-12-28 |
-| 4.128 | Check grammar: a sixth AI action preset | 4 | XS | WIP — preset built with the draft wording; wording not yet tried on real pages with a local and a hosted model; author request, 2026-12-28 |
+| 4.128 | Check grammar: a sixth AI action preset | 4 | XS | WIP — preset built with the draft wording; wording held up on 2026-12-31 with hosted Sonnet 5.6 and Haiku 5.5 on four sample passages (7 of 7 planted errors, no false flags on clean or dialect text); a local model and the author's own pages are still to try; author request, 2026-12-28 |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
