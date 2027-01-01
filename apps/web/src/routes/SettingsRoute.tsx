@@ -20,6 +20,7 @@ import {SpellCheckSettings} from '../components/Settings/SpellCheckSettings';
 import {InlineHighlightsField} from '../components/Settings/InlineHighlightsField';
 import {BackupReminderSettings} from '../components/Settings/BackupReminderSettings';
 import {ScheduledBackupSettings} from '../components/Settings/ScheduledBackupSettings';
+import {InterfaceSizeControl} from '../components/Settings/InterfaceSizeControl';
 import {FontSizeControl} from '../components/Settings/FontSizeControl';
 import {EditorAppearanceControl} from '../components/Settings/EditorAppearanceControl';
 import {FeatureTogglesFields} from '../components/Settings/FeatureTogglesFields';
@@ -326,6 +327,7 @@ function SettingsRoute() {
 
       <div className={styles.settingsGrid}>
         <SettingsSection title='Reading & Editor'>
+          <InterfaceSizeControl />
           <FontSizeControl />
           <EditorAppearanceControl />
           <SpellCheckSettings />

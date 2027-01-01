@@ -64,6 +64,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     onChange: (callback: Listener<unknown>) => subscribe('backups:changed', callback),
     onRunBeforeClose: (callback: Listener<void>) => subscribe('backups:run-before-close', callback)
   },
+  interfaceSize: {
+    get: () => ipcRenderer.invoke('interface-size:get'),
+    set: (percent: number) => ipcRenderer.invoke('interface-size:set', percent),
+    onChange: (callback: Listener<unknown>) => subscribe('interface-size:changed', callback)
+  },
   spellCheck: {
     get: () => ipcRenderer.invoke('spellcheck:get'),
     setEnabled: (value: boolean) => ipcRenderer.invoke('spellcheck:set-enabled', value),

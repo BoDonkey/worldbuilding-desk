@@ -15,6 +15,7 @@ test('loads the bundled renderer from disk under its Content-Security-Policy', a
     await page.evaluate(() => Object.keys((window as unknown as {electronAPI: object}).electronAPI).sort())
   ).toEqual([
     'backups',
+    'interfaceSize',
     'llmCancelStream',
     'llmComplete',
     'llmLocalContextSize',

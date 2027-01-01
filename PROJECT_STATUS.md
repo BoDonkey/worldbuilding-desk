@@ -149,6 +149,13 @@ Under the hood, the app still includes rich systems for world data, rules, chara
 
 ### Settings and Reading
 - Every Settings section starts collapsed and opens on click.
+- **Interface size** (slice 4.115, desktop only), in Settings → Reading &
+  Editor: 80%, 90%, 100%, 110%, or 125%. It sets the window's zoom, so text,
+  spacing, and controls scale together. The View menu's Zoom In, Zoom Out, and
+  Actual Size use the same steps. Saved per device in `interface-size.json` in
+  the data folder and applied as the window opens
+  (`apps/desktop/src/main/interfaceSize.ts`). **Font Size** still changes only
+  the manuscript and the shared text sizes, and now says so.
 - The **Dyslexic** text style uses OpenDyslexic, bundled with the app
   (`@fontsource/opendyslexic`, SIL Open Font License; license shipped as
   `fonts/OpenDyslexic-LICENSE.txt`), so it no longer depends on an
