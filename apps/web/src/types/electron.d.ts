@@ -115,7 +115,19 @@ declare global {
     onChange: (callback: (preferences: ElectronSpellCheckPreferences) => void) => () => void;
   }
 
+  /** Mirrors the desktop main process `InterfaceSize` (slice 4.115), in percent. */
+  type ElectronInterfaceSize = 80 | 90 | 100 | 110 | 125;
+
+  /** The zoom of the whole window, shared with the View menu. */
+  interface ElectronInterfaceSizeAPI {
+    get: () => Promise<ElectronInterfaceSize>;
+    set: (size: ElectronInterfaceSize) => Promise<ElectronInterfaceSize>;
+    onChange: (callback: (size: ElectronInterfaceSize) => void) => () => void;
+  }
+
   interface ElectronAPI {
+    /** Interface size (4.115); older desktop builds lack it. */
+    interfaceSize?: ElectronInterfaceSizeAPI;
     /** Spell check (4.104); older desktop builds lack it. */
     spellCheck?: ElectronSpellCheckAPI;
     /** Scheduled backups (4.94); older desktop builds lack it. */

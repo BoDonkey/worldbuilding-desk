@@ -6,6 +6,8 @@ import {pathToFileURL} from 'node:url';
 import {setupAPIHandlers} from './apiHandler';
 import {resolveDataFolder, testAppDataFolder} from './dataFolder';
 import {openExternalIfSafe} from './externalLinks';
+import {InterfaceSizeStore} from './interfaceSize';
+import {setupInterfaceSize, type InterfaceSizeService} from './interfaceSizeIpc';
 import {BackupOnCloseGuard, setupScheduledBackupHandlers} from './scheduledBackupIpc';
 import {BackupPreferenceStore, snapshotOf} from './scheduledBackups';
 import {ProviderKeyVault} from './providerKeyVault';
@@ -22,6 +24,7 @@ let closeGuard: BackupOnCloseGuard | null = null;
 let quitting = false;
 let backupPreferences: BackupPreferenceStore | null = null;
 let spellCheck: SpellCheckService | null = null;
+let interfaceSize: InterfaceSizeService | null = null;
 
 /** Settles the data folder before anything opens it; `--user-data-dir` wins. */
 function useSagaSpineDataFolder() {
@@ -114,12 +117,14 @@ async function createMainWindow() {
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
+      zoomFactor: interfaceSize?.zoomFactor() ?? 1,
       // The app checks spelling itself (slice 4.104): Chromium's checker
       // would download dictionaries and write to the system dictionary.
       spellcheck: false
     }
   });
   spellCheck?.attachWindow(mainWindow);
+  interfaceSize?.attachWindow(mainWindow);
 
   mainWindow.webContents.setWindowOpenHandler(({url}) => {
     openExternalIfSafe(url, (safeUrl) => shell.openExternal(safeUrl));
@@ -168,6 +173,7 @@ app.whenReady().then(() => {
   setupAPIHandlers(
     new ProviderKeyVault({directory: app.getPath('userData'), cipher: safeStorage})
   );
+  interfaceSize = setupInterfaceSize(new InterfaceSizeStore({directory: app.getPath('userData')}));
   const spellPreferences = new SpellCheckPreferenceStore({directory: app.getPath('userData')});
   void spellPreferences.load();
   spellCheck = setupSpellCheckHandlers(spellPreferences);

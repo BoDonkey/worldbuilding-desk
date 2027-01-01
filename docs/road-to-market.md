@@ -389,7 +389,7 @@ messages).
 | 4.112 | Layout check: no control cut off, on any page | 4 | M | Done `2a089d6` — from 2026-12-25 dogfood |
 | 4.113 | World Canvas: intro width, and notes left by a deleted card | 4 | S | Done `43467fd` — from 2026-12-25 dogfood |
 | 4.114 | Reload keeps the game-system pages open | 4 | XS | Done `0016864` — found while building 4.112 |
-| 4.115 | Interface size: scale the whole app | 4 | S | — drafted; timing is the author's call; from 2026-12-26 dogfood |
+| 4.115 | Interface size: scale the whole app | 4 | S | WIP — built, CI pending; author go-ahead, 2027-01-01; from 2026-12-26 dogfood |
 | 4.116 | Corkboard: when a card or beat happens | 4 | S | Done `ac60149` — author decision, 2026-12-26, pre-beta; from 2026-12-25 and 12-26 dogfood |
 | 4.117 | Corkboard: characters, places, tags, and filters | 4 | M | Done `ac051bc` — author decision, 2026-12-26, pre-beta; from 2026-12-26 dogfood |
 | 4.118 | Corkboard: word counts and targets on cards | 4 | S | Done `dc1f084` — author decision, 2026-12-26, pre-beta; after 4.117 |
@@ -402,7 +402,7 @@ messages).
 | 4.125 | Project review leaves ordinary wording alone | 4 | XS | Done `010d12d` — author report, 2026-12-27, pre-beta; from 2026-12-27 dogfood |
 | 4.126 | Names that look misspelled | 4 | S | Done `d881947` — `project-mode-guardrails` failed 2 of 14 local runs here and 0 of 13 on main; cause unknown, no good evidence it is this slice; author go-ahead, 2026-12-28; idea from the Aventuras review |
 | 4.127 | Repetition report | 4 | M | — drafted; timing is the author's call; idea from the Aventuras review, 2026-12-28 |
-| 4.128 | Check grammar: a sixth AI action preset | 4 | XS | WIP — preset built with the draft wording; wording held up on 2026-12-31 with hosted Sonnet 5.6 and Haiku 5.5 on four sample passages (7 of 7 planted errors, no false flags on clean or dialect text); a local model and the author's own pages are still to try; author request, 2026-12-28 |
+| 4.128 | Check grammar: a sixth AI action preset | 4 | XS | WIP — preset built with the draft wording; wording held up on 2026-12-31 with hosted Sonnet 5.6 and Haiku 5.5 on four sample passages (7 of 7 planted errors, no false flags on clean or dialect text); the local `writer` model did as well on 2027-01-01 (7 of 7 twice, no false flags; 1.5–5.5 min a passage); the author's own pages are still to try; author request, 2026-12-28 |
 | 4.76 | Places: containment and connections | 4 | M | Done `f6ae85d` |
 | 4.77 | Places: positions refer to place records | 4 | M | Done `8e74bc3` |
 | 4.78 | Places: where-is-everyone view + movement checks | 4 | M | Done `3289507` |
@@ -431,7 +431,7 @@ messages).
 | 5.20 | Public release host for builds and updates | 5 | S | WIP — built `ea983f2`, merged; test release waits for the author's `RELEASES_TOKEN` secret; before 6.1 and before the repo goes private (raised 2026-11-29) |
 | 5.21 | Trim CI for a private repo | 5 | XS | Done `5920a82` — before the repo goes private (raised 2026-11-29) |
 | 5.22 | SagaSpine app icon in place of Electron's | 5 | S | Done `cf2cf40` — before 6.1 (from 2026-12-05 dogfood) |
-| 5.23 | Faster CI: audit first, five balanced browser groups | 5 | XS | WIP — built, CI pending; author go-ahead, 2026-12-31 |
+| 5.23 | Faster CI: audit first, five balanced browser groups | 5 | XS | Done `fc079ba` — first run 16.5 min against about 27; author go-ahead, 2026-12-31 |
 | 3.32 | Break up the oversized route files along feature seams | 3 | L | Done `0145d97` — World Bible 2,145 → 596; Lore 1,766 → 194; Workspace 1,841 → 991 (drawer 1,284 → 567); Character Sheets 2,042 → 249; CSS as 3.32a. Workspace misses the 600 target; author accepted it (2026-11-12): line targets are aims, not hard limits |
 | 3.32a | Split the World Bible CSS module along component seams | 3 | M | Done `25d0b92` — 19 modules, largest 466 lines; 52 before/after screenshots pixel-identical |
 | 3.33 | Code tour for maintainers | 3 | M | Done `a068e5d` — all six sections at once (3.32 and 3.57–3.60 had finished the route splits); `pnpm check:code-tour` runs in CI |

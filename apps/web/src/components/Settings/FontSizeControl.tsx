@@ -8,6 +8,9 @@ export const FontSizeControl: React.FC = () => {
   return (
     <div className={styles.container}>
       <h3>Font Size</h3>
+      <p className={styles.helper}>
+        Changes the manuscript and most reading text only. Labels, spacing, and controls stay the same.
+      </p>
       <div className={styles.buttonGroup}>
         <button
           onClick={() => setFontSize('small')}

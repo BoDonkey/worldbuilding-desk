@@ -29,7 +29,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: 'getting-started',
     title: 'Getting started',
     summary: 'Create a project and start writing.',
-    keywords: ['new', 'project', 'sample', 'scene', 'palette', 'shortcut', 'start', 'focus', 'distraction', 'typewriter', 'scrolling'],
+    keywords: ['new', 'project', 'sample', 'scene', 'palette', 'shortcut', 'start', 'focus', 'distraction', 'typewriter', 'scrolling', 'zoom', 'interface size', 'font size'],
     blocks: [
       {
         kind: 'steps',
@@ -50,6 +50,10 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         kind: 'paragraph',
         text: 'In the desktop app, misspelled words are underlined as you write. Right-click one for suggestions, or **Add to dictionary** to keep the word for every project. Names in your World Bible are never underlined. **Settings → Reading & Editor** lists the words you added and has **Check spelling** to turn it off.'
+      },
+      {
+        kind: 'paragraph',
+        text: 'If everything in the desktop app looks too large or too small, set **Interface size** in **Settings → Reading & Editor**. **Zoom In**, **Zoom Out**, and **Actual Size** in the View menu change the same setting. **Font Size** changes only the manuscript and most reading text.'
       },
       {
         kind: 'paragraph',

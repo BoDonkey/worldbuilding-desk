@@ -2,11 +2,17 @@ import {findLayoutProblems} from '../support/layoutAudit';
 
 /**
  * No control may be cut off, spill out of its box, or lose part of its focus
- * ring (4.112). A failure names the page, the window width, the control, and
+ * ring (4.112). A failure names the page, the window size, the control, and
  * the box that cuts it. A row that scrolls sideways on purpose carries
  * `data-scrolls-sideways`.
  */
-const WIDTHS = [1400, 1000, 780];
+const SIZES = [
+  [1400, 900],
+  [1000, 900],
+  [780, 900],
+  // The smallest desktop window (1024 × 640, less its frame) at Interface size 125% (4.115).
+  [806, 465]
+];
 const PAGES = [
   '/projects', '/workspace', '/world-bible', '/world-canvas', '/corkboard', '/lore', '/canon-decisions', '/ask',
   '/ruleset', '/sheets', '/compendium', '/character-packages', '/portable-data', '/help'
@@ -45,12 +51,12 @@ describe('Layout check', () => {
     cy.wait(400);
   };
 
-  const check = (where: string) => WIDTHS.forEach((width) => {
-    cy.viewport(width, 900);
+  const check = (where: string) => SIZES.forEach(([width, height]) => {
+    cy.viewport(width, height);
     cy.wait(100);
     cy.window().then((win) => {
       win.document.querySelectorAll('details').forEach((details) => { details.open = true; });
-      findLayoutProblems(win).forEach(({control, problem}) => found.push(`${where} at ${width}px: ${control}: ${problem}`));
+      findLayoutProblems(win).forEach(({control, problem}) => found.push(`${where} at ${width}×${height}: ${control}: ${problem}`));
     });
   });
 

@@ -5,8 +5,15 @@
   color: var(--color-text-primary);
 }
 
+.helper {
+  margin: 0 0 0.75rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
 .buttonGroup {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
