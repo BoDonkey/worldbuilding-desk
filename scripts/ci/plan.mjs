@@ -1,10 +1,31 @@
 import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 
 // These files cannot affect the application. Everything unknown is treated as code.
 export const isDocumentation = (file) => /^(README\.md|PROJECT_STATUS\.md|AGENTS\.md|docs\/.*\.md)$/.test(file);
 export const isTooling = (file) => ['scripts/check-file-sizes.mjs', 'scripts/file-size-baseline.json', 'scripts/check-code-tour.mjs'].includes(file);
 const isUnitTest = (file) => /^(apps|packages)\//.test(file) && /\.(test|spec)\.[cm]?[jt]sx?$/.test(file);
 const specPrefix = 'apps/web/';
+
+// Typical seconds per browser spec in CI, used only to even out the groups.
+// Every selected spec runs whether or not it is listed; refresh the numbers
+// when the groups drift apart.
+const specDurations = JSON.parse(readFileSync(new URL('./spec-durations.json', import.meta.url), 'utf8'));
+const UNLISTED_SPEC_SECONDS = 45;
+const MAX_BROWSER_GROUPS = 5;
+const specName = (spec) => spec.replace(/^cypress\/e2e\//, '').replace(/\.cy\.ts$/, '');
+
+/** Splits specs into groups of similar total time: longest first, each to the emptiest group. */
+export function balanceSpecs(specs, durations = specDurations) {
+  const seconds = (spec) => durations[specName(spec)] ?? UNLISTED_SPEC_SECONDS;
+  const groups = Array.from({length: Math.min(MAX_BROWSER_GROUPS, specs.length)}, () => ({seconds: 0, specs: []}));
+  for (const spec of [...specs].sort((a, b) => seconds(b) - seconds(a) || (a < b ? -1 : 1))) {
+    const emptiest = groups.reduce((least, group) => (group.seconds < least.seconds ? group : least));
+    emptiest.specs.push(spec);
+    emptiest.seconds += seconds(spec);
+  }
+  return groups.map((group) => group.specs.sort());
+}
 
 // Narrow UI scopes only. Shared routes, hooks, services, state, IPC, imports,
 // dependencies, CI policy, and unmapped paths always get the complete suite.
@@ -47,8 +68,7 @@ export function createPlan(files, allSpecs, {forceFull = false} = {}) {
   }
   const browserSpecs = full ? specs : [...selected].sort();
   const mode = full ? 'full' : browserSpecs.length ? 'focused' : 'none';
-  const groups = Array.from({length: Math.min(3, browserSpecs.length)}, () => []);
-  browserSpecs.forEach((spec, index) => groups[index % groups.length].push(spec));
+  const groups = balanceSpecs(browserSpecs);
   const matrix = {include: groups.length
     ? groups.map((group, index) => ({shard: index + 1, specs: group.join(',')}))
     : [{shard: 0, specs: ''}]};
@@ -80,8 +100,8 @@ export function assertResults(needs) {
     throw new Error('Non-application changes cannot request or reuse application checks.');
   }
   const runApplication = application === 'true' && verified !== 'true';
-  for (const job of ['web-verify', 'desktop-verify', 'desktop-e2e', 'desktop-update', 'cypress-run']) {
-    const required = job === 'web-verify' ? application === 'true'
+  for (const job of ['audit', 'web-verify', 'desktop-verify', 'desktop-e2e', 'desktop-update', 'cypress-run']) {
+    const required = job === 'audit' || job === 'web-verify' ? application === 'true'
       : runApplication && (job !== 'cypress-run' || mode !== 'none');
     const expected = required ? 'success' : 'skipped';
     if (needs[job]?.result !== expected) throw new Error(`${job}: expected ${expected}, got ${needs[job]?.result}.`);
